@@ -15,13 +15,41 @@ public class HolidayBalancesController : ControllerBase
     private readonly HolidayBalanceService balances;
     private readonly UserService users;
     private readonly HolidayAdjustmentService adjustments;
+    private readonly HolidayTimeBasisService timeBasis;
 
     public HolidayBalancesController(HolidayBalanceService service, UserService userService,
-        HolidayAdjustmentService adjustmentService)
+        HolidayAdjustmentService adjustmentService, HolidayTimeBasisService timeBasisService)
     {
         balances = service;
         users = userService;
         adjustments = adjustmentService;
+        timeBasis = timeBasisService;
+    }
+
+    [HttpGet("time-basis")]
+    public ActionResult<HolidayTimeBasisResult> GetTimeBasis(Guid userId, [FromQuery] DateOnly date,
+        [FromQuery] string? eventKind, [FromQuery] DateOnly? eventDate)
+    {
+        if (!CanRead(userId))
+        {
+            return Forbid();
+        }
+        if (users.Find(userId) == null)
+        {
+            return NotFound();
+        }
+        if (eventKind != null && !User.IsInRole("Admin") && !User.IsInRole("Accounting"))
+        {
+            return Forbid();
+        }
+        try
+        {
+            return Ok(timeBasis.Get(userId, date, eventKind, eventDate));
+        }
+        catch (ArgumentException exception)
+        {
+            return BadRequest(new { message = exception.Message });
+        }
     }
 
     [HttpGet]
