@@ -18,35 +18,16 @@ public class HolidayTimeBasisService
         ledger = ledgerService;
     }
 
-    public HolidayTimeBasisResult Get(Guid userId, DateOnly date,
-        string? eventKind, DateOnly? eventDate)
+    public HolidayTimeBasisResult Get(Guid userId, DateOnly date)
     {
         if (date == default)
         {
             throw new ArgumentException("Angiv en dato til oversigten.");
         }
 
-        // Pension og dødsfald findes ikke i ansættelseshistorikken.
-        // Regnskab kan angive situationen til dette opslag uden at ændre historikken.
-        if (eventKind != null && eventKind != "retirement" &&
-            eventKind != "leavingWorkforce" && eventKind != "death")
-        {
-            throw new ArgumentException("Vælg retirement, leavingWorkforce eller death.");
-        }
-        if ((eventKind == null) != (eventDate == null) || eventDate == default(DateOnly))
-        {
-            throw new ArgumentException("Angiv både situation og en gyldig hændelsesdato.");
-        }
-        if (eventDate > date)
-        {
-            throw new ArgumentException("Hændelsen må ikke ligge efter oversigtens dato.");
-        }
-
         var result = new HolidayTimeBasisResult();
         result.UserId = userId;
         result.Date = date;
-        result.EventKind = eventKind;
-        result.EventDate = eventDate;
 
         // Periods indeholder også udløbet ferie, som ikke tælles med i aktuel saldo.
         // Opslaget bruger kun bogførte data og ændrer ingen posteringer.
@@ -139,10 +120,6 @@ public class HolidayTimeBasisService
                 if (item.ObstacleIds.Count > 0)
                 {
                     item.AttentionReasons.Add("obstacleAtExpiry");
-                }
-                if (eventKind != null && eventDate >= period.EarningStart)
-                {
-                    item.AttentionReasons.Add(eventKind);
                 }
             }
 

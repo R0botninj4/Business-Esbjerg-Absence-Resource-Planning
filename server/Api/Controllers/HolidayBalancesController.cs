@@ -27,8 +27,7 @@ public class HolidayBalancesController : ControllerBase
     }
 
     [HttpGet("time-basis")]
-    public ActionResult<HolidayTimeBasisResult> GetTimeBasis(Guid userId, [FromQuery] DateOnly date,
-        [FromQuery] string? eventKind, [FromQuery] DateOnly? eventDate)
+    public ActionResult<HolidayTimeBasisResult> GetTimeBasis(Guid userId, [FromQuery] DateOnly date)
     {
         if (!CanRead(userId))
         {
@@ -38,13 +37,9 @@ public class HolidayBalancesController : ControllerBase
         {
             return NotFound();
         }
-        if (eventKind != null && !User.IsInRole("Admin") && !User.IsInRole("Accounting"))
-        {
-            return Forbid();
-        }
         try
         {
-            return Ok(timeBasis.Get(userId, date, eventKind, eventDate));
+            return Ok(timeBasis.Get(userId, date));
         }
         catch (ArgumentException exception)
         {
