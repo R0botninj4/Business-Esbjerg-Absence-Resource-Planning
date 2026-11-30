@@ -20,7 +20,9 @@ import { WorkSchedulePage } from "./pages/accounting/WorkSchedulePage";
 import { CalendarProvider, useCalendar } from "./components/calendarData";
 import { EmployeeProvider } from "./components/employeeData";
 import { MySchedule } from "./pages/user/MySchedule";
-import type { SicknessReport, SicknessStatus } from "./types/sicknessReport";
+import type { SicknessReport } from "./types/sicknessReport";
+import { getObstacles, createObstacle, decideObstacle, type NewObstacle } from "./api/holidayObstacles";
+import { HolidayTransfers } from "./components/holidayTransfers";
 
 import "./index.css";
 
@@ -29,12 +31,14 @@ const userLinks: NavItem[] = [
     { to: "/user/request", label: "Request holiday" },
     { to: "/user/requests", label: "My requests" },
     { to: "/user/schedule", label: "Work schedule" },
+    { to: "/user/transfers", label: "Transfers" },
 ];
 
 const accountingLinks: NavItem[] = [
     { to: "/accounting", label: "Overview" },
     { to: "/accounting/schedule", label: "Work schedule" },
     { to: "/accounting/employees", label: "Employees" },
+    { to: "/accounting/transfers", label: "Transfers" },
 ];
 
 const adminLinks: NavItem[] = [
@@ -44,64 +48,75 @@ const adminLinks: NavItem[] = [
     { to: "/admin/employees", label: "Work schedules" },
 ];
 
-type SicknessProps = {
-    sicknessReports: SicknessReport[];
-    onReportSickness: (report: SicknessReport) => void;
-    onDecideSickness: (id: number, status: SicknessStatus, refundedHours: number, comment: string) => void;
-};
-
 export function App() {
-    // TODO: replace with the sickness API (#10). Until then the reports are only kept until the page reloads.
-    // The list lives here (outside the login), so accounting can see what the employee reported.
-    const [sicknessReports, setSicknessReports] = useState<SicknessReport[]>([]);
-
-    function reportSickness(report: SicknessReport) {
-        setSicknessReports([...sicknessReports, report]);
-    }
-
-    function decideSickness(id: number, status: SicknessStatus, refundedHours: number, comment: string) {
-        setSicknessReports(sicknessReports.map(r =>
-            r.id === id ? { ...r, status: status, refundedHours: refundedHours, comment: comment } : r
-        ));
-    }
-
     return (
         <BrowserRouter>
             <AuthProvider>
                 <CalendarProvider>
-                    <SessionRoutes
-                        sicknessReports={sicknessReports}
-                        onReportSickness={reportSickness}
-                        onDecideSickness={decideSickness}
-                    />
+                    <SessionRoutes />
                 </CalendarProvider>
             </AuthProvider>
         </BrowserRouter>
     );
 }
 
-function SessionRoutes({ sicknessReports, onReportSickness, onDecideSickness }: SicknessProps) {
+function SessionRoutes() {
     const { user } = useAuth();
     // A new login gets fresh state, so requests from the last account cannot stay on screen.
     return (
         <AppRoutes
             key={user?.id || "logged-out"}
-            sicknessReports={sicknessReports}
-            onReportSickness={onReportSickness}
-            onDecideSickness={onDecideSickness}
         />
     );
 }
 
-function AppRoutes({ sicknessReports, onReportSickness, onDecideSickness }: SicknessProps) {
+function AppRoutes() {
     const { events, error: calendarError, loading: calendarLoading } = useCalendar();
     const { user } = useAuth();
     const [requests, setRequests] = useState<HolidayRequest[]>([]);
     const [requestsLoading, setRequestsLoading] = useState(false);
     const [requestsError, setRequestsError] = useState("");
+    const [sicknessReports, setSicknessReports] = useState<SicknessReport[]>([]);
+    const [reportsError, setReportsError] = useState("");
+    const [reportsLoading, setReportsLoading] = useState(false);
+    const [balanceVersion, setBalanceVersion] = useState(0);
 
     // The logged-in employee's own sickness reports
     const mySicknessReports = sicknessReports.filter(r => r.employeeId === user?.id);
+
+    useEffect(() => {
+        let cancelled = false;
+        if (!user || (user.role !== "Employee" && user.role !== "Accounting")) return;
+        setReportsLoading(true);
+        getObstacles(user)
+            .then(saved => { if (!cancelled) setSicknessReports(saved); })
+            .catch(error => { if (!cancelled) setReportsError(userError(error)); })
+            .finally(() => { if (!cancelled) setReportsLoading(false); });
+        return () => { cancelled = true; };
+    }, [user?.id]);
+
+    async function reloadReports() {
+        if (!user) return;
+        setReportsError("");
+        try {
+            const saved = await getObstacles(user);
+            setSicknessReports(saved);
+            setRequests(await getHolidayRequests(user.role === "Accounting"));
+            setBalanceVersion(current => current + 1);
+        } catch (error) {
+            setReportsError("The change was saved, but the overview could not reload. " + userError(error));
+        }
+    }
+
+    async function onReportSickness(input: NewObstacle) {
+        await createObstacle(input);
+        await reloadReports();
+    }
+
+    async function onDecideSickness(id: string, approve: boolean, comment: string) {
+        await decideObstacle(id, approve, comment);
+        await reloadReports();
+    }
 
     useEffect(() => {
         let cancelled = false;
@@ -144,6 +159,8 @@ function AppRoutes({ sicknessReports, onReportSickness, onDecideSickness }: Sick
         <>
             {requestsLoading && <p role="status" className="p-4">Loading requests...</p>}
             {requestsError && <p role="alert" className="p-4 text-red-600">{requestsError} Reload the page to try again.</p>}
+            {reportsLoading && <p role="status" className="p-4">Loading saved reports...</p>}
+            {reportsError && <p role="alert" className="p-4 text-red-600">{reportsError} Reload the page to try again.</p>}
             {user && calendarError && <p role="alert" className="p-4 text-red-600">Calendar unavailable: {calendarError}</p>}
             {user && calendarLoading && <p role="status" className="p-4">Loading calendar...</p>}
             <Routes>
@@ -151,10 +168,11 @@ function AppRoutes({ sicknessReports, onReportSickness, onDecideSickness }: Sick
                 <Route path="/login" element={<LoginPage />} />
 
                 <Route path="/user" element={<RequireRole role="Employee"><Layout links={userLinks} /></RequireRole>}>
-                    <Route index element={<UserMain requests={requests} onCancel={cancelRequest} events={events} sicknessReports={mySicknessReports} />} />
+                    <Route index element={<UserMain key={balanceVersion} requests={requests} onCancel={cancelRequest} events={events} sicknessReports={mySicknessReports} />} />
                     <Route path="request" element={<RequestPage requests={requests} onAdd={addRequest} onCancel={cancelRequest} events={events} sicknessReports={mySicknessReports} onReportSickness={onReportSickness} />} />
                     <Route path="requests" element={<UserRequests requests={requests} onCancel={cancelRequest} />} />
                     <Route path="schedule" element={<MySchedule key={user?.id} events={events} requests={requests} />} />
+                    <Route path="transfers" element={<HolidayTransfers />} />
                 </Route>
 
                 <Route path="/admin" element={<RequireRole role="Admin"><Layout links={adminLinks} /></RequireRole>}>
@@ -169,6 +187,7 @@ function AppRoutes({ sicknessReports, onReportSickness, onDecideSickness }: Sick
                     <Route index element={<EmployeeProvider><AccountingMain requests={requests} events={events} onDecide={decideRequest} sicknessReports={sicknessReports} onDecideSickness={onDecideSickness} /></EmployeeProvider>} />
                     <Route path="employees" element={<EmployeeProvider><EmployeeList /></EmployeeProvider>} />
                     <Route path="schedule" element={<EmployeeProvider><WorkSchedulePage events={events} requests={requests} /></EmployeeProvider>} />
+                    <Route path="transfers" element={<HolidayTransfers />} />
                     <Route path="employees/:id" element={<EmployeeProvider><EmployeeInfo events={events} requests={requests} /></EmployeeProvider>} />
                 </Route>
             </Routes>

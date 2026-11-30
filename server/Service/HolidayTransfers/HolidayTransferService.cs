@@ -36,6 +36,37 @@ public class HolidayTransferService
         return transfer;
     }
 
+    public HolidayTransferOptions Options(Guid userId)
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var rule = RuleForToday();
+        var result = new HolidayTransferOptions();
+        result.AllowTransfer = rule.AllowTransfer;
+        result.MaximumTransferDays = rule.MaximumTransferDays;
+        var credits = ledger.PostedCredits(userId, today);
+        var balance = ledger.Calculate(userId, today, credits, false);
+        foreach (var period in balance.Periods)
+        {
+            if (period.Hours <= 0 || period.UsageStart > today) continue;
+            var periodDates = new HolidayTransfer();
+            periodDates.Account = period.Account;
+            periodDates.SourceUsageEnd = period.UsageEnd;
+            if (today > GetDeadline(periodDates, rule)) continue;
+            var credit = credits.FirstOrDefault(day => period.Matches(day));
+            if (credit == null) continue;
+            // Vælg en periode i formularen frem for at skulle kende et internt post-ID.
+            var source = new HolidayTransferSource();
+            source.AccrualDayId = credit.Id;
+            source.Account = period.Account;
+            source.EarningStart = period.EarningStart;
+            source.EarningEnd = period.EarningEnd;
+            source.UsageEnd = period.UsageEnd;
+            source.RemainingHours = period.Hours;
+            result.Sources.Add(source);
+        }
+        return result;
+    }
+
     public HolidayTransfer Create(Guid userId, HolidayTransferInput input)
     {
         if (input.OperationId == Guid.Empty || input.AccrualDayId == Guid.Empty)

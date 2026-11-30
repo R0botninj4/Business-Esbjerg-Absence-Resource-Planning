@@ -10,6 +10,7 @@ import type { CalendarEvent } from "../../types/calendarEvent";
 import type { SicknessReport } from "../../types/sicknessReport";
 import { SicknessForm } from "../../components/sicknessForm";
 import { SicknessList } from "../../components/sicknessList";
+import type { NewObstacle } from "../../api/holidayObstacles";
 
 type Props = {
     requests: HolidayRequest[];
@@ -17,7 +18,7 @@ type Props = {
     onCancel: (id: string) => Promise<void>;
     events: CalendarEvent[];
     sicknessReports: SicknessReport[];
-    onReportSickness: (report: SicknessReport) => void;
+    onReportSickness: (input: NewObstacle) => Promise<void>;
 };
 
 function toInputValue(date: Date | null) {
@@ -83,8 +84,8 @@ export function RequestPage({ requests, onAdd, onCancel, events, sicknessReports
         setEnd(null);
     }
 
-    function handleReportSickness(report: SicknessReport) {
-        onReportSickness(report);
+    async function handleReportSickness(input: NewObstacle) {
+        await onReportSickness(input);
         setStart(null);
         setEnd(null);
     }
@@ -141,7 +142,7 @@ export function RequestPage({ requests, onAdd, onCancel, events, sicknessReports
                             className={"ml-4 px-4 py-2 rounded border border-orange font-semibold " +
                                 (sickness ? "bg-orange text-white" : "bg-white text-orange")}
                         >
-                            Sickness
+                            Sickness / obstacle
                         </button>
                     </div>
 
@@ -184,12 +185,10 @@ export function RequestPage({ requests, onAdd, onCancel, events, sicknessReports
                             start={start}
                             end={end}
                             holidays={bookedRequests}
-                            reports={sicknessReports}
-                            events={events}
                             onReport={handleReportSickness}
                         />
                         <div className="bg-white border border-line rounded p-6">
-                            <h2 className="text-sm font-semibold uppercase tracking-wide text-slate mb-3">Your sickness reports</h2>
+                            <h2 className="text-sm font-semibold uppercase tracking-wide text-slate mb-3">Your saved reports</h2>
                             <SicknessList reports={sicknessReports} />
                         </div>
                     </div>
