@@ -192,6 +192,33 @@ public class HolidayBalancesController : ControllerBase
         }
     }
 
+    [HttpPost("adjustments/{adjustmentId:guid}/week-split")]
+    [Authorize(Roles = "Admin")]
+    public ActionResult<HolidayBalanceAdjustment> RecordWeekSplit(Guid userId, Guid adjustmentId,
+        HolidayWeekSplitRequest request)
+    {
+        if (users.Find(userId) == null)
+        {
+            return NotFound();
+        }
+        if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var recordedBy))
+        {
+            return Unauthorized();
+        }
+        try
+        {
+            return Ok(adjustments.RecordWeekSplit(userId, adjustmentId, request, recordedBy));
+        }
+        catch (ArgumentException exception)
+        {
+            return BadRequest(new { message = exception.Message });
+        }
+        catch (InvalidOperationException exception)
+        {
+            return Conflict(new { message = exception.Message });
+        }
+    }
+
     [HttpPost("opening-balances")]
     [Authorize(Roles = "Admin")]
     public ActionResult<HolidayBalanceAdjustment> CreateOpeningBalance(Guid userId, HolidayOpeningBalanceRequest request)

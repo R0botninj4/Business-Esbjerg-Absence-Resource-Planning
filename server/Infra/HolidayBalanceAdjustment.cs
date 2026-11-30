@@ -31,6 +31,14 @@ public class HolidayBalanceAdjustment
 
     [Column("day_length")] public decimal DayLength { get; set; }
 
+    // Supplerer en gammel postering uden at ændre dens timer eller perioder.
+    [Column("first_four_weeks_hours"), Nullable] public decimal? FirstFourWeeksHours { get; set; }
+    [Column("fifth_week_hours"), Nullable] public decimal? FifthWeekHours { get; set; }
+    [Column("prior_first_four_weeks_earned_days"), Nullable] public decimal? PriorFirstFourWeeksEarnedDays { get; set; }
+    [Column("week_split_reference"), Nullable] public string? WeekSplitReference { get; set; }
+    [Column("week_split_recorded_at"), Nullable] public DateTime? WeekSplitRecordedAt { get; set; }
+    [Column("week_split_recorded_by"), Nullable] public Guid? WeekSplitRecordedBy { get; set; }
+
     [Column("reason"), NotNull]
     public string Reason { get; set; } = "";
 

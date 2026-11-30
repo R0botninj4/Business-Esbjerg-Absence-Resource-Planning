@@ -23,10 +23,14 @@ public class HolidayTimeBasisPeriod
     public List<Guid> RuleIds { get; set; } = new();
     public List<HolidayTransfer> Transfers { get; set; } = new();
 
-    // Historikken gemmer uge 1–5 samlet. Fordelingen må derfor ikke gættes.
+    // Manglende oplysninger om gamle startsaldi vises frem for at blive gættet.
     public bool HasSeparateWeekBalances { get; set; }
     public string? WeekSplitUnavailableReason { get; set; }
+    public List<Guid> MissingWeekSplitAdjustmentIds { get; set; } = new();
+    public string? WeekSplitMethod { get; set; }
     public decimal? FirstFourWeeksDays { get; set; }
     public decimal? FifthWeekDays { get; set; }
     public decimal? SixthWeekDays { get; set; }
+    public decimal? FirstFourWeeksHours { get; set; }
+    public decimal? FifthWeekHours { get; set; }
 }
