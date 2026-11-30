@@ -28,6 +28,85 @@ public class HolidayAdjustmentService
             .OrderByDescending(adjustment => adjustment.CreatedAt).ToArray();
     }
 
+    public HolidayBalanceAdjustment RecordWeekSplit(Guid userId, Guid adjustmentId,
+        HolidayWeekSplitRequest request, Guid recordedBy)
+    {
+        using var transaction = db.BeginTransaction();
+        db.Query<Guid>("SELECT id FROM users WHERE id=@id FOR UPDATE",
+            new DataParameter("id", userId)).ToArray();
+        var adjustment = db.HolidayBalanceAdjustments.SingleOrDefault(item =>
+            item.Id == adjustmentId && item.UserId == userId);
+        if (adjustment == null)
+        {
+            throw new ArgumentException("Posteringen findes ikke for medarbejderen.");
+        }
+        if (adjustment.Account != HolidayAccount.WeeksOneToFive)
+        {
+            throw new ArgumentException("Kun uge 1–5 skal fordeles.");
+        }
+        if (Math.Round(request.FirstFourWeeksHours, 2) != request.FirstFourWeeksHours ||
+            Math.Round(request.FifthWeekHours, 2) != request.FifthWeekHours ||
+            request.FirstFourWeeksHours + request.FifthWeekHours != adjustment.Hours)
+        {
+            throw new ArgumentException("Fordel posteringens timer præcist med højst to decimaler.");
+        }
+        if ((adjustment.Hours > 0 && (request.FirstFourWeeksHours < 0 || request.FifthWeekHours < 0)) ||
+            (adjustment.Hours < 0 && (request.FirstFourWeeksHours > 0 || request.FifthWeekHours > 0)))
+        {
+            throw new ArgumentException("Begge dele skal have samme fortegn som posteringen.");
+        }
+        if (string.IsNullOrWhiteSpace(request.Reference) || request.Reference.Length > 500)
+        {
+            throw new ArgumentException("Angiv en reference til det gamle regnskab på højst 500 tegn.");
+        }
+        if (adjustment.AccrualDayId == null)
+        {
+            decimal remaining = HolidayLedgerService.ToDays(request.FirstFourWeeksHours, adjustment.DayLength);
+            if (request.PriorFirstFourWeeksEarnedDays == null ||
+                request.PriorFirstFourWeeksEarnedDays < remaining ||
+                Math.Round(request.PriorFirstFourWeeksEarnedDays.Value, 12) != request.PriorFirstFourWeeksEarnedDays)
+            {
+                throw new ArgumentException("Angiv tidligere optjente uge 1–4-dage inklusive allerede brugte dage. Tallet må ikke være mindre end restdagene.");
+            }
+        }
+        else if (request.PriorFirstFourWeeksEarnedDays != null)
+        {
+            throw new ArgumentException("Tidligere optjente dage angives kun ved en startsaldo.");
+        }
+        string reference = request.Reference.Trim();
+        if (adjustment.WeekSplitRecordedAt != null)
+        {
+            if (adjustment.FirstFourWeeksHours != request.FirstFourWeeksHours ||
+                adjustment.FifthWeekHours != request.FifthWeekHours ||
+                adjustment.PriorFirstFourWeeksEarnedDays != request.PriorFirstFourWeeksEarnedDays ||
+                adjustment.WeekSplitReference != reference)
+            {
+                throw new InvalidOperationException("Fordelingen er allerede gemt og kan ikke overskrives.");
+            }
+            transaction.Commit();
+            return adjustment;
+        }
+        adjustment.FirstFourWeeksHours = request.FirstFourWeeksHours;
+        adjustment.FifthWeekHours = request.FifthWeekHours;
+        adjustment.PriorFirstFourWeeksEarnedDays = request.PriorFirstFourWeeksEarnedDays;
+        adjustment.WeekSplitReference = reference;
+        // PostgreSQL gemmer mikrosekunder. Samme tidsstempel returneres også ved et gentaget kald.
+        var now = DateTime.UtcNow;
+        adjustment.WeekSplitRecordedAt = now.AddTicks(-(now.Ticks % 10));
+        adjustment.WeekSplitRecordedBy = recordedBy;
+        // Opdatér kun de nye oplysninger. Den oprindelige bogføring beholdes.
+        db.HolidayBalanceAdjustments.Where(item => item.Id == adjustmentId)
+            .Set(item => item.FirstFourWeeksHours, adjustment.FirstFourWeeksHours)
+            .Set(item => item.FifthWeekHours, adjustment.FifthWeekHours)
+            .Set(item => item.PriorFirstFourWeeksEarnedDays, adjustment.PriorFirstFourWeeksEarnedDays)
+            .Set(item => item.WeekSplitReference, adjustment.WeekSplitReference)
+            .Set(item => item.WeekSplitRecordedAt, adjustment.WeekSplitRecordedAt)
+            .Set(item => item.WeekSplitRecordedBy, adjustment.WeekSplitRecordedBy)
+            .Update();
+        transaction.Commit();
+        return adjustment;
+    }
+
     public HolidayBalanceAdjustment Create(Guid userId, HolidayAdjustmentRequest request, Guid createdBy)
     {
         CheckInput(request);

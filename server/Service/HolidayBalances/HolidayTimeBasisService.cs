@@ -18,35 +18,16 @@ public class HolidayTimeBasisService
         ledger = ledgerService;
     }
 
-    public HolidayTimeBasisResult Get(Guid userId, DateOnly date,
-        string? eventKind, DateOnly? eventDate)
+    public HolidayTimeBasisResult Get(Guid userId, DateOnly date)
     {
         if (date == default)
         {
             throw new ArgumentException("Angiv en dato til oversigten.");
         }
 
-        // Pension og dødsfald findes ikke i ansættelseshistorikken.
-        // Regnskab kan angive situationen til dette opslag uden at ændre historikken.
-        if (eventKind != null && eventKind != "retirement" &&
-            eventKind != "leavingWorkforce" && eventKind != "death")
-        {
-            throw new ArgumentException("Vælg retirement, leavingWorkforce eller death.");
-        }
-        if ((eventKind == null) != (eventDate == null) || eventDate == default(DateOnly))
-        {
-            throw new ArgumentException("Angiv både situation og en gyldig hændelsesdato.");
-        }
-        if (eventDate > date)
-        {
-            throw new ArgumentException("Hændelsen må ikke ligge efter oversigtens dato.");
-        }
-
         var result = new HolidayTimeBasisResult();
         result.UserId = userId;
         result.Date = date;
-        result.EventKind = eventKind;
-        result.EventDate = eventDate;
 
         // Periods indeholder også udløbet ferie, som ikke tælles med i aktuel saldo.
         // Opslaget bruger kun bogførte data og ændrer ingen posteringer.
@@ -58,6 +39,10 @@ public class HolidayTimeBasisService
         var obstacles = db.HolidayObstacles.Where(item => item.UserId == userId &&
             item.Status != "declined").ToArray();
         var transfers = db.HolidayTransfers.Where(item => item.UserId == userId).ToArray();
+        var adjustments = db.HolidayBalanceAdjustments.Where(item =>
+            item.UserId == userId && item.Date <= date).ToArray();
+        var usage = db.HolidayUsage.Where(item => item.UserId == userId && item.CancelledAt == null).ToArray();
+        var rules = db.HolidayRules.ToDictionary(rule => rule.Id);
 
         foreach (var period in balance.Periods)
         {
@@ -71,11 +56,6 @@ public class HolidayTimeBasisService
             {
                 item.HasSeparateWeekBalances = true;
                 item.SixthWeekDays = item.RemainingDays;
-            }
-            else
-            {
-                item.WeekSplitUnavailableReason =
-                    "Historikken fører uge 1–5 samlet og indeholder ikke en særskilt restsaldo for uge 1–4 og uge 5.";
             }
 
             foreach (var credit in credits)
@@ -101,6 +81,11 @@ public class HolidayTimeBasisService
                 {
                     item.Transfers.Add(transfer);
                 }
+            }
+
+            if (period.Account == HolidayAccount.WeeksOneToFive)
+            {
+                SplitWeeks(item, credits, adjustments, usage, rules);
             }
 
             // Behold også nul- og gældsposter i grundlaget, men markér kun ubrugt ferie.
@@ -140,10 +125,6 @@ public class HolidayTimeBasisService
                 {
                     item.AttentionReasons.Add("obstacleAtExpiry");
                 }
-                if (eventKind != null && eventDate >= period.EarningStart)
-                {
-                    item.AttentionReasons.Add(eventKind);
-                }
             }
 
             item.RequiresAttention = item.AttentionReasons.Count > 0;
@@ -152,5 +133,77 @@ public class HolidayTimeBasisService
 
         transaction.Commit();
         return result;
+    }
+
+    private void SplitWeeks(HolidayTimeBasisPeriod item, HolidayAccrualDay[] credits,
+        HolidayBalanceAdjustment[] adjustments, HolidayUsage[] usage, Dictionary<Guid, HolidayRule> rules)
+    {
+        var period = item.Balance;
+        decimal firstFourDays = 0;
+        decimal firstFourEarned = 0;
+        foreach (var adjustment in adjustments)
+        {
+            if (adjustment.Account != period.Account || adjustment.EarningStart != period.EarningStart ||
+                adjustment.EarningEnd != period.EarningEnd || adjustment.UsageStart != period.UsageStart ||
+                adjustment.UsageEnd != period.UsageEnd)
+            {
+                continue;
+            }
+            if (adjustment.FirstFourWeeksHours == null || adjustment.FifthWeekHours == null ||
+                (adjustment.AccrualDayId == null && adjustment.PriorFirstFourWeeksEarnedDays == null))
+            {
+                item.MissingWeekSplitAdjustmentIds.Add(adjustment.Id);
+                continue;
+            }
+            firstFourDays += HolidayLedgerService.ToDays(adjustment.FirstFourWeeksHours.Value, adjustment.DayLength);
+            if (adjustment.AccrualDayId == null)
+            {
+                // Startsaldoen indeholder kun RESTEN. Grænsen skal også tælle allerede brugte dage.
+                firstFourEarned += adjustment.PriorFirstFourWeeksEarnedDays!.Value;
+            }
+        }
+        if (item.MissingWeekSplitAdjustmentIds.Count > 0)
+        {
+            item.WeekSplitUnavailableReason = "Det gamle regnskabs fordeling mangler på de angivne posteringer. Systemejeren skal supplere dem.";
+            return;
+        }
+
+        // Optjeningen fylder først de beskyttede uger. Brug hver optjeningsposts gemte regel.
+        foreach (var credit in credits.OrderBy(credit => credit.Date))
+        {
+            if (!period.Matches(credit))
+            {
+                continue;
+            }
+            var rule = rules[credit.HolidayRuleId];
+            decimal days = HolidayLedgerService.ToDays(credit.Hours, ledger.DayLength(credit.WorkScheduleId));
+            decimal protectedDays = Math.Min(days, Math.Max(0, rule.NonTransferableHolidayDays - firstFourEarned));
+            firstFourDays += protectedDays;
+            firstFourEarned += protectedDays;
+        }
+
+        // Godkendt ferie bruger uge 1–4 først, også når den ligger efter opslagsdatoen.
+        // Annulleret ferie indgår ikke. Overført ferie til en ny periode er altid uge 5.
+        foreach (var used in usage)
+        {
+            if (used.Account == period.Account && used.EarningStart == period.EarningStart &&
+                used.EarningEnd == period.EarningEnd && used.UsageStart == period.UsageStart &&
+                used.UsageEnd == period.UsageEnd)
+            {
+                firstFourDays -= used.Days;
+            }
+        }
+        decimal remainingDays = period.Days - period.ReservedDays;
+        firstFourDays = Math.Min(Math.Max(0, firstFourDays), Math.Max(0, remainingDays));
+        if (remainingDays < 0)
+        {
+            firstFourDays = remainingDays;
+        }
+        item.HasSeparateWeekBalances = true;
+        item.WeekSplitMethod = "protectedWeeksFirst";
+        item.FirstFourWeeksDays = Math.Round(firstFourDays, 2);
+        item.FifthWeekDays = item.RemainingDays - item.FirstFourWeeksDays;
+        item.FirstFourWeeksHours = Math.Round(firstFourDays * period.DayLength, 2);
+        item.FifthWeekHours = period.Hours - item.FirstFourWeeksHours;
     }
 }

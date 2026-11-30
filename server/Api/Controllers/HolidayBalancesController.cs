@@ -27,8 +27,7 @@ public class HolidayBalancesController : ControllerBase
     }
 
     [HttpGet("time-basis")]
-    public ActionResult<HolidayTimeBasisResult> GetTimeBasis(Guid userId, [FromQuery] DateOnly date,
-        [FromQuery] string? eventKind, [FromQuery] DateOnly? eventDate)
+    public ActionResult<HolidayTimeBasisResult> GetTimeBasis(Guid userId, [FromQuery] DateOnly date)
     {
         if (!CanRead(userId))
         {
@@ -38,13 +37,9 @@ public class HolidayBalancesController : ControllerBase
         {
             return NotFound();
         }
-        if (eventKind != null && !User.IsInRole("Admin") && !User.IsInRole("Accounting"))
-        {
-            return Forbid();
-        }
         try
         {
-            return Ok(timeBasis.Get(userId, date, eventKind, eventDate));
+            return Ok(timeBasis.Get(userId, date));
         }
         catch (ArgumentException exception)
         {
@@ -192,6 +187,33 @@ public class HolidayBalancesController : ControllerBase
             return Conflict(new { message = "Operations-ID'et er allerede gemt. Gentag kaldet med samme indhold." });
         }
         catch (HolidayRequestConflictException exception)
+        {
+            return Conflict(new { message = exception.Message });
+        }
+    }
+
+    [HttpPost("adjustments/{adjustmentId:guid}/week-split")]
+    [Authorize(Roles = "Admin")]
+    public ActionResult<HolidayBalanceAdjustment> RecordWeekSplit(Guid userId, Guid adjustmentId,
+        HolidayWeekSplitRequest request)
+    {
+        if (users.Find(userId) == null)
+        {
+            return NotFound();
+        }
+        if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var recordedBy))
+        {
+            return Unauthorized();
+        }
+        try
+        {
+            return Ok(adjustments.RecordWeekSplit(userId, adjustmentId, request, recordedBy));
+        }
+        catch (ArgumentException exception)
+        {
+            return BadRequest(new { message = exception.Message });
+        }
+        catch (InvalidOperationException exception)
         {
             return Conflict(new { message = exception.Message });
         }
