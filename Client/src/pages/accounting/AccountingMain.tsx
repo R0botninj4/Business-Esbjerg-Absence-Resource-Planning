@@ -5,7 +5,8 @@ import { WorkSchedule } from "../../components/workSchedule";
 import { SicknessReview } from "../../components/sicknessReview";
 import { useEmployees } from "../../components/employeeData";
 import type { HolidayRequest } from "../../types/holidayRequest";
-import type { SicknessReport, SicknessStatus } from "../../types/sicknessReport";
+import type { SicknessReport } from "../../types/sicknessReport";
+import { SicknessList } from "../../components/sicknessList";
 import { formatDate, holidayTypeName, displayName } from "../../utils/format";
 import type { CalendarEvent } from "../../types/calendarEvent";
 
@@ -14,12 +15,12 @@ type Props = {
     events: CalendarEvent[];
     onDecide: (id: string, approve: boolean, comment: string) => Promise<void>;
     sicknessReports: SicknessReport[];
-    onDecideSickness: (id: number, status: SicknessStatus, refundedHours: number, comment: string) => void;
+    onDecideSickness: (id: string, approve: boolean, comment: string) => Promise<void>;
 };
 
 export function AccountingMain({ requests, events, onDecide, sicknessReports, onDecideSickness }: Props) {
     const [selectedId, setSelectedId] = useState<string | null>(null);
-    const [selectedSicknessId, setSelectedSicknessId] = useState<number | null>(null);
+    const [selectedSicknessId, setSelectedSicknessId] = useState<string | null>(null);
     const { employees } = useEmployees();
     const [comment, setComment] = useState("");
     const [saving, setSaving] = useState(false);
@@ -75,12 +76,19 @@ export function AccountingMain({ requests, events, onDecide, sicknessReports, on
         setSelectedSicknessId(null);
     }
 
+    async function decideSickness(id: string, approve: boolean, reason: string) {
+        await onDecideSickness(id, approve, reason);
+        setSuccess("The report decision is saved. Returned hours and waiting dates are shown in the saved history.");
+    }
+
     if (!selected && !selectedSickness) {
         return (
             <div>
                 <h1 className="text-3xl mb-2">Approvals</h1>
                 {success && <p role="status" className="mb-3">{success}</p>}
                 <p className="text-slate">No requests waiting. </p>
+                <h2 className="text-2xl mt-6">Saved sickness and obstacles</h2>
+                <SicknessList reports={sicknessReports} />
             </div>
         );
     }
@@ -125,7 +133,7 @@ export function AccountingMain({ requests, events, onDecide, sicknessReports, on
                             <div className="flex justify-between items-start">
                                 <span className="font-semibold text-lg">{displayName(report.employeeName)}</span>
                                 <span className="text-xs font-semibold text-white bg-orange px-2 py-1 rounded-full">
-                                    Sickness
+                                    Sickness / obstacle
                                 </span>
                             </div>
                             <p>{formatDate(report.start)} – {formatDate(report.end)}</p>
@@ -140,8 +148,7 @@ export function AccountingMain({ requests, events, onDecide, sicknessReports, on
                         <SicknessReview
                             key={selectedSickness.id}
                             report={selectedSickness}
-                            allReports={sicknessReports}
-                            onDecide={onDecideSickness}
+                            onDecide={decideSickness}
                         />
                     </div>
                 )}
@@ -181,6 +188,7 @@ export function AccountingMain({ requests, events, onDecide, sicknessReports, on
                     </div>
                 )}
             </div>
+            <details className="mt-6"><summary className="font-semibold">Saved sickness and obstacles</summary><SicknessList reports={sicknessReports} /></details>
         </div>
     );
 }

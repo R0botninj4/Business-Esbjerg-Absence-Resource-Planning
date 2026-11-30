@@ -28,6 +28,14 @@ public class HolidayTransfersController : ControllerBase
         return Ok(result);
     }
 
+    [HttpGet("options")]
+    [Authorize(Roles = "Employee,Accounting")]
+    public ActionResult<HolidayTransferOptions> Options()
+    {
+        try { return Ok(transfers.Options(UserId())); }
+        catch (ArgumentException exception) { return BadRequest(new { message = exception.Message }); }
+    }
+
     [HttpPost]
     [Authorize(Roles = "Employee")]
     public ActionResult<HolidayTransfer> Create(HolidayTransferInput input)

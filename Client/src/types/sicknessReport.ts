@@ -1,26 +1,26 @@
-﻿import type { HolidayType } from "./holidayRequest";
-
 export type SicknessStatus = "pending" | "approved" | "declined";
+export type ObstacleKind = "sicknessBefore" | "sicknessDuring" | "parentalLeave" | "strike" | "other";
 
-// One working day the employee was sick, and how many hours that day is worth
 export type SickDay = {
     date: Date;
     hours: number;
+    isWaitingDay: boolean;
+    refundedHours: number;
+    waitingDays: number;
 };
 
 export type SicknessReport = {
-    id: number;
-    requestId: string; // the holiday the sickness belongs to
+    id: string;
+    requestId: string | null;
     employeeId: string;
     employeeName: string;
-    holidayType: HolidayType;
+    kind: ObstacleKind;
     start: Date;
     end: Date;
     sickDays: SickDay[];
-    beforeHoliday: boolean; // true = sick before the holiday started, false = sick during it
-    doctorsNote?: { name: string; url: string };
+    documentationReference: string;
     createdAt: Date;
     status: SicknessStatus;
-    refundedHours?: number; // set by accounting when they approve
-    comment?: string;
+    refundedHours: number;
+    comment: string;
 };

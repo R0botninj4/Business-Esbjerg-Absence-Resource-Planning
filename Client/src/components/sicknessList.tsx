@@ -1,6 +1,6 @@
 ﻿import type { SicknessReport } from "../types/sicknessReport";
-import { formatDate, holidayTypeName } from "../utils/format";
-import { totalHours } from "../utils/sickness";
+import { formatDate, displayName } from "../utils/format";
+import { obstacleName, totalHours } from "../utils/sickness";
 
 const statusText = {
     pending: "Pending",
@@ -19,12 +19,18 @@ export function SicknessList({ reports }: { reports: SicknessReport[] }) {
     const sorted = [...reports].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 
     if (sorted.length === 0) {
-        return <p className="text-slate">No sickness reported.</p>;
+        return <p className="text-slate">No sickness or holiday obstacles reported.</p>;
     }
 
     return (
         <div>
-            {sorted.map(report => (
+            {sorted.map(report => {
+                const waitingDates: string[] = [];
+                for (const day of report.sickDays) {
+                    const date = formatDate(day.date);
+                    if (day.isWaitingDay && !waitingDates.includes(date)) waitingDates.push(date);
+                }
+                return (
                 <div key={report.id} className="py-2 border-b border-line last:border-0">
                     <div className="flex justify-between items-center">
                         <span>{formatDate(report.start)} – {formatDate(report.end)}</span>
@@ -33,12 +39,15 @@ export function SicknessList({ reports }: { reports: SicknessReport[] }) {
                         </span>
                     </div>
                     <p className="text-sm text-slate">
-                        {holidayTypeName(report.holidayType)} · {totalHours(report.sickDays).toFixed(2)} h sick
+                        {displayName(report.employeeName)} · {obstacleName(report.kind)} · {totalHours(report.sickDays).toFixed(2)} h affected
                         {report.status === "approved" && " · " + (report.refundedHours ?? 0).toFixed(2) + " h given back"}
                     </p>
+                    <p className="text-sm">Documentation: {report.documentationReference || "Not provided"}</p>
+                    {report.status === "approved" && waitingDates.length > 0 && <p className="text-sm">Waiting dates: {waitingDates.join(", ")}</p>}
                     {report.comment && <p className="text-sm"><strong>Comment:</strong> {report.comment}</p>}
                 </div>
-            ))}
+                );
+            })}
         </div>
     );
 }
