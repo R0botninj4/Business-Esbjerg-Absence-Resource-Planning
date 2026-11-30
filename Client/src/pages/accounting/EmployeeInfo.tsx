@@ -13,6 +13,7 @@ import { formatDate, displayName } from "../../utils/format";
 import { employmentText, hoursOfDay, scheduleOn, weekdayNames } from "../../utils/schedule";
 import type { CalendarEvent } from "../../types/calendarEvent";
 import type { HolidayRequest } from "../../types/holidayRequest";
+import { HolidayPeriods } from "../../components/holidayPeriods";
 
 export function EmployeeInfo({ events, requests = [] }: { events: CalendarEvent[]; requests?: HolidayRequest[] }) {
     const { id } = useParams();
@@ -60,6 +61,11 @@ export function EmployeeInfo({ events, requests = [] }: { events: CalendarEvent[
         {success && <p role="status" className="mb-4">{success}</p>}
         {error && <p role="alert" className="mb-4 text-red-600">{error}</p>}
         <div className="bg-white border border-line rounded p-6 mb-6">
+            
+            <div className="bg-white border border-line rounded p-6 mb-6">
+                <HolidayPeriods key={employee.id} userId={String(employee.id)} forAccounting />
+            </div>
+            
             <div className="flex justify-between mb-4"><h2 className="text-2xl">Work schedule today</h2>
                 {!editing && <button onClick={() => { setEditing(true); setSuccess(""); }} className="font-semibold">New schedule version</button>}
             </div>
