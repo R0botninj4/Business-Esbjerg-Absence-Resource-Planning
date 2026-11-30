@@ -1,5 +1,4 @@
 import { Link } from "react-router";
-
 import { InfoBox } from "../../components/infoBox";
 import { RequestCard } from "../../components/requestCard";
 import { PostedBalance } from "../../components/postedBalance";
@@ -9,6 +8,7 @@ import type { HolidayRequest } from "../../types/holidayRequest";
 import type { CalendarEvent } from "../../types/calendarEvent";
 import type { SicknessReport } from "../../types/sicknessReport";
 import { SicknessList } from "../../components/sicknessList";
+import { HolidayPeriods } from "../../components/holidayPeriods";
 
 type Props = {
     requests: HolidayRequest[];
@@ -45,9 +45,15 @@ export function UserMain({ requests, onCancel, events, sicknessReports }: Props)
             <div className="mb-6 bg-white border border-line rounded p-6">
                 {user && <PostedBalance userId={user.id} />}
             </div>
+            
+            <div className="mb-6 bg-white border border-line rounded p-6">
+                {user && <HolidayPeriods key={user.id} userId={user.id} />}
+            </div>
+            
             <div className="mb-6 bg-white border border-line rounded p-6">
                 {user && <FutureBalance key={user.id} userId={user.id} />}
             </div>
+            
             {/* Info boxes */}
             <div className="grid grid-cols-3 gap-6 mb-8">
                 <InfoBox title="Main holiday (hovedferie)">
