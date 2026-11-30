@@ -6,8 +6,6 @@ public class HolidayTimeBasisResult
 {
     public Guid UserId { get; set; }
     public DateOnly Date { get; set; }
-    public string? EventKind { get; set; }
-    public DateOnly? EventDate { get; set; }
     public List<HolidayTimeBasisPeriod> Periods { get; set; } = new();
 }
 
