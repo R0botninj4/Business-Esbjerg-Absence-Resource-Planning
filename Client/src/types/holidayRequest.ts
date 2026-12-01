@@ -16,4 +16,9 @@ export type HolidayRequest = {
     cancellationStatus?: string;
     cancellationRequestedAt?: Date;
     cancellationComment?: string;
+    employerChangeAction?: string;
+    employerChangeReason?: string;
+    employerChangedAt?: Date;
+    employerChangedBy?: string;
+    replacementRequestId?: string;
 };
