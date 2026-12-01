@@ -3,6 +3,7 @@ using Infra;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Service;
+using Npgsql;
 
 namespace Api.Controllers;
 
@@ -100,6 +101,31 @@ public class HolidayRequestsController : ControllerBase
         catch (HolidayRequestConflictException exception)
         {
             return Conflict(new { message = exception.Message });
+        }
+    }
+
+    [HttpPost("{id:guid}/employer-change")]
+    [Authorize(Roles = "Accounting")]
+    public ActionResult<HolidayRequestResponse> EmployerChange(Guid id, HolidayEmployerChangeInput input,
+        [FromServices] HolidayEmployerChangeService changes)
+    {
+        try
+        {
+            var request = changes.Change(id, CurrentUserId(), input);
+            if (request == null) return NotFound();
+            return Ok(ToResponse(request));
+        }
+        catch (ArgumentException exception)
+        {
+            return BadRequest(new { message = exception.Message });
+        }
+        catch (HolidayRequestConflictException exception)
+        {
+            return Conflict(new { message = exception.Message });
+        }
+        catch (PostgresException exception) when (exception.SqlState == PostgresErrorCodes.UniqueViolation)
+        {
+            return Conflict(new { message = "Operations-ID'et er allerede brugt. Gentag med samme indhold." });
         }
     }
 
@@ -216,6 +242,13 @@ public class HolidayRequestsController : ControllerBase
         response.CancellationDecidedAt = request.CancellationDecidedAt;
         response.CancellationDecidedBy = request.CancellationDecidedBy;
         response.CancellationComment = request.CancellationComment;
+        response.EmployerChangeOperationId = request.EmployerChangeOperationId;
+        response.EmployerChangeAction = request.EmployerChangeAction;
+        response.EmployerChangeReason = request.EmployerChangeReason;
+        response.EmployerChangedAt = request.EmployerChangedAt;
+        response.EmployerChangedBy = request.EmployerChangedBy;
+        response.ExceptionalCircumstancesConfirmed = request.ExceptionalCircumstancesConfirmed;
+        response.ReplacementRequestId = request.ReplacementRequestId;
         return response;
     }
 
@@ -239,5 +272,12 @@ public class HolidayRequestsController : ControllerBase
         public DateTime? CancellationDecidedAt { get; set; }
         public Guid? CancellationDecidedBy { get; set; }
         public string CancellationComment { get; set; } = "";
+        public Guid? EmployerChangeOperationId { get; set; }
+        public string EmployerChangeAction { get; set; } = "";
+        public string EmployerChangeReason { get; set; } = "";
+        public DateTime? EmployerChangedAt { get; set; }
+        public Guid? EmployerChangedBy { get; set; }
+        public bool ExceptionalCircumstancesConfirmed { get; set; }
+        public Guid? ReplacementRequestId { get; set; }
     }
 }
