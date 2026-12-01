@@ -7,6 +7,8 @@ type SavedRequest = {
     id: string; userId: string; email: string; account: number;
     startDate: string; endDate: string; hours: number; status: RequestStatus; createdAt: string; comment?: string;
     cancellationStatus?: string; cancellationRequestedAt?: string; cancellationComment?: string;
+    employerChangeAction?: string; employerChangeReason?: string; employerChangedAt?: string;
+    employerChangedBy?: string; replacementRequestId?: string;
 };
 
 function toRequest(saved: SavedRequest): HolidayRequest {
@@ -18,6 +20,11 @@ function toRequest(saved: SavedRequest): HolidayRequest {
         cancellationStatus: saved.cancellationStatus,
         cancellationRequestedAt: saved.cancellationRequestedAt ? new Date(saved.cancellationRequestedAt) : undefined,
         cancellationComment: saved.cancellationComment,
+        employerChangeAction: saved.employerChangeAction,
+        employerChangeReason: saved.employerChangeReason,
+        employerChangedAt: saved.employerChangedAt ? new Date(saved.employerChangedAt) : undefined,
+        employerChangedBy: saved.employerChangedBy,
+        replacementRequestId: saved.replacementRequestId,
     };
 }
 
@@ -28,6 +35,23 @@ export async function getHolidayRequests(accounting: boolean) {
     }
     const saved = await api.request<SavedRequest[]>({ path, method: "GET", format: "json" });
     return saved.map(toRequest);
+}
+
+export type EmployerChangeInput = {
+    operationId: string;
+    action: "move" | "cancel";
+    reason: string;
+    exceptionalCircumstancesConfirmed: boolean;
+    newStartDate?: string;
+    newEndDate?: string;
+};
+
+export async function changeHolidayByEmployer(id: string, input: EmployerChangeInput) {
+    const saved = await api.request<SavedRequest>({
+        path: `/api/holiday-requests/${id}/employer-change`, method: "POST",
+        type: ContentType.Json, format: "json", body: input,
+    });
+    return toRequest(saved);
 }
 
 export async function createHolidayRequest(input: NewHolidayRequest) {

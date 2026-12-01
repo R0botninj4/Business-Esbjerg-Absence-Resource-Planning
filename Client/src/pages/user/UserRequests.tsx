@@ -20,7 +20,7 @@ export function UserRequests({ requests, onCancel }: Props) {
 
             <RequestRow title="Pending" requests={pending} onCancel={onCancel} />
             <RequestRow title="Approved" requests={approved} onCancel={onCancel} />
-            <RequestRow title="Declined & cancelled" requests={closed} onCancel={onCancel} />
+            <RequestRow title="Declined & cancelled" requests={closed} onCancel={onCancel} allRequests={requests} />
         </div>
     );
 }

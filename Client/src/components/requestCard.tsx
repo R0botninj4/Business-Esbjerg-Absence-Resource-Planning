@@ -2,10 +2,12 @@ import { useState } from "react";
 import { userError } from "../api/users";
 import type { HolidayRequest } from "../types/holidayRequest";
 import { formatDate, holidayTypeName } from "../utils/format";
+import { EmployerChangeHistory } from "./employerChangeHistory";
 
 type Props = {
     request: HolidayRequest;
     onCancel?: (id: string) => Promise<void>;
+    allRequests?: HolidayRequest[];
 };
 
 const statusText = {
@@ -28,7 +30,7 @@ const lineColors = {
     declined: "border-b-orange",
     cancelled: "border-b-slate",
 };
-export function RequestCard({ request, onCancel }: Props) {
+export function RequestCard({ request, onCancel, allRequests }: Props) {
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
     const today = new Date();
@@ -64,6 +66,7 @@ export function RequestCard({ request, onCancel }: Props) {
 
             <p className="mt-2"><strong>Hours:</strong> {request.hours.toFixed(2)} h</p>
             {request.comment && <p className="mt-2"><strong>Comment:</strong> {request.comment}</p>}
+            <EmployerChangeHistory request={request} requests={allRequests} />
             {request.cancellationStatus === "pending" && <p className="mt-2">Cancellation requested. The holiday is still approved until Accounting accepts.</p>}
             {request.cancellationStatus === "approved" && <p className="mt-2">Cancellation approved. The reserved hours have been released.</p>}
             {request.cancellationStatus === "declined" && <p className="mt-2">Cancellation declined. The holiday remains approved.</p>}

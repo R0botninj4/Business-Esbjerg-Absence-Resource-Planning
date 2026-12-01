@@ -23,6 +23,7 @@ import { MySchedule } from "./pages/user/MySchedule";
 import type { SicknessReport } from "./types/sicknessReport";
 import { getObstacles, createObstacle, decideObstacle, type NewObstacle } from "./api/holidayObstacles";
 import { HolidayTransfers } from "./components/holidayTransfers";
+import { EmployerChanges } from "./pages/accounting/EmployerChanges";
 
 import "./index.css";
 
@@ -39,6 +40,7 @@ const accountingLinks: NavItem[] = [
     { to: "/accounting/schedule", label: "Work schedule" },
     { to: "/accounting/employees", label: "Employees" },
     { to: "/accounting/transfers", label: "Transfers" },
+    { to: "/accounting/employer-changes", label: "Employer changes" },
 ];
 
 const adminLinks: NavItem[] = [
@@ -155,6 +157,15 @@ function AppRoutes() {
         }
         setRequests(current => current.map(request => request.id === id ? saved : request));
     }
+
+    async function reloadEmployerChange(saved: HolidayRequest) {
+        // Keep the form mounted on read failure so retry only reloads the saved change.
+        const refreshed = await getHolidayRequests(true);
+        if (!refreshed.some(request => request.id === saved.id)) throw new Error("The saved change is not available in the overview yet. Try reloading.");
+        setRequests(refreshed);
+        setBalanceVersion(current => current + 1);
+        setRequestsError("");
+    }
     return (
         <>
             {requestsLoading && <p role="status" className="p-4">Loading requests...</p>}
@@ -184,6 +195,7 @@ function AppRoutes() {
                 </Route>
 
                 <Route path="/accounting" element={<RequireRole role="Accounting"><Layout links={accountingLinks} /></RequireRole>}>
+                    <Route path="employer-changes" element={requestsLoading || reportsLoading ? <p role="status">Loading holiday and obstacle history...</p> : requestsError || reportsError ? <p role="alert">Holiday changes are unavailable until requests and obstacles have loaded. Reload the page to try again.</p> : <EmployerChanges requests={requests} reports={sicknessReports} onChanged={reloadEmployerChange} />} />
                     <Route index element={<EmployeeProvider><AccountingMain requests={requests} events={events} onDecide={decideRequest} sicknessReports={sicknessReports} onDecideSickness={onDecideSickness} /></EmployeeProvider>} />
                     <Route path="employees" element={<EmployeeProvider><EmployeeList /></EmployeeProvider>} />
                     <Route path="schedule" element={<EmployeeProvider><WorkSchedulePage events={events} requests={requests} /></EmployeeProvider>} />
