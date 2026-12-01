@@ -16,6 +16,7 @@ builder.Services.AddScoped<HolidayHoursService>();
 builder.Services.AddScoped<HolidayRequestService>();
 builder.Services.AddScoped<HolidayDecisionService>();
 builder.Services.AddScoped<HolidayCancellationService>();
+builder.Services.AddScoped<HolidayEmployerChangeService>();
 builder.Services.AddScoped<CalendarService>();
 builder.Services.AddScoped<ColleagueCalendarService>();
 builder.Services.AddScoped<HolidayObstacleService>();
