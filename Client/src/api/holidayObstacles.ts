@@ -2,6 +2,7 @@ import { api } from "./client";
 import { ContentType } from "./Api";
 import type { SavedUser } from "./users";
 import type { ObstacleKind, SicknessReport, SicknessStatus } from "../types/sicknessReport";
+import { parseDate } from "../utils/dates";
 
 export type NewObstacle = {
     operationId: string;
@@ -30,13 +31,13 @@ export async function getObstacles(user: { id: string; email: string; role: stri
     for (const saved of reports) {
         const details = await api.request<ObstacleDetails>({ path: `/api/holiday-obstacles/${saved.id}`, method: "GET", format: "json" });
         const report = details.report;
-        const days = details.days.map(day => ({ ...day, date: new Date(day.date + "T00:00"), hours: Number(day.hours), refundedHours: Number(day.refundedHours) }));
+        const days = details.days.map(day => ({ ...day, date: parseDate(day.date), hours: Number(day.hours), refundedHours: Number(day.refundedHours) }));
         let refundedHours = 0;
         for (const day of days) refundedHours += day.refundedHours;
         result.push({
             id: report.id, requestId: report.requestId, employeeId: report.userId,
             employeeName: names.find(item => item.id === report.userId)?.email ?? report.userId,
-            kind: report.kind, start: new Date(report.startDate + "T00:00"), end: new Date(report.endDate + "T00:00"),
+            kind: report.kind, start: parseDate(report.startDate), end: parseDate(report.endDate),
             sickDays: days, documentationReference: report.documentationReference,
             createdAt: new Date(report.createdAt), status: report.status, refundedHours, comment: report.comment,
         });

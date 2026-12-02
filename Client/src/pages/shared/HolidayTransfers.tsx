@@ -4,10 +4,7 @@ import { PostedBalance } from "../../components/balance/postedBalance";
 import { getTransfers, getTransferOptions, createTransfer, decideTransfer, type Transfer, type TransferOptions } from "../../api/holidayTransfers";
 import { api } from "../../api/client";
 import { userError, type SavedUser } from "../../api/users";
-import { displayName, formatDate } from "../../utils/format";
-
-function date(value: string) { return formatDate(new Date(value + "T00:00")); }
-function account(value: number) { return value === 1 ? "Week 1–5" : "Week 6"; }
+import { accountName, displayName, formatDate, formatDateText, formatHours } from "../../utils/format";
 
 export function HolidayTransfers() {
     const { user } = useAuth();
@@ -85,7 +82,7 @@ export function HolidayTransfers() {
             <label className="block">Earning period
                 <select value={sourceId} disabled={saving || loading || !options.allowTransfer} onChange={event => { setSourceId(event.target.value); setOperationId(crypto.randomUUID()); }} className="block mt-1 border border-line rounded p-2 w-full">
                     <option value="">Choose period</option>
-                    {options.sources.map(source => <option key={source.accrualDayId} value={source.accrualDayId}>{account(source.account)} · {date(source.earningStart)} – {date(source.earningEnd)} · {Number(source.remainingHours).toFixed(2)} h remaining · expires {date(source.usageEnd)}</option>)}
+                    {options.sources.map(source => <option key={source.accrualDayId} value={source.accrualDayId}>{accountName(source.account)} · {formatDateText(source.earningStart)} – {formatDateText(source.earningEnd)} · {formatHours(source.remainingHours)} remaining · expires {formatDateText(source.usageEnd)}</option>)}
                 </select>
             </label>
             {options.sources.length === 0 && <p>No unused posted earning periods are available. Future expected earnings cannot be transferred.</p>}
@@ -97,13 +94,13 @@ export function HolidayTransfers() {
         <h2 className="text-2xl">{accounting ? "Transfer requests and decisions" : "My saved transfers"}</h2>
         {!loading && !error && transfers.length === 0 && <p>No transfer requests.</p>}
         {transfers.map(transfer => <div key={transfer.id} className="bg-white border border-line rounded p-6 space-y-2">
-            <h3 className="text-xl">{accounting ? displayName(names.find(item => item.id === transfer.userId)?.email ?? transfer.userId) + " · " : ""}{account(transfer.account)} · {transfer.status}</h3>
+            <h3 className="text-xl">{accounting ? displayName(names.find(item => item.id === transfer.userId)?.email ?? transfer.userId) + " · " : ""}{accountName(transfer.account)} · {transfer.status}</h3>
             <p>Requested {formatDate(new Date(transfer.createdAt))}</p>
-            <p><strong>Hours:</strong> {Number(transfer.hours).toFixed(2)} h · {Number(transfer.days).toFixed(2)} days</p>
-            <p><strong>Earned:</strong> {date(transfer.earningStart)} – {date(transfer.earningEnd)}</p>
-            <p><strong>From usage period:</strong> {date(transfer.sourceUsageStart)} – {date(transfer.sourceUsageEnd)}</p>
-            <p><strong>To usage period:</strong> {date(transfer.targetUsageStart)} – {date(transfer.targetUsageEnd)}</p>
-            <p><strong>Agreement deadline:</strong> {date(transfer.deadline)}</p>
+            <p><strong>Hours:</strong> {formatHours(transfer.hours)} · {Number(transfer.days).toFixed(2)} days</p>
+            <p><strong>Earned:</strong> {formatDateText(transfer.earningStart)} – {formatDateText(transfer.earningEnd)}</p>
+            <p><strong>From usage period:</strong> {formatDateText(transfer.sourceUsageStart)} – {formatDateText(transfer.sourceUsageEnd)}</p>
+            <p><strong>To usage period:</strong> {formatDateText(transfer.targetUsageStart)} – {formatDateText(transfer.targetUsageEnd)}</p>
+            <p><strong>Agreement deadline:</strong> {formatDateText(transfer.deadline)}</p>
             <p><strong>Written agreement:</strong> {transfer.agreementReference || "Not recorded yet"}</p>
             {transfer.comment && <p><strong>Comment:</strong> {transfer.comment}</p>}
             {accounting && transfer.status === "pending" && <TransferDecision transfer={transfer} allowTransfer={options?.allowTransfer === true && !loading && !error} onDecide={decide} />}

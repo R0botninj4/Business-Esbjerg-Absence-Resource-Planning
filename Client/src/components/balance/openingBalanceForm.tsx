@@ -3,6 +3,7 @@ import { api } from "../../api/client";
 import { ContentType } from "../../api/Api";
 import { userError } from "../../api/users";
 import { PostedBalance } from "./postedBalance";
+import { accountName, formatDateText, formatHours } from "../../utils/format";
 import type { HolidayBalanceAdjustment } from "../../api/Api";
 
 export function OpeningBalanceForm({ userId }: { userId: string }) {
@@ -81,8 +82,8 @@ export function OpeningBalanceForm({ userId }: { userId: string }) {
         {history.length > 0 && <div className="mt-4">
             <h3 className="text-xl">Saved opening balances</h3>
             {history.map(item => <div key={item.id} className="border-b border-line py-3">
-                <p>Week {item.account === 1 ? "1–5" : "6"}: {Number(item.hours).toFixed(2)} h · As of {item.date}</p>
-                <p>Earning: {item.earningStart} – {item.earningEnd} · Usage: {item.usageStart} – {item.usageEnd}</p>
+                <p>{accountName(item.account)}: {formatHours(item.hours)} · As of {formatDateText(item.date)}</p>
+                <p>Earning: {formatDateText(item.earningStart)} – {formatDateText(item.earningEnd)} · Usage: {formatDateText(item.usageStart)} – {formatDateText(item.usageEnd)}</p>
                 <p>{item.reason}</p>
             </div>)}
         </div>}

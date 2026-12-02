@@ -1,6 +1,7 @@
 import { api } from "./client";
 import { ContentType } from "./Api";
 import type { HolidayRequest, RequestStatus } from "../types/holidayRequest";
+import { parseDate } from "../utils/dates";
 
 export type NewHolidayRequest = { account: number; startDate: string; endDate: string };
 type SavedRequest = {
@@ -15,7 +16,7 @@ function toRequest(saved: SavedRequest): HolidayRequest {
     return {
         id: saved.id, employeeId: saved.userId, employeeName: saved.email,
         holidayType: saved.account === 1 ? "weeks1to5" : "week6",
-        start: new Date(saved.startDate + "T00:00"), end: new Date(saved.endDate + "T00:00"),
+        start: parseDate(saved.startDate), end: parseDate(saved.endDate),
         createdAt: new Date(saved.createdAt), status: saved.status, hours: Number(saved.hours), comment: saved.comment,
         cancellationStatus: saved.cancellationStatus,
         cancellationRequestedAt: saved.cancellationRequestedAt ? new Date(saved.cancellationRequestedAt) : undefined,

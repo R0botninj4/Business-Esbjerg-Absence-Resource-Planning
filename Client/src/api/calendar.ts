@@ -1,6 +1,7 @@
 import { api } from "./client";
 import { ContentType } from "./Api";
 import type { CalendarEvent } from "../types/calendarEvent";
+import { parseDate } from "../utils/dates";
 
 export type CalendarVersion = {
     id: string; date: string; name: string; usesHolidayHours: boolean;
@@ -25,7 +26,7 @@ export function calendarEvents(history: CalendarVersion[]): CalendarEvent[] {
         if (!previous || day.version > previous.version) latest.set(day.date, day);
     }
     return [...latest.values()].map(day => ({
-        date: new Date(day.date + "T00:00"), title: day.name,
+        date: parseDate(day.date), title: day.name,
         type: day.usesHolidayHours ? "info" : "companyDayOff",
     }));
 }

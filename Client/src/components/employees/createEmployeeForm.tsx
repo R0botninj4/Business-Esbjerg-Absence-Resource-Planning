@@ -1,16 +1,14 @@
 import { useState, type SubmitEvent } from "react";
 import type { WorkDay } from "../../types/employee";
 import { userError, type NewEmployee } from "../../api/users";
-import { defaultFullTime, defaultPartTime, employmentText } from "../../utils/schedule";
+import { defaultFullTime, defaultPartTime, employmentText, hasInvalidDay } from "../../utils/schedule";
+import { emailDomain } from "../../utils/format";
 import { WeekScheduleInput } from "../schedule/weekScheduleInput";
 
 type Props = {
     onCreate: (employee: NewEmployee) => Promise<void>;
     onClose: () => void;
 };
-
-// Every employee must use their organisation email
-const emailDomain = "@businessesbjerg.com";
 
 // Form for creating an employee: login, employment period and the first weekly schedule
 export function CreateEmployeeForm({ onCreate, onClose }: Props) {
@@ -38,9 +36,7 @@ export function CreateEmployeeForm({ onCreate, onClose }: Props) {
         if (startDate === "") return setError("Choose the start date.");
         if (endDate !== "" && endDate < startDate) return setError("The end date must be on or after the start date.");
         if (!days.some(day => day !== null)) return setError("The employee must work at least one day.");
-        for (const day of days) {
-            if (day && day.from >= day.to) return setError("A working day must end after it starts.");
-        }
+        if (hasInvalidDay(days)) return setError("A working day must end after it starts.");
 
         if (saving) return;
         setSaving(true);

@@ -6,7 +6,7 @@ import { SicknessReview } from "../../components/sickness/sicknessReview";
 import type { HolidayRequest } from "../../types/holidayRequest";
 import type { SicknessReport } from "../../types/sicknessReport";
 import { SicknessList } from "../../components/sickness/sicknessList";
-import { formatDate, holidayTypeName, displayName } from "../../utils/format";
+import { formatDate, formatHours, holidayTypeName, displayName } from "../../utils/format";
 
 type Props = {
     requests: HolidayRequest[];
@@ -163,7 +163,7 @@ export function AccountingMain({ requests, onDecide, sicknessReports, onDecideSi
                                 <p className="text-slate">Requested {formatDate(selected.createdAt)}</p>
                             </div>
 
-                            <p className="mt-4"><strong>Requested hours:</strong> {selected.hours.toFixed(2)} h</p>
+                            <p className="mt-4"><strong>Requested hours:</strong> {formatHours(selected.hours)}</p>
                             <div className="mt-4"><PostedBalance key={selected.id} userId={selected.employeeId} /></div>
                             <p className="mt-3 text-slate">{selected.cancellationStatus === "pending" ? "Approving this cancellation removes the holiday from the calendar and releases its reserved hours. Declining keeps the holiday approved." : "Approval checks expected earnings, the saved holiday debt limit and the repayment deadline. Earlier approved holiday is included."}</p>
                             <label className="block mt-4">

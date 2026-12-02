@@ -9,7 +9,8 @@ import { useEmployees } from "../../context/employeeData";
 import { getEmployments, userError } from "../../api/users";
 import { saveSchedule } from "../../api/schedules";
 import type { SchedulePeriod } from "../../types/employee";
-import { formatDate, displayName } from "../../utils/format";
+import { formatDate, formatHours, displayName } from "../../utils/format";
+import { parseDate } from "../../utils/dates";
 import { employmentText, hoursOfDay, scheduleOn, weekdayNames } from "../../utils/schedule";
 import type { CalendarEvent } from "../../types/calendarEvent";
 import type { HolidayRequest } from "../../types/holidayRequest";
@@ -32,7 +33,7 @@ export function EmployeeInfo({ events, requests = [] }: { events: CalendarEvent[
         if (!employee) return;
         const employments = await getEmployments(employee.id);
         const date = period.validFrom;
-        const employment = employments.find(item => new Date(item.startDate + "T00:00") <= date && (!item.endDate || new Date(item.endDate + "T23:59:59.999") >= date));
+        const employment = employments.find(item => parseDate(item.startDate) <= date && (!item.endDate || new Date(item.endDate + "T23:59:59.999") >= date));
         if (!employment) throw new Error("There is no employment on the selected date.");
         await saveSchedule(employment, employee.schedules, period);
         setEditing(false);
@@ -70,7 +71,7 @@ export function EmployeeInfo({ events, requests = [] }: { events: CalendarEvent[
                 {!editing && <button onClick={() => { setEditing(true); setSuccess(""); }} className="font-semibold">New schedule version</button>}
             </div>
             <div className="grid grid-cols-5 gap-2">{currentDays.map((day, index) => <div key={index} className="border border-line rounded p-3">
-                <p className="font-semibold">{weekdayNames[index]}</p><p>{day ? day.from + "–" + day.to : "Not working"}</p><p>{hoursOfDay(day).toFixed(2)} h</p>
+                <p className="font-semibold">{weekdayNames[index]}</p><p>{day ? day.from + "–" + day.to : "Not working"}</p><p>{formatHours(hoursOfDay(day))}</p>
             </div>)}</div>
             {editing && <ScheduleForm startDays={currentDays} onSave={changeSchedule} onClose={() => setEditing(false)} />}
             <h3 className="text-xl mt-6">Schedule history</h3>

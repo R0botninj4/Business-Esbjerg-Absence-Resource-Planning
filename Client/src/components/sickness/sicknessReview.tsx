@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { SicknessReport } from "../../types/sicknessReport";
-import { formatDate, displayName } from "../../utils/format";
+import { formatDate, formatHours, displayName } from "../../utils/format";
 import { obstacleName, totalHours } from "../../utils/sickness";
 import { userError } from "../../api/users";
 import { PostedBalance } from "../balance/postedBalance";
@@ -40,8 +40,8 @@ export function SicknessReview({ report, onDecide }: Props) {
         <p className="mt-3"><strong>Documentation reference:</strong> {report.documentationReference || "Not provided"}</p>
         <div className="mt-4">
             <h3 className="font-semibold">Affected holiday hours</h3>
-            {report.sickDays.map((day, index) => <p key={index}>{formatDate(day.date)} · {day.hours.toFixed(2)} h</p>)}
-            <p><strong>Total:</strong> {totalHours(report.sickDays).toFixed(2)} h</p>
+            {report.sickDays.map((day, index) => <p key={index}>{formatDate(day.date)} · {formatHours(day.hours)}</p>)}
+            <p><strong>Total:</strong> {formatHours(totalHours(report.sickDays))}</p>
         </div>
         <p className="text-slate mt-3">The server calculates the returned hours from the saved rules and earlier approved reports. Waiting days and documentation are checked on approval. A report without linked holiday records the obstacle without returning hours.</p>
         {report.kind === "sicknessDuring" && report.sickDays.length > 0 && <p className="text-slate mt-2">Saved waiting-day settings: {[...new Set(report.sickDays.map(day => day.waitingDays))].join(", ")} days. Accounting decides whether to accept sickness during week 6.</p>}

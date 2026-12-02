@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { api } from "../../api/client";
 import { userError } from "../../api/users";
-import { dateText } from "../../api/schedules";
+import { dateText } from "../../utils/dates";
+import { accountName, formatDateText, formatHours } from "../../utils/format";
 
 type Period = {
     account: number;
@@ -81,17 +82,17 @@ export function FutureBalance({ userId }: { userId: string }) {
         <p className="text-sm text-slate mt-2">A change in working hours converts the remaining hours while keeping the same day value. Actual debt excludes future reservations; approval checks the saved debt limit and repayment deadline.</p>
         {error && <p role="alert" className="text-red-600 mt-3">{error}</p>}
         {balance && <div className="mt-4" role="status">
-            <p>Week 1–5 on {balance.date}: <strong>{Number(balance.weeksOneToFiveHours).toFixed(2)} h</strong></p>
-            <p>Week 6 on {balance.date}: <strong>{Number(balance.sixthWeekHours).toFixed(2)} h</strong></p>
-            <p>Holiday debt on this date: Week 1–5: <strong>{Number(balance.weeksOneToFiveDebtHours).toFixed(2)} h</strong> · Week 6: <strong>{Number(balance.sixthWeekDebtHours).toFixed(2)} h</strong></p>
+            <p>Week 1–5 on {formatDateText(balance.date)}: <strong>{formatHours(balance.weeksOneToFiveHours)}</strong></p>
+            <p>Week 6 on {formatDateText(balance.date)}: <strong>{formatHours(balance.sixthWeekHours)}</strong></p>
+            <p>Holiday debt on this date: Week 1–5: <strong>{formatHours(balance.weeksOneToFiveDebtHours)}</strong> · Week 6: <strong>{formatHours(balance.sixthWeekDebtHours)}</strong></p>
             <div className="mt-4 space-y-3">
                 {balance.periods.map((period, index) => <div key={index} className="border border-line rounded p-3">
-                    <p className="font-semibold">{period.account === 1 ? "Week 1–5" : "Week 6"}: {periodStatus(period, balance.date)}</p>
-                    <p>Usage: {period.usageStart} – {period.usageEnd}</p>
-                    <p>Posted: {Number(period.postedHours).toFixed(2)} h · Expected: {Number(period.expectedHours).toFixed(2)} h · Adjustments: {Number(period.adjustmentHours).toFixed(2)} h</p>
-                    <p>Used: {Number(period.usedHours).toFixed(2)} h · Reserved: {Number(period.reservedHours).toFixed(2)} h · Remaining: {Number(period.hours).toFixed(2)} h</p>
-                    <p>Transferred in: {Number(period.transferInHours).toFixed(2)} h · Transferred out: {Number(period.transferOutHours).toFixed(2)} h</p>
-                    <p>Working-time valuation: {Number(period.conversionHours).toFixed(2)} h</p>
+                    <p className="font-semibold">{accountName(period.account)}: {periodStatus(period, balance.date)}</p>
+                    <p>Usage: {formatDateText(period.usageStart)} – {formatDateText(period.usageEnd)}</p>
+                    <p>Posted: {formatHours(period.postedHours)} · Expected: {formatHours(period.expectedHours)} · Adjustments: {formatHours(period.adjustmentHours)}</p>
+                    <p>Used: {formatHours(period.usedHours)} · Reserved: {formatHours(period.reservedHours)} · Remaining: {formatHours(period.hours)}</p>
+                    <p>Transferred in: {formatHours(period.transferInHours)} · Transferred out: {formatHours(period.transferOutHours)}</p>
+                    <p>Working-time valuation: {formatHours(period.conversionHours)}</p>
                 </div>)}
             </div>
         </div>}
