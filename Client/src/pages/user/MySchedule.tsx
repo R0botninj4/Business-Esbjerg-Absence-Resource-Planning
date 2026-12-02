@@ -3,19 +3,17 @@ import { useAuth } from "../../context/auth";
 import { WorkSchedule } from "../../components/schedule/workSchedule";
 import { loadEmployee } from "../../api/schedules";
 import { userError } from "../../api/users";
-import type { CalendarEvent } from "../../types/calendarEvent";
 import type { Employee } from "../../types/employee";
 import type { HolidayRequest } from "../../types/holidayRequest";
 import { formatDate } from "../../utils/format";
 import { employmentText, weekdayNames } from "../../utils/schedule";
 
 type Props = {
-    events: CalendarEvent[];
     requests: HolidayRequest[]; // the logged-in employee's own requests
 };
 
 // The employee's "Work schedule" page: the shared week overview and their own schedule history
-export function MySchedule({ events, requests }: Props) {
+export function MySchedule({ requests }: Props) {
     const { user } = useAuth();
     const [employee, setEmployee] = useState<Employee | null>(null);
     const [loading, setLoading] = useState(true);
@@ -55,7 +53,7 @@ export function MySchedule({ events, requests }: Props) {
         <div>
             <p className="mb-4 text-slate">Who is at work and who is on holiday. Your own row is highlighted.</p>
 
-            <WorkSchedule employees={[]} requests={requests} events={events} viewerId={user.id} />
+            <WorkSchedule requests={requests} viewerId={user.id} />
 
             <h2 className="text-2xl mt-8 mb-4">My schedule history</h2>
             {history.length === 0 && <p>No work schedule has been saved for your account.</p>}

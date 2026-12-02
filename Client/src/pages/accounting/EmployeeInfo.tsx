@@ -25,12 +25,12 @@ export function EmployeeInfo({ events, requests = [] }: { events: CalendarEvent[
     const employee = employees.find(employee => employee.id === id);
     if (!employee) return <p>Employee not found.</p>;
     const currentDays = scheduleOn(employee, new Date());
-    const employeeRequests = requests.filter(request => request.employeeId === String(employee.id) &&
+    const employeeRequests = requests.filter(request => request.employeeId === employee.id &&
         (request.status === "approved" || request.status === "pending"));
 
     async function changeSchedule(period: SchedulePeriod) {
         if (!employee) return;
-        const employments = await getEmployments(String(employee.id));
+        const employments = await getEmployments(employee.id);
         const date = period.validFrom;
         const employment = employments.find(item => new Date(item.startDate + "T00:00") <= date && (!item.endDate || new Date(item.endDate + "T23:59:59.999") >= date));
         if (!employment) throw new Error("There is no employment on the selected date.");
@@ -63,7 +63,7 @@ export function EmployeeInfo({ events, requests = [] }: { events: CalendarEvent[
         <div className="bg-white border border-line rounded p-6 mb-6">
             
             <div className="bg-white border border-line rounded p-6 mb-6">
-                <HolidayPeriods key={employee.id} userId={String(employee.id)} forAccounting />
+                <HolidayPeriods key={employee.id} userId={employee.id} forAccounting />
             </div>
             
             <div className="flex justify-between mb-4"><h2 className="text-2xl">Work schedule today</h2>
@@ -82,8 +82,8 @@ export function EmployeeInfo({ events, requests = [] }: { events: CalendarEvent[
         </div>
         <Calendar start={null} end={null} onSelect={() => {}} events={events} requested={employeeRequests} dayText={workingHours} />
         <div className="mt-6 bg-white border border-line rounded p-6">
-            <FutureBalance key={employee.id} userId={String(employee.id)} />
+            <FutureBalance key={employee.id} userId={employee.id} />
         </div>
-        {user?.role === "Admin" && <OpeningBalanceForm key={employee.id} userId={String(employee.id)} />}
+        {user?.role === "Admin" && <OpeningBalanceForm key={employee.id} userId={employee.id} />}
     </div>;
 }

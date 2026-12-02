@@ -1,5 +1,5 @@
 ﻿export type CalendarEvent = {
     date: Date;
     title: string;
-    type: "holiday" | "companyDayOff" | "info";
+    type: "companyDayOff" | "info";
 };
