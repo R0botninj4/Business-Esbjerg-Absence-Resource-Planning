@@ -1,7 +1,8 @@
 import { useEffect, useState, type SubmitEvent } from "react";
 import { createRule, getRuleHistory, getRulePresets, settingsFromVersion, type RuleSettings, type RuleVersion } from "../../api/rules";
 import { userError } from "../../api/users";
-import { dateText } from "../../api/schedules";
+import { dateText } from "../../utils/dates";
+import { formatDateText, formatDateTime } from "../../utils/format";
 
 // Labels and groups only. The values always come from the API.
 const groups: { title: string; fields: [keyof RuleSettings, string][] }[] = [
@@ -94,17 +95,17 @@ export function AdminMain() {
 
     return <div>
         <h1 className="text-3xl mb-4">Rules & parameters</h1>
-        <p className="mb-4">{active ? "Active: " + active.name + " from " + active.effectiveFrom : "No active rule version yet."}</p>
+        <p className="mb-4">{active ? "Active: " + active.name + " from " + formatDateText(active.effectiveFrom) : "No active rule version yet."}</p>
         {error && <p role="alert" className="text-red-600 mb-4">{error} <button disabled={saving} onClick={() => void load()} className="underline">Reload</button></p>}
         {success && <p role="status" className="mb-4">{success}</p>}
         <div className="bg-white border border-line rounded p-6 mb-6">
             <h2 className="text-2xl mb-3">Saved history and upcoming changes</h2>
             {history.length === 0 && <p>No saved rule versions.</p>}
             <div className="flex flex-wrap gap-3">{history.map(version => <button key={version.id} onClick={() => setSelectedId(version.id)} className={"border rounded p-3 " + (selectedId === version.id ? "border-orange" : "border-line")}>
-                {version.name} · {version.effectiveFrom} · v{version.version}{version.effectiveFrom > today ? " (scheduled)" : ""}
+                {version.name} · {formatDateText(version.effectiveFrom)} · v{version.version}{version.effectiveFrom > today ? " (scheduled)" : ""}
             </button>)}</div>
             {selected && <div className="mt-4">
-                <p>Saved {new Date(selected.createdAt).toLocaleString()} · by {selected.createdBy}</p>
+                <p>Saved {formatDateTime(new Date(selected.createdAt))} · by {selected.createdBy}</p>
                 {!selectedSettings && <p className="mt-2 text-red-600">This historical version is incomplete. Missing fields have not been filled in from a preset.</p>}
                 {groups.map(group => <details key={group.title} className="mt-3"><summary className="font-semibold cursor-pointer">{group.title}</summary>
                     {group.fields.map(([field, label]) => {

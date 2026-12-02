@@ -1,7 +1,8 @@
 import { useState, type SubmitEvent } from "react";
-import type { SchedulePeriod, WorkDay } from "../types/employee";
-import { employmentText } from "../utils/schedule";
-import { userError } from "../api/users";
+import type { SchedulePeriod, WorkDay } from "../../types/employee";
+import { employmentText, hasInvalidDay } from "../../utils/schedule";
+import { parseDate } from "../../utils/dates";
+import { userError } from "../../api/users";
 import { WeekScheduleInput } from "./weekScheduleInput";
 
 type Props = {
@@ -24,18 +25,16 @@ export function ScheduleForm({ startDays, onSave, onClose }: Props) {
             setError("Choose the date the new schedule starts.");
             return;
         }
-        for (const day of days) {
-            if (day && day.from >= day.to) {
-                setError("A working day must end after it starts.");
-                return;
-            }
+        if (hasInvalidDay(days)) {
+            setError("A working day must end after it starts.");
+            return;
         }
 
         if (saving) return;
         setSaving(true);
         setError("");
         try {
-            await onSave({ validFrom: new Date(validFrom + "T00:00"), days });
+            await onSave({ validFrom: parseDate(validFrom), days });
             onClose();
         } catch (error) {
             setError(error instanceof Error ? error.message : userError(error));

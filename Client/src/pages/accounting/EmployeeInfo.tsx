@@ -1,19 +1,20 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router";
-import { Calendar } from "../../components/calendar";
-import { ScheduleForm } from "../../components/scheduleForm";
-import { FutureBalance } from "../../components/futureBalance";
-import { OpeningBalanceForm } from "../../components/openingBalanceForm";
-import { useAuth } from "../../components/auth";
-import { useEmployees } from "../../components/employeeData";
+import { Calendar } from "../../components/calendar/calendar";
+import { ScheduleForm } from "../../components/schedule/scheduleForm";
+import { FutureBalance } from "../../components/balance/futureBalance";
+import { OpeningBalanceForm } from "../../components/balance/openingBalanceForm";
+import { useAuth } from "../../context/auth";
+import { useEmployees } from "../../context/employeeData";
 import { getEmployments, userError } from "../../api/users";
 import { saveSchedule } from "../../api/schedules";
 import type { SchedulePeriod } from "../../types/employee";
-import { formatDate, displayName } from "../../utils/format";
+import { formatDate, formatHours, displayName } from "../../utils/format";
+import { parseDate } from "../../utils/dates";
 import { employmentText, hoursOfDay, scheduleOn, weekdayNames } from "../../utils/schedule";
 import type { CalendarEvent } from "../../types/calendarEvent";
 import type { HolidayRequest } from "../../types/holidayRequest";
-import { HolidayPeriods } from "../../components/holidayPeriods";
+import { HolidayPeriods } from "../../components/balance/holidayPeriods";
 
 export function EmployeeInfo({ events, requests = [] }: { events: CalendarEvent[]; requests?: HolidayRequest[] }) {
     const { id } = useParams();
@@ -25,14 +26,14 @@ export function EmployeeInfo({ events, requests = [] }: { events: CalendarEvent[
     const employee = employees.find(employee => employee.id === id);
     if (!employee) return <p>Employee not found.</p>;
     const currentDays = scheduleOn(employee, new Date());
-    const employeeRequests = requests.filter(request => request.employeeId === String(employee.id) &&
+    const employeeRequests = requests.filter(request => request.employeeId === employee.id &&
         (request.status === "approved" || request.status === "pending"));
 
     async function changeSchedule(period: SchedulePeriod) {
         if (!employee) return;
-        const employments = await getEmployments(String(employee.id));
+        const employments = await getEmployments(employee.id);
         const date = period.validFrom;
-        const employment = employments.find(item => new Date(item.startDate + "T00:00") <= date && (!item.endDate || new Date(item.endDate + "T23:59:59.999") >= date));
+        const employment = employments.find(item => parseDate(item.startDate) <= date && (!item.endDate || new Date(item.endDate + "T23:59:59.999") >= date));
         if (!employment) throw new Error("There is no employment on the selected date.");
         await saveSchedule(employment, employee.schedules, period);
         setEditing(false);
@@ -63,14 +64,14 @@ export function EmployeeInfo({ events, requests = [] }: { events: CalendarEvent[
         <div className="bg-white border border-line rounded p-6 mb-6">
             
             <div className="bg-white border border-line rounded p-6 mb-6">
-                <HolidayPeriods key={employee.id} userId={String(employee.id)} forAccounting />
+                <HolidayPeriods key={employee.id} userId={employee.id} forAccounting />
             </div>
             
             <div className="flex justify-between mb-4"><h2 className="text-2xl">Work schedule today</h2>
                 {!editing && <button onClick={() => { setEditing(true); setSuccess(""); }} className="font-semibold">New schedule version</button>}
             </div>
             <div className="grid grid-cols-5 gap-2">{currentDays.map((day, index) => <div key={index} className="border border-line rounded p-3">
-                <p className="font-semibold">{weekdayNames[index]}</p><p>{day ? day.from + "–" + day.to : "Not working"}</p><p>{hoursOfDay(day).toFixed(2)} h</p>
+                <p className="font-semibold">{weekdayNames[index]}</p><p>{day ? day.from + "–" + day.to : "Not working"}</p><p>{formatHours(hoursOfDay(day))}</p>
             </div>)}</div>
             {editing && <ScheduleForm startDays={currentDays} onSave={changeSchedule} onClose={() => setEditing(false)} />}
             <h3 className="text-xl mt-6">Schedule history</h3>
@@ -82,8 +83,8 @@ export function EmployeeInfo({ events, requests = [] }: { events: CalendarEvent[
         </div>
         <Calendar start={null} end={null} onSelect={() => {}} events={events} requested={employeeRequests} dayText={workingHours} />
         <div className="mt-6 bg-white border border-line rounded p-6">
-            <FutureBalance key={employee.id} userId={String(employee.id)} />
+            <FutureBalance key={employee.id} userId={employee.id} />
         </div>
-        {user?.role === "Admin" && <OpeningBalanceForm key={employee.id} userId={String(employee.id)} />}
+        {user?.role === "Admin" && <OpeningBalanceForm key={employee.id} userId={employee.id} />}
     </div>;
 }

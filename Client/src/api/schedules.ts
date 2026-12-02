@@ -2,13 +2,10 @@ import { api } from "./client";
 import { ContentType } from "./Api";
 import { getEmployments, type SavedUser, type SavedEmployment } from "./users";
 import type { Employee, SchedulePeriod, WorkDay } from "../types/employee";
+import { dateText, parseDate } from "../utils/dates";
 
 export type SavedSchedule = { id: string; employmentId: string; startDate: string; endDate: string | null };
 type SavedDay = { day: number; isDayOff: boolean; startTime: string | null; endTime: string | null };
-
-export function dateText(date: Date) {
-    return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
-}
 
 export async function loadEmployee(user: SavedUser): Promise<Employee> {
     const employments = await getEmployments(user.id);
@@ -29,14 +26,14 @@ export async function loadEmployee(user: SavedUser): Promise<Employee> {
             }
             periods.push({
                 id: plan.id, employmentId: employment.id, employmentType: employment.type,
-                validFrom: new Date(plan.startDate + "T00:00"),
+                validFrom: parseDate(plan.startDate),
                 validTo: plan.endDate ? new Date(plan.endDate + "T23:59:59.999") : undefined,
                 days,
             });
         }
     }
     periods.sort((a, b) => a.validFrom.getTime() - b.validFrom.getTime());
-    return { id: user.id, name: user.email, email: user.email, schedules: periods };
+    return { id: user.id, email: user.email, schedules: periods };
 }
 
 export async function getEmployees() {

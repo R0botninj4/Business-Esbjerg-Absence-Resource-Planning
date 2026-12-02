@@ -1,5 +1,5 @@
-﻿import { useEffect, useState } from "react";
-import type { CalendarEvent } from "../types/calendarEvent";
+import { useEffect, useState } from "react";
+import type { CalendarEvent } from "../../types/calendarEvent";
 
 type Props = {
     start: Date | null;
@@ -13,7 +13,6 @@ type Props = {
 const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 const eventColors = {
-    holiday: "text-orange",
     companyDayOff: "text-gold",
     info: "text-navy",
 };

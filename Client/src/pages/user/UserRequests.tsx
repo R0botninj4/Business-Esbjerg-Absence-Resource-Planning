@@ -1,4 +1,4 @@
-import { RequestRow } from "../../components/requestRow";
+import { RequestRow } from "../../components/requests/requestRow";
 import type { HolidayRequest } from "../../types/holidayRequest";
 
 type Props = {

@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { changeHolidayByEmployer, type EmployerChangeInput } from "../../api/holidayRequests";
-import { dateText } from "../../api/schedules";
+import { dateText } from "../../utils/dates";
 import { userError } from "../../api/users";
-import { EmployerChangeHistory } from "../../components/employerChangeHistory";
+import { EmployerChangeHistory } from "../../components/requests/employerChangeHistory";
 import type { HolidayRequest } from "../../types/holidayRequest";
 import type { SicknessReport } from "../../types/sicknessReport";
-import { displayName, formatDate } from "../../utils/format";
+import { displayName, formatDate, formatHours } from "../../utils/format";
 
 type Props = { requests: HolidayRequest[]; reports: SicknessReport[]; onChanged: (saved: HolidayRequest) => Promise<void> };
 
@@ -24,7 +24,7 @@ export function EmployerChanges({ requests, reports, onChanged }: Props) {
         <label className="block mt-4">Holiday to change
             <select disabled={busy} className="block border border-line rounded p-2 w-full" value={selectedId} onChange={event => { setSelectedId(event.target.value); setSuccess(""); }}>
                 <option value="">Choose approved sixth-week holiday</option>
-                {eligible.map(r => <option key={r.id} value={r.id}>{displayName(r.employeeName)}: {formatDate(r.start)} – {formatDate(r.end)} ({r.hours.toFixed(2)} h)</option>)}
+                {eligible.map(r => <option key={r.id} value={r.id}>{displayName(r.employeeName)}: {formatDate(r.start)} – {formatDate(r.end)} ({formatHours(r.hours)})</option>)}
             </select>
         </label>
         {eligible.length === 0 && <p className="mt-3">No future approved sixth-week holiday.</p>}
@@ -72,7 +72,7 @@ function ChangeForm({ request, blocked, onChanged, onBusy }: { request: HolidayR
     }
     const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
     return <form onSubmit={submit} className="bg-white border border-line rounded p-5 mt-4">
-        <p>Original holiday: {formatDate(request.start)} – {formatDate(request.end)} · {request.hours.toFixed(2)} h</p>
+        <p>Original holiday: {formatDate(request.start)} – {formatDate(request.end)} · {formatHours(request.hours)}</p>
         {blocked && <p role="alert" className="mt-3">Resolve the employee cancellation or holiday obstacle before changing this holiday.</p>}
         <fieldset disabled={saving || blocked || !!saved} className="space-y-3 mt-4">
             <label className="block">Action <select value={action} onChange={e => setAction(e.target.value as "move" | "cancel")} className="border border-line rounded p-2"><option value="move">Move holiday</option><option value="cancel">Cancel holiday</option></select></label>

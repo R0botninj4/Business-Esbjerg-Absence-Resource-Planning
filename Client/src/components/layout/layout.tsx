@@ -1,7 +1,7 @@
-﻿import { NavLink, Outlet, useNavigate } from "react-router";
-import { useAuth } from "./auth";
-import logo from "../assets/logo.svg";
-import { displayName } from "../utils/format";
+import { NavLink, Outlet, useNavigate } from "react-router";
+import { useAuth } from "../../context/auth";
+import logo from "../../assets/logo.svg";
+import { displayName } from "../../utils/format";
 
 export type NavItem = {
     to: string;

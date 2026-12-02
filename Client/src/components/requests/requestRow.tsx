@@ -1,4 +1,4 @@
-import type { HolidayRequest } from "../types/holidayRequest";
+import type { HolidayRequest } from "../../types/holidayRequest";
 import { RequestCard } from "./requestCard";
 
 type Props = {

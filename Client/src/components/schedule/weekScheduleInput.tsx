@@ -1,5 +1,5 @@
-﻿import type { WorkDay } from "../types/employee";
-import { weekdayNames } from "../utils/schedule";
+import type { WorkDay } from "../../types/employee";
+import { weekdayNames } from "../../utils/schedule";
 import { TimeSelect } from "./timeSelect";
 
 type Props = {

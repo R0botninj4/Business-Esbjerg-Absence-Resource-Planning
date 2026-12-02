@@ -41,6 +41,11 @@ export function scheduleOn(employee: Employee, date: Date): WorkDay[] {
     return days;
 }
 
+// True when a working day ends before (or at the same time as) it starts
+export function hasInvalidDay(days: WorkDay[]) {
+    return days.some(day => day !== null && day.from >= day.to);
+}
+
 export const defaultFullTime: WorkDay[] = [
     { from: "08:00", to: "15:30" },
     { from: "08:00", to: "15:30" },
@@ -57,17 +62,12 @@ export const defaultPartTime: WorkDay[] = [
     null,
 ];
 
-// What to show about an employee's employment today, e.g. "Full time - 37.00 h/week",
-// "Starts 01.12.2026" if they haven't started yet, or "Ended 31.10.2026" if they have left
 export function employmentToday(employee: Employee) {
     const today = new Date();
     const first = employee.schedules[0];
 
     if (first && first.validFrom > today) {
         return "Starts " + formatDate(first.validFrom);
-    }
-    if (employee.endDate && employee.endDate < today) {
-        return "Ended " + formatDate(employee.endDate);
     }
     const current = employee.schedules.find(period => period.validFrom <= today && (!period.validTo || period.validTo >= today));
     if (!current) return "No current schedule";

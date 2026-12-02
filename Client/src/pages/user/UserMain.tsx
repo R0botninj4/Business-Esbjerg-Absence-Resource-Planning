@@ -1,14 +1,14 @@
 import { Link } from "react-router";
-import { InfoBox } from "../../components/infoBox";
-import { RequestCard } from "../../components/requestCard";
-import { PostedBalance } from "../../components/postedBalance";
-import { FutureBalance } from "../../components/futureBalance";
-import { useAuth } from "../../components/auth";
+import { InfoBox } from "../../components/layout/infoBox";
+import { RequestCard } from "../../components/requests/requestCard";
+import { PostedBalance } from "../../components/balance/postedBalance";
+import { FutureBalance } from "../../components/balance/futureBalance";
+import { useAuth } from "../../context/auth";
 import type { HolidayRequest } from "../../types/holidayRequest";
 import type { CalendarEvent } from "../../types/calendarEvent";
 import type { SicknessReport } from "../../types/sicknessReport";
-import { SicknessList } from "../../components/sicknessList";
-import { HolidayPeriods } from "../../components/holidayPeriods";
+import { SicknessList } from "../../components/sickness/sicknessList";
+import { HolidayPeriods } from "../../components/balance/holidayPeriods";
 
 type Props = {
     requests: HolidayRequest[];

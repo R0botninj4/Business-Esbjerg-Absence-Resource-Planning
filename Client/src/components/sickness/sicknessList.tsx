@@ -1,6 +1,6 @@
-﻿import type { SicknessReport } from "../types/sicknessReport";
-import { formatDate, displayName } from "../utils/format";
-import { obstacleName, totalHours } from "../utils/sickness";
+import type { SicknessReport } from "../../types/sicknessReport";
+import { formatDate, formatHours, displayName } from "../../utils/format";
+import { obstacleName, totalHours } from "../../utils/sickness";
 
 const statusText = {
     pending: "Pending",
@@ -39,8 +39,8 @@ export function SicknessList({ reports }: { reports: SicknessReport[] }) {
                         </span>
                     </div>
                     <p className="text-sm text-slate">
-                        {displayName(report.employeeName)} · {obstacleName(report.kind)} · {totalHours(report.sickDays).toFixed(2)} h affected
-                        {report.status === "approved" && " · " + (report.refundedHours ?? 0).toFixed(2) + " h given back"}
+                        {displayName(report.employeeName)} · {obstacleName(report.kind)} · {formatHours(totalHours(report.sickDays))} affected
+                        {report.status === "approved" && " · " + formatHours(report.refundedHours) + " given back"}
                     </p>
                     <p className="text-sm">Documentation: {report.documentationReference || "Not provided"}</p>
                     {report.status === "approved" && waitingDates.length > 0 && <p className="text-sm">Waiting dates: {waitingDates.join(", ")}</p>}

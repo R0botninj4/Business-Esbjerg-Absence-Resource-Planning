@@ -1,27 +1,23 @@
 import { useEffect, useState } from "react";
 import { userError } from "../../api/users";
-import { PostedBalance } from "../../components/postedBalance";
-import { WorkSchedule } from "../../components/workSchedule";
-import { SicknessReview } from "../../components/sicknessReview";
-import { useEmployees } from "../../components/employeeData";
+import { PostedBalance } from "../../components/balance/postedBalance";
+import { WorkSchedule } from "../../components/schedule/workSchedule";
+import { SicknessReview } from "../../components/sickness/sicknessReview";
 import type { HolidayRequest } from "../../types/holidayRequest";
 import type { SicknessReport } from "../../types/sicknessReport";
-import { SicknessList } from "../../components/sicknessList";
-import { formatDate, holidayTypeName, displayName } from "../../utils/format";
-import type { CalendarEvent } from "../../types/calendarEvent";
+import { SicknessList } from "../../components/sickness/sicknessList";
+import { formatDate, formatHours, holidayTypeName, displayName } from "../../utils/format";
 
 type Props = {
     requests: HolidayRequest[];
-    events: CalendarEvent[];
     onDecide: (id: string, approve: boolean, comment: string) => Promise<void>;
     sicknessReports: SicknessReport[];
     onDecideSickness: (id: string, approve: boolean, comment: string) => Promise<void>;
 };
 
-export function AccountingMain({ requests, events, onDecide, sicknessReports, onDecideSickness }: Props) {
+export function AccountingMain({ requests, onDecide, sicknessReports, onDecideSickness }: Props) {
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const [selectedSicknessId, setSelectedSicknessId] = useState<string | null>(null);
-    const { employees } = useEmployees();
     const [comment, setComment] = useState("");
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
@@ -167,7 +163,7 @@ export function AccountingMain({ requests, events, onDecide, sicknessReports, on
                                 <p className="text-slate">Requested {formatDate(selected.createdAt)}</p>
                             </div>
 
-                            <p className="mt-4"><strong>Requested hours:</strong> {selected.hours.toFixed(2)} h</p>
+                            <p className="mt-4"><strong>Requested hours:</strong> {formatHours(selected.hours)}</p>
                             <div className="mt-4"><PostedBalance key={selected.id} userId={selected.employeeId} /></div>
                             <p className="mt-3 text-slate">{selected.cancellationStatus === "pending" ? "Approving this cancellation removes the holiday from the calendar and releases its reserved hours. Declining keeps the holiday approved." : "Approval checks expected earnings, the saved holiday debt limit and the repayment deadline. Earlier approved holiday is included."}</p>
                             <label className="block mt-4">
@@ -184,7 +180,7 @@ export function AccountingMain({ requests, events, onDecide, sicknessReports, on
                             </div>
                         </div>
 
-                        <WorkSchedule employees={employees} requests={requests} events={events} selected={selected} />
+                        <WorkSchedule requests={requests} selected={selected} />
                     </div>
                 )}
             </div>

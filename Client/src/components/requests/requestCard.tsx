@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { userError } from "../api/users";
-import type { HolidayRequest } from "../types/holidayRequest";
-import { formatDate, holidayTypeName } from "../utils/format";
+import { userError } from "../../api/users";
+import type { HolidayRequest } from "../../types/holidayRequest";
+import { formatDate, formatHours, holidayTypeName } from "../../utils/format";
 import { EmployerChangeHistory } from "./employerChangeHistory";
 
 type Props = {
@@ -64,7 +64,7 @@ export function RequestCard({ request, onCancel, allRequests }: Props) {
             <p><strong>To:</strong> {formatDate(request.end)}</p>
             <p className="text-sm text-slate mt-2">Requested: {formatDate(request.createdAt)}</p>
 
-            <p className="mt-2"><strong>Hours:</strong> {request.hours.toFixed(2)} h</p>
+            <p className="mt-2"><strong>Hours:</strong> {formatHours(request.hours)}</p>
             {request.comment && <p className="mt-2"><strong>Comment:</strong> {request.comment}</p>}
             <EmployerChangeHistory request={request} requests={allRequests} />
             {request.cancellationStatus === "pending" && <p className="mt-2">Cancellation requested. The holiday is still approved until Accounting accepts.</p>}

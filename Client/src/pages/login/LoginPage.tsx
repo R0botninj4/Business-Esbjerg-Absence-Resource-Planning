@@ -1,6 +1,6 @@
 import { useState, type SubmitEvent } from "react";
 import { Navigate } from "react-router";
-import { homePath, useAuth } from "../../components/auth";
+import { homePath, useAuth } from "../../context/auth";
 import logo from "../../assets/logo.svg";
 
 export function LoginPage() {

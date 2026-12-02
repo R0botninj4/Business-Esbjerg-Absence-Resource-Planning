@@ -1,18 +1,13 @@
 import { useEffect, useState, type SubmitEvent } from "react";
-import type { CalendarEvent } from "../types/calendarEvent";
-import type { Employee } from "../types/employee";
-import type { HolidayRequest } from "../types/holidayRequest";
-import { mondayOfWeek, startOfWeek, weekNumber, weekYear } from "../utils/dates";
-import { formatDate, displayName } from "../utils/format";
-import { api } from "../api/client";
-import type { ColleagueCalendarResult } from "../api/Api";
-import { dateText } from "../api/schedules";
-import { userError } from "../api/users";
+import type { HolidayRequest } from "../../types/holidayRequest";
+import { dateText, mondayOfWeek, startOfWeek, weekNumber, weekYear } from "../../utils/dates";
+import { formatDate, displayName } from "../../utils/format";
+import { api } from "../../api/client";
+import type { ColleagueCalendarResult } from "../../api/Api";
+import { userError } from "../../api/users";
 
 type Props = {
-    employees: Employee[];
     requests: HolidayRequest[];
-    events: CalendarEvent[];
     selected?: HolidayRequest;
     viewerId?: string; // set on the employee's page: the logged-in employee (gets highlighted)
 };
@@ -23,7 +18,7 @@ type Cell = {
     working: boolean;
 };
 type ScheduleEmployee = {
-    id: string | number;
+    id: string;
     name: string;
 };
 
@@ -97,16 +92,16 @@ export function WorkSchedule({ requests, selected, viewerId }: Props) {
 
     function getSharedCell(employee: ScheduleEmployee, day: Date): Cell {
         const savedDay = calendar?.days?.find(item => item.date === dateText(day));
-        const savedCell = savedDay?.employees?.find(item => item.employeeId === String(employee.id));
+        const savedCell = savedDay?.employees?.find(item => item.employeeId === employee.id);
         if (!savedCell) return { text: "–", color: "bg-line text-slate", working: false };
         if (savedCell.status === "holiday") return { text: "Holiday", color: "bg-navy text-white font-semibold", working: false };
         if (savedCell.status === "unavailable") return { text: "Unavailable", color: "bg-line text-slate", working: false };
         if (savedCell.status === "missingSchedule") return { text: "Missing schedule", color: "bg-gold text-white", working: false };
         if (savedCell.status !== "working") return { text: "Not working", color: "bg-line text-slate", working: false };
-        if (viewerId && String(employee.id) !== viewerId) return { text: "At work", color: "bg-white", working: true };
+        if (viewerId && employee.id !== viewerId) return { text: "At work", color: "bg-white", working: true };
         const pending = requests.some(request => request.status === "pending" &&
-            request.employeeId === String(employee.id) && day >= request.start && day <= request.end);
-        if (pending && selected?.employeeId === String(employee.id) && selected.status === "pending" && day >= selected.start && day <= selected.end)
+            request.employeeId === employee.id && day >= request.start && day <= request.end);
+        if (pending && selected?.employeeId === employee.id && selected.status === "pending" && day >= selected.start && day <= selected.end)
             return { text: "This request", color: "bg-orange text-white font-semibold", working: true };
         if (pending) return { text: "Pending", color: "bg-gold text-white font-semibold", working: true };
         const from = savedCell.startTime?.slice(0, 5) ?? "";
@@ -119,8 +114,8 @@ export function WorkSchedule({ requests, selected, viewerId }: Props) {
     for (const colleague of calendar?.employees ?? []) {
         if (colleague.id && colleague.name) visibleEmployees.push({ id: colleague.id, name: colleague.name });
     }
-    const me = visibleEmployees.filter(e => String(e.id) === viewerId);
-    const others = visibleEmployees.filter(e => String(e.id) !== viewerId);
+    const me = visibleEmployees.filter(e => e.id === viewerId);
+    const others = visibleEmployees.filter(e => e.id !== viewerId);
     const rows = [...me, ...others];
 
     function presentLabel(day: Date) {
@@ -183,10 +178,10 @@ export function WorkSchedule({ requests, selected, viewerId }: Props) {
 
                 <tbody>
                 {rows.map(employee => {
-                    const isViewer = String(employee.id) === viewerId;
+                    const isViewer = employee.id === viewerId;
                     return (
                         <tr key={employee.name} className={isViewer ? "bg-orange/10" : ""}>
-                            <td className={"pr-2 pl-2 " + (isViewer || String(employee.id) === selected?.employeeId ? "font-bold" : "")}>
+                            <td className={"pr-2 pl-2 " + (isViewer || employee.id === selected?.employeeId ? "font-bold" : "")}>
                                 {displayName(employee.name)}
                                 {isViewer && <span className="text-orange"> (you)</span>}
                             </td>

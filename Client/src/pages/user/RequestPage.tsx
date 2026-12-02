@@ -1,15 +1,16 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
-import { Calendar } from "../../components/calendar";
-import { RequestCard } from "../../components/requestCard";
+import { Calendar } from "../../components/calendar/calendar";
+import { RequestCard } from "../../components/requests/requestCard";
 import type { HolidayRequest, HolidayType } from "../../types/holidayRequest";
-import { formatDate, holidayTypeName } from "../../utils/format";
+import { formatDate, formatHours, holidayTypeName } from "../../utils/format";
+import { dateText, parseDate } from "../../utils/dates";
 import { previewHolidayRequest, type NewHolidayRequest } from "../../api/holidayRequests";
 import { userError } from "../../api/users";
 import type { CalendarEvent } from "../../types/calendarEvent";
 import type { SicknessReport } from "../../types/sicknessReport";
-import { SicknessForm } from "../../components/sicknessForm";
-import { SicknessList } from "../../components/sicknessList";
+import { SicknessForm } from "../../components/sickness/sicknessForm";
+import { SicknessList } from "../../components/sickness/sicknessList";
 import type { NewObstacle } from "../../api/holidayObstacles";
 
 type Props = {
@@ -21,15 +22,13 @@ type Props = {
     onReportSickness: (input: NewObstacle) => Promise<void>;
 };
 
+// A date input needs "2026-12-02", or "" when no date is chosen
 function toInputValue(date: Date | null) {
-    if (!date) return "";
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-    return date.getFullYear() + "-" + month + "-" + day;
+    return date ? dateText(date) : "";
 }
 
 function fromInputValue(value: string) {
-    return value ? new Date(value + "T00:00") : null;
+    return value ? parseDate(value) : null;
 }
 
 export function RequestPage({ requests, onAdd, onCancel, events, sicknessReports, onReportSickness }: Props) {
@@ -207,7 +206,7 @@ export function RequestPage({ requests, onAdd, onCancel, events, sicknessReports
                             <p><strong>From:</strong> {formatDate(start)}</p>
                             <p><strong>To:</strong> {formatDate(end)}</p>
 
-                            <p className="mt-3"><strong>Requested hours:</strong> {calculating ? "Calculating..." : hours === null ? "–" : hours.toFixed(2) + " h"}</p>
+                            <p className="mt-3"><strong>Requested hours:</strong> {calculating ? "Calculating..." : hours === null ? "–" : formatHours(hours)}</p>
                             <p className="text-sm text-slate mt-2">Submitting a request does not approve the holiday or deduct hours from your balance.</p>
                             {error && <p role="alert" className="text-red-600 mt-3">{error}</p>}
                             <button
