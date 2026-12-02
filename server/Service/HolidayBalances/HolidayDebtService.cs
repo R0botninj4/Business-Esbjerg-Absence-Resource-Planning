@@ -175,7 +175,7 @@ public class HolidayDebtService
         decimal length = ledger.DayLength(day.WorkScheduleId.Value);
         decimal remaining = day.Hours;
         // Brug først den gyldige periode, der udløber tidligst.
-        foreach (var period in periods.OrderByDescending(period => period.IsTransferred).ThenBy(period => period.UsageEnd).ToArray())
+        foreach (var period in UsageOrder(periods))
         {
             if (period.Account != account || day.Date < period.UsageStart || day.Date > period.UsageEnd || period.Days <= 0)
             {
@@ -197,6 +197,11 @@ public class HolidayDebtService
         // Resten er gæld i en gyldig periode. CheckDebt kontrollerer loft og tilbagebetaling.
         var debtPeriod = FindDebtPeriod(periods, account, day.Date, RuleOn(history, day.Date));
         AddUsage(userId, day, debtPeriod, remaining, length, result);
+    }
+
+    internal static HolidayBalancePeriod[] UsageOrder(List<HolidayBalancePeriod> periods)
+    {
+        return periods.OrderByDescending(period => period.IsTransferred).ThenBy(period => period.UsageEnd).ToArray();
     }
 
     private static void AddUsage(Guid userId, HolidayRequestDay day, HolidayBalancePeriod period,
@@ -253,7 +258,7 @@ public class HolidayDebtService
         throw new HolidayRequestConflictException("Feriens konto har ingen gyldig afholdelsesperiode.");
     }
 
-    private static void CheckDebt(List<HolidayBalancePeriod> periods, DateOnly date, HolidayRule[] history)
+    internal static void CheckDebt(List<HolidayBalancePeriod> periods, DateOnly date, HolidayRule[] history)
     {
         var negative = periods.Where(period => period.Days < -0.00000001m).ToArray();
         if (negative.Length == 0)
@@ -273,7 +278,7 @@ public class HolidayDebtService
         }
     }
 
-    private static HolidayRule RuleOn(HolidayRule[] history, DateOnly date)
+    internal static HolidayRule RuleOn(HolidayRule[] history, DateOnly date)
     {
         var rule = history.FirstOrDefault(rule => rule.EffectiveFrom <= date);
         if (rule == null || rule.Periods == null)

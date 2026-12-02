@@ -160,22 +160,12 @@ public class HolidayObstacleService
         {
             var usage = db.HolidayUsage.Single(item => item.Id == day.UsageId);
             if (usage.CancelledAt.HasValue) throw new HolidayRequestConflictException("Ferietimerne er allerede frigivet.");
-            bool waitingRequired = report.Kind == "sicknessDuring" && usage.Account == HolidayAccount.WeeksOneToFive;
-            if (waitingRequired)
+            if (IsWaitingDay(report, day, usage.Account, priorDays, waitingDates))
             {
-                if (report.DocumentationReference.Length == 0) throw new ArgumentException("Sygdom under uge 1–5 kræver en dokumentationsreference.");
-                var earlier = priorDays.Where(item => item.HolidayYearStart == day.HolidayYearStart).ToArray();
-                if (earlier.Any(item => item.Date >= day.Date))
-                    throw new HolidayRequestConflictException("Behandl sygdomsperioderne i datoorden inden for samme ferieår.");
-                int used = earlier.Select(item => item.Date).Distinct().Count();
-                used += waitingDates.Count(date => date >= day.HolidayYearStart && date < day.Date);
-                if (used < day.WaitingDays)
-                {
-                    day.IsWaitingDay = true;
-                    if (!waitingDates.Contains(day.Date)) waitingDates.Add(day.Date);
-                    db.Update(day);
-                    continue;
-                }
+                day.IsWaitingDay = true;
+                if (!waitingDates.Contains(day.Date)) waitingDates.Add(day.Date);
+                db.Update(day);
+                continue;
             }
             // Frigiv hele arbejdsdage på deres oprindelige konto. Behold originalposterne.
             usage.CancelledAt = DateTime.UtcNow;
@@ -183,6 +173,20 @@ public class HolidayObstacleService
             day.RefundedHours = day.Hours;
             db.Update(day);
         }
+    }
+
+    internal static bool IsWaitingDay(HolidayObstacle report, HolidayObstacleDay day, HolidayAccount account,
+        HolidayObstacleDay[] priorDays, List<DateOnly> waitingDates)
+    {
+        if (report.Kind != "sicknessDuring" || account != HolidayAccount.WeeksOneToFive) return false;
+        if (report.DocumentationReference.Length == 0)
+            throw new ArgumentException("Sygdom under uge 1–5 kræver en dokumentationsreference.");
+        var earlier = priorDays.Where(item => item.HolidayYearStart == day.HolidayYearStart).ToArray();
+        if (earlier.Any(item => item.Date >= day.Date))
+            throw new HolidayRequestConflictException("Behandl sygdomsperioderne i datoorden inden for samme ferieår.");
+        int used = earlier.Select(item => item.Date).Distinct().Count();
+        used += waitingDates.Count(date => date >= day.HolidayYearStart && date < day.Date);
+        return used < day.WaitingDays;
     }
 
     private void LockUser(Guid userId)

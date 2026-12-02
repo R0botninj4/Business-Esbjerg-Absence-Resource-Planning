@@ -116,57 +116,74 @@ public class HolidayLedgerService
     public HolidayBalanceResult Calculate(Guid userId, DateOnly date, HolidayAccrualDay[] credits, bool forecast,
         HolidayUsage[]? selectedUsage = null)
     {
-        var result = new HolidayBalanceResult();
-        result.Date = date;
-        result.IncludesExpectedAccrual = forecast;
-        result.IncludesHolidayUsage = true;
-        result.IncludesScheduleConversions = true;
+        var periods = new List<HolidayBalancePeriod>();
         decimal length = DayLengthOn(userId, date);
 
         foreach (var day in credits)
         {
-            var period = ForAccrual(result.Periods, day);
-            if (day.AccrualMonthId == Guid.Empty)
-            {
-                period.ExpectedHours += day.Hours;
-            }
-            else
-            {
-                period.PostedHours += day.Hours;
-            }
-            period.Days += ToDays(day.Hours, DayLength(day.WorkScheduleId));
+            ApplyCredit(periods, day, DayLength(day.WorkScheduleId));
         }
 
         var adjustments = db.HolidayBalanceAdjustments.Where(item => item.UserId == userId && item.Date <= date).ToArray();
         foreach (var item in adjustments)
         {
-            var period = ForAdjustment(result.Periods, item);
-            period.AdjustmentHours += item.Hours;
-            period.Days += ToDays(item.Hours, item.DayLength);
+            ApplyAdjustment(periods, item);
         }
 
         var transfers = db.HolidayTransfers.Where(item => item.UserId == userId && item.Status == "approved").ToArray();
         foreach (var transfer in transfers)
         {
-            if (transfer.DebitDate <= date) ApplyTransferOut(result.Periods, transfer);
-            if (transfer.EffectiveDate <= date) ApplyTransferIn(result.Periods, transfer);
+            if (transfer.DebitDate <= date) ApplyTransferOut(periods, transfer);
+            if (transfer.EffectiveDate <= date) ApplyTransferIn(periods, transfer);
         }
 
         var usage = selectedUsage ?? db.HolidayUsage.Where(item => item.UserId == userId && item.CancelledAt == null).ToArray();
         foreach (var item in usage)
         {
-            var period = ForUsage(result.Periods, item);
-            if (item.Date <= date)
-            {
-                period.UsedHours += item.Hours;
-                period.Days -= item.Days;
-            }
-            else
-            {
-                period.ReservedHours += item.Hours;
-                period.ReservedDays += item.Days;
-            }
+            ApplyUsage(periods, item, date);
         }
+        return CalculateBalance(periods, date, length, forecast);
+    }
+
+    internal static void ApplyCredit(List<HolidayBalancePeriod> periods, HolidayAccrualDay day, decimal dayLength)
+    {
+        var period = ForAccrual(periods, day);
+        if (day.AccrualMonthId == Guid.Empty) period.ExpectedHours += day.Hours;
+        else period.PostedHours += day.Hours;
+        period.Days += ToDays(day.Hours, dayLength);
+    }
+
+    internal static void ApplyAdjustment(List<HolidayBalancePeriod> periods, HolidayBalanceAdjustment adjustment)
+    {
+        var period = ForAdjustment(periods, adjustment);
+        period.AdjustmentHours += adjustment.Hours;
+        period.Days += ToDays(adjustment.Hours, adjustment.DayLength);
+    }
+
+    internal static void ApplyUsage(List<HolidayBalancePeriod> periods, HolidayUsage usage, DateOnly date)
+    {
+        var period = ForUsage(periods, usage);
+        if (usage.Date <= date)
+        {
+            period.UsedHours += usage.Hours;
+            period.Days -= usage.Days;
+        }
+        else
+        {
+            period.ReservedHours += usage.Hours;
+            period.ReservedDays += usage.Days;
+        }
+    }
+
+    internal static HolidayBalanceResult CalculateBalance(List<HolidayBalancePeriod> periods,
+        DateOnly date, decimal length, bool forecast)
+    {
+        var result = new HolidayBalanceResult();
+        result.Date = date;
+        result.IncludesExpectedAccrual = forecast;
+        result.IncludesHolidayUsage = true;
+        result.IncludesScheduleConversions = true;
+        result.Periods = periods;
 
         foreach (var period in result.Periods)
         {
