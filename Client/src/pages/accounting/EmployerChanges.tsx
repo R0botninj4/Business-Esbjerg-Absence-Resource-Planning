@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { changeHolidayByEmployer, type EmployerChangeInput } from "../../api/holidayRequests";
 import { dateText } from "../../utils/dates";
-import { userError } from "../../api/users";
+import { userError } from "../../api/errors";
 import { EmployerChangeHistory } from "../../components/requests/employerChangeHistory";
 import type { HolidayRequest } from "../../types/holidayRequest";
 import type { SicknessReport } from "../../types/sicknessReport";
@@ -72,7 +72,7 @@ function ChangeForm({ request, blocked, onChanged, onBusy }: { request: HolidayR
     }
     const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
     return <form onSubmit={submit} className="bg-white border border-line rounded p-5 mt-4">
-        <p>Original holiday: {formatDate(request.start)} – {formatDate(request.end)} · {formatHours(request.hours)}</p>
+        <p>Original holiday: {formatDate(request.start)} – {formatDate(request.end)} - {formatHours(request.hours)}</p>
         {blocked && <p role="alert" className="mt-3">Resolve the employee cancellation or holiday obstacle before changing this holiday.</p>}
         <fieldset disabled={saving || blocked || !!saved} className="space-y-3 mt-4">
             <label className="block">Action <select value={action} onChange={e => setAction(e.target.value as "move" | "cancel")} className="border border-line rounded p-2"><option value="move">Move holiday</option><option value="cancel">Cancel holiday</option></select></label>

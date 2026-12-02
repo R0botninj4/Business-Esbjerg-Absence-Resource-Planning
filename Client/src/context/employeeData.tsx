@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { getEmployees } from "../api/schedules";
-import { userError } from "../api/users";
+import { userError } from "../api/errors";
 import type { Employee } from "../types/employee";
 
 type EmployeeData = { employees: Employee[]; reload: () => Promise<void> };

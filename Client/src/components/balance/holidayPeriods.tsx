@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { getTimeBasis, type TimeBasisPeriod } from "../../api/timeBasis";
 import { dateText, parseDate } from "../../utils/dates";
-import { userError } from "../../api/users";
+import { userError } from "../../api/errors";
 import { accountName, formatDateText, formatHours } from "../../utils/format";
 
 type Props = {

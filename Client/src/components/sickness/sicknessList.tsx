@@ -39,8 +39,8 @@ export function SicknessList({ reports }: { reports: SicknessReport[] }) {
                         </span>
                     </div>
                     <p className="text-sm text-slate">
-                        {displayName(report.employeeName)} · {obstacleName(report.kind)} · {formatHours(totalHours(report.sickDays))} affected
-                        {report.status === "approved" && " · " + formatHours(report.refundedHours) + " given back"}
+                        {displayName(report.employeeName)} - {obstacleName(report.kind)} - {formatHours(totalHours(report.sickDays))} affected
+                        {report.status === "approved" && " - " + formatHours(report.refundedHours) + " given back"}
                     </p>
                     <p className="text-sm">Documentation: {report.documentationReference || "Not provided"}</p>
                     {report.status === "approved" && waitingDates.length > 0 && <p className="text-sm">Waiting dates: {waitingDates.join(", ")}</p>}

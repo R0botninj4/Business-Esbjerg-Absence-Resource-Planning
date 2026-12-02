@@ -13,7 +13,7 @@ import { AccountingMain } from "./pages/accounting/AccountingMain";
 import { EmployeeList } from "./pages/accounting/EmployeeList";
 import { EmployeeInfo } from "./pages/accounting/EmployeeInfo";
 import { createHolidayRequest, getHolidayRequests, withdrawHolidayRequest, decideHolidayRequest, requestHolidayCancellation, decideHolidayCancellation, type NewHolidayRequest } from "./api/holidayRequests";
-import { userError } from "./api/users";
+import { userError } from "./api/errors";
 import type { HolidayRequest } from "./types/holidayRequest";
 import { WorkSchedulePage } from "./pages/accounting/WorkSchedulePage";
 

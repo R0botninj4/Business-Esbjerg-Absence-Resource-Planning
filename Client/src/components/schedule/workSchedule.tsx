@@ -2,9 +2,9 @@ import { useEffect, useState, type SubmitEvent } from "react";
 import type { HolidayRequest } from "../../types/holidayRequest";
 import { dateText, mondayOfWeek, startOfWeek, weekNumber, weekYear } from "../../utils/dates";
 import { formatDate, displayName } from "../../utils/format";
-import { api } from "../../api/client";
+import { getColleagueCalendar } from "../../api/calendar";
 import type { ColleagueCalendarResult } from "../../api/Api";
-import { userError } from "../../api/users";
+import { userError } from "../../api/errors";
 
 type Props = {
     requests: HolidayRequest[];
@@ -39,11 +39,7 @@ export function WorkSchedule({ requests, selected, viewerId }: Props) {
             setCalendar(null);
             const end = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
             try {
-                const saved = await api.request<ColleagueCalendarResult>({
-                    path: "/api/colleague-calendar",
-                    method: "GET", format: "json",
-                    query: { startDate: dateText(monday), endDate: dateText(end) },
-                });
+                const saved = await getColleagueCalendar(dateText(monday), dateText(end));
                 if (!cancelled) setCalendar(saved);
             } catch (error) {
                 if (!cancelled) setCalendarError(userError(error));

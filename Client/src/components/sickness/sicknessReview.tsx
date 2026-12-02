@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { SicknessReport } from "../../types/sicknessReport";
 import { formatDate, formatHours, displayName } from "../../utils/format";
 import { obstacleName, totalHours } from "../../utils/sickness";
-import { userError } from "../../api/users";
+import { userError } from "../../api/errors";
 import { PostedBalance } from "../balance/postedBalance";
 
 type Props = {
@@ -40,7 +40,7 @@ export function SicknessReview({ report, onDecide }: Props) {
         <p className="mt-3"><strong>Documentation reference:</strong> {report.documentationReference || "Not provided"}</p>
         <div className="mt-4">
             <h3 className="font-semibold">Affected holiday hours</h3>
-            {report.sickDays.map((day, index) => <p key={index}>{formatDate(day.date)} · {formatHours(day.hours)}</p>)}
+            {report.sickDays.map((day, index) => <p key={index}>{formatDate(day.date)} - {formatHours(day.hours)}</p>)}
             <p><strong>Total:</strong> {formatHours(totalHours(report.sickDays))}</p>
         </div>
         <p className="text-slate mt-3">The server calculates the returned hours from the saved rules and earlier approved reports. Waiting days and documentation are checked on approval. A report without linked holiday records the obstacle without returning hours.</p>

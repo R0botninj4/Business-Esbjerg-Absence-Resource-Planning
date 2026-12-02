@@ -1,9 +1,8 @@
-﻿import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { Navigate } from "react-router";
-import { api } from "../api/client";
+import { getCurrentUser, loginUser, logoutUser } from "../api/auth";
 import type { UserInfo } from "../api/Api";
-
-export type Role = "Employee" | "Accounting" | "Admin";
+import type { Role } from "../api/users";
 
 export function homePath(role: string) {
     if (role === "Admin") return "/admin";
@@ -31,19 +30,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const [loading, setLoading] = useState(true);
     
     useEffect(() => {
-        api.api.authMeList()
+        getCurrentUser()
             .then(setUser)
             .catch(() => setUser(null))
             .finally(() => setLoading(false));
     }, []);
 
     async function login(email: string, password: string) {
-        const loggedInUser = await api.api.authLoginCreate({ email, password });
+        const loggedInUser = await loginUser(email, password);
         setUser(loggedInUser);
     }
 
     async function logout() {
-        await api.api.authLogoutCreate();
+        await logoutUser();
         setUser(null);
     }
 
@@ -71,4 +70,4 @@ export function HomeRedirect() {
     if (!user) return <Navigate to="/login" replace />;
 
     return <Navigate to={homePath(user.role)} replace />;
-}
+}

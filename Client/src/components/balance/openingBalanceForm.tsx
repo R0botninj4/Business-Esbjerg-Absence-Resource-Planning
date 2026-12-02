@@ -1,7 +1,6 @@
 import { useEffect, useState, type SubmitEvent } from "react";
-import { api } from "../../api/client";
-import { ContentType } from "../../api/Api";
-import { userError } from "../../api/users";
+import { createOpeningBalance, getOpeningBalances } from "../../api/balances";
+import { userError } from "../../api/errors";
 import { PostedBalance } from "./postedBalance";
 import { accountName, formatDateText, formatHours } from "../../utils/format";
 import type { HolidayBalanceAdjustment } from "../../api/Api";
@@ -24,11 +23,7 @@ export function OpeningBalanceForm({ userId }: { userId: string }) {
     useEffect(() => {
         async function loadHistory() {
             try {
-                const items = await api.request<HolidayBalanceAdjustment[]>({
-                    path: `/api/users/${userId}/holiday-balances/adjustments`, method: "GET", format: "json",
-                });
-                const openingBalances = items.filter(item => !item.accrualDayId);
-                setHistory(openingBalances);
+                setHistory(await getOpeningBalances(userId));
             } catch (error) {
                 setError(userError(error));
             }
@@ -47,10 +42,8 @@ export function OpeningBalanceForm({ userId }: { userId: string }) {
         setBusy(true);
         setError("");
         try {
-            const record = await api.request<HolidayBalanceAdjustment>({
-                path: `/api/users/${userId}/holiday-balances/opening-balances`,
-                method: "POST", type: ContentType.Json, format: "json",
-                body: { operationId, account: Number(account), hours: Number(hours), earningStart, earningEnd, usageStart, usageEnd, reason },
+            const record = await createOpeningBalance(userId, {
+                operationId, account: Number(account), hours: Number(hours), earningStart, earningEnd, usageStart, usageEnd, reason,
             });
             setHistory(items => [...items.filter(item => item.id !== record.id), record]);
             setSaved(true);
@@ -82,8 +75,8 @@ export function OpeningBalanceForm({ userId }: { userId: string }) {
         {history.length > 0 && <div className="mt-4">
             <h3 className="text-xl">Saved opening balances</h3>
             {history.map(item => <div key={item.id} className="border-b border-line py-3">
-                <p>{accountName(item.account)}: {formatHours(item.hours)} · As of {formatDateText(item.date)}</p>
-                <p>Earning: {formatDateText(item.earningStart)} – {formatDateText(item.earningEnd)} · Usage: {formatDateText(item.usageStart)} – {formatDateText(item.usageEnd)}</p>
+                <p>{accountName(item.account)}: {formatHours(item.hours)} - As of {formatDateText(item.date)}</p>
+                <p>Earning: {formatDateText(item.earningStart)} – {formatDateText(item.earningEnd)} - Usage: {formatDateText(item.usageStart)} – {formatDateText(item.usageEnd)}</p>
                 <p>{item.reason}</p>
             </div>)}
         </div>}

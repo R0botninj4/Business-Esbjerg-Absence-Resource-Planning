@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useAuth } from "./auth";
 import { calendarEvents, getCalendar, type CalendarVersion } from "../api/calendar";
-import { userError } from "../api/users";
+import { userError } from "../api/errors";
 import type { CalendarEvent } from "../types/calendarEvent";
 
 type CalendarData = { history: CalendarVersion[]; events: CalendarEvent[]; reload: () => Promise<void>; error: string; loading: boolean };

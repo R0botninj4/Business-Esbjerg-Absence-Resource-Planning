@@ -1,6 +1,7 @@
 import { useState, type SubmitEvent } from "react";
 import type { WorkDay } from "../../types/employee";
-import { userError, type NewEmployee } from "../../api/users";
+import type { NewEmployee } from "../../api/users";
+import { userError } from "../../api/errors";
 import { defaultFullTime, defaultPartTime, employmentText, hasInvalidDay } from "../../utils/schedule";
 import { emailDomain } from "../../utils/format";
 import { WeekScheduleInput } from "../schedule/weekScheduleInput";
@@ -92,7 +93,7 @@ export function CreateEmployeeForm({ onCreate, onClose }: Props) {
             <div className="mt-6 border-t border-line pt-4">
                 <p className="font-semibold mb-2">First weekly schedule</p>
                 <fieldset disabled={saving}><WeekScheduleInput days={days} onChange={setDays} /></fieldset>
-                <p className="mt-3 text-slate">{employmentText(days)} · accounting can change it later on the employee's page</p>
+                <p className="mt-3 text-slate">{employmentText(days)} - accounting can change it later on the employee's page</p>
             </div>
 
             {error && <p className="text-red-600 mt-3">{error}</p>}
