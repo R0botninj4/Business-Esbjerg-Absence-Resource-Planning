@@ -99,6 +99,15 @@ public class HolidayHoursService
         }
 
         var calendarDay = calendar.GetForDate(date);
+        return CalculateDay(date, schedule.Id, workingDay, calendarDay);
+    }
+
+    internal static HolidayHoursDay CalculateDay(DateOnly date, Guid scheduleId,
+        WorkScheduleDay workingDay, CalendarDay? calendarDay)
+    {
+        var result = new HolidayHoursDay();
+        result.Date = date;
+        result.WorkScheduleId = scheduleId;
         if (calendarDay != null)
         {
             result.CalendarDayId = calendarDay.Id;

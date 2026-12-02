@@ -232,9 +232,18 @@ public class HolidayAccrualService
         }
 
         decimal weeklyHours = GetWeeklyHours(schedule.Id);
+        CalculateDate(employments, date, rule, schedule, weeklyHours, result);
+    }
+
+    // Selve beregningen bruger kun de indlæste oplysninger, ikke databasen.
+    internal static void CalculateDate(Employment[] employments, DateOnly date, HolidayRule rule,
+        WorkSchedule schedule, decimal weeklyHours, HolidayAccrualResult result)
+    {
+        var employment = FindEmployment(employments, date);
+        if (employment == null) return;
 
         // Kontoen til uge 1–5 optjener dage, som omregnes til timer.
-        var holidayPeriod = GetHolidayPeriod(rule.Periods, date);
+        var holidayPeriod = GetHolidayPeriod(rule.Periods!, date);
         var holidayDay = CreateDay(date, employment, rule, schedule, holidayPeriod);
         holidayDay.Account = HolidayAccount.WeeksOneToFive;
         holidayDay.RawDays = GetHolidayDays(employments, date, rule, holidayPeriod, result);
@@ -244,14 +253,14 @@ public class HolidayAccrualService
         AddCalculatedDay(result, holidayDay);
 
         // Kontoen til 6. ferieuge optjener timer direkte.
-        var sixthPeriod = GetSixthWeekPeriod(rule.Periods, date);
+        var sixthPeriod = GetSixthWeekPeriod(rule.Periods!, date);
         var sixthDay = CreateDay(date, employment, rule, schedule, sixthPeriod);
         sixthDay.Account = HolidayAccount.SixthWeek;
         if (rule.SixthWeekEnabled)
         {
             decimal workTimeRatio = weeklyHours / rule.FullTimeHoursPerWeek;
             sixthDay.RawHours = GetSixthWeekHours(employments, date,
-                rule.SixthWeekHoursPerMonth, rule.SixthWeekHoursPerCalendarDay.Value, workTimeRatio);
+                rule.SixthWeekHoursPerMonth, rule.SixthWeekHoursPerCalendarDay!.Value, workTimeRatio);
         }
 
         AddCalculatedDay(result, sixthDay);
@@ -468,6 +477,11 @@ public class HolidayAccrualService
     private DateOnly GetAccrualStart(Employment[] employments)
     {
         var firstRule = db.HolidayRules.OrderBy(rule => rule.EffectiveFrom).FirstOrDefault();
+        return GetAccrualStart(employments, firstRule);
+    }
+
+    internal static DateOnly GetAccrualStart(Employment[] employments, HolidayRule? firstRule)
+    {
         if (firstRule == null)
         {
             throw new ArgumentException("Systemejeren skal oprette ferieregler før optjening kan beregnes.");

@@ -121,11 +121,9 @@ public class HolidayTransferService
 
     public HolidayTransfer? Decide(Guid id, Guid decidedBy, HolidayTransferDecisionInput input)
     {
+        CheckDecisionInput(input);
         string agreement = (input.AgreementReference ?? "").Trim();
         string comment = (input.Comment ?? "").Trim();
-        if (agreement.Length > 500 || comment.Length > 500) throw new ArgumentException("Referencer og kommentarer må højst være 500 tegn.");
-        if (input.Approve && agreement.Length == 0) throw new ArgumentException("Godkendelse kræver reference til en skriftlig aftale.");
-        if (!input.Approve && comment.Length == 0) throw new ArgumentException("Skriv en begrundelse for afslaget.");
 
         using var transaction = db.BeginTransaction();
         HolidayLedgerService.LockRules(db);
@@ -181,28 +179,20 @@ public class HolidayTransferService
         if (!db.Employments.Any(item => item.UserId == transfer.UserId && item.Type != EmploymentType.Hourly &&
             item.StartDate <= transfer.TargetUsageStart && (item.EndDate == null || item.EndDate >= transfer.TargetUsageStart)))
             throw new HolidayRequestConflictException("Overførslen kræver en ansættelse i den næste ferieperiode.");
-        if (today < transfer.SourceUsageStart)
-            throw new HolidayRequestConflictException("Kildeperiodens afholdelse er endnu ikke startet.");
-        if (today > transfer.Deadline || today > transfer.TargetUsageEnd)
-            throw new HolidayRequestConflictException("Overførselsfristen er overskredet.");
         var approved = db.HolidayTransfers.Where(item => item.UserId == transfer.UserId && item.Status == "approved").ToArray();
-        // Loftet deles mellem kontiene for de nye afholdelsesperioder, der starter samme år.
-        decimal movedDays = approved.Where(item => item.TargetUsageStart.Year == transfer.TargetUsageStart.Year).Sum(item => item.Days);
-        if (movedDays + transfer.Days > rule.MaximumTransferDays + 0.00000001m)
-            throw new HolidayRequestConflictException("Det samlede loft for overførte feriedage er overskredet.");
+        CheckTransferLimits(transfer, rule, today, approved);
 
         var credits = ledger.PostedCredits(transfer.UserId, today);
         var balance = ledger.Calculate(transfer.UserId, today, credits, false);
         var source = balance.Periods.SingleOrDefault(period => period.Account == transfer.Account &&
             period.EarningStart == transfer.EarningStart && period.EarningEnd == transfer.EarningEnd &&
             period.UsageStart == transfer.SourceUsageStart && period.UsageEnd == transfer.SourceUsageEnd);
-        if (source == null || source.Days - source.ReservedDays + 0.00000001m < transfer.Days)
-            throw new HolidayRequestConflictException("Der er ikke nok ubrugt, bogført ferie i kildeperioden.");
+        CheckSourceBalance(transfer, source);
 
         if (transfer.Account == HolidayAccount.WeeksOneToFive)
         {
             decimal earnedDays = 0;
-            foreach (var day in credits.Where(day => source.Matches(day)))
+            foreach (var day in credits.Where(day => source!.Matches(day)))
                 earnedDays += HolidayLedgerService.ToDays(day.Hours, ledger.DayLength(day.WorkScheduleId));
             var adjustments = db.HolidayBalanceAdjustments.Where(item => item.UserId == transfer.UserId && item.Date <= today &&
                 item.Account == transfer.Account && item.EarningStart == transfer.EarningStart && item.EarningEnd == transfer.EarningEnd &&
@@ -210,10 +200,44 @@ public class HolidayTransferService
             foreach (var adjustment in adjustments) earnedDays += HolidayLedgerService.ToDays(adjustment.Hours, adjustment.DayLength);
             decimal alreadyMoved = approved.Where(item => item.Account == transfer.Account && item.EarningStart == transfer.EarningStart &&
                 item.EarningEnd == transfer.EarningEnd).Sum(item => item.Days);
-            decimal eligibleDays = earnedDays - rule.NonTransferableHolidayDays - alreadyMoved;
-            if (transfer.Days > eligibleDays + 0.00000001m)
-                throw new HolidayRequestConflictException("Kun ferie ud over de beskyttede uger kan overføres fra uge 1–5.");
+            CheckProtectedDays(transfer, rule, earnedDays, alreadyMoved);
         }
+    }
+
+    internal static void CheckSourceBalance(HolidayTransfer transfer, HolidayBalancePeriod? source)
+    {
+        if (source == null || source.Days - source.ReservedDays + 0.00000001m < transfer.Days)
+            throw new HolidayRequestConflictException("Der er ikke nok ubrugt, bogført ferie i kildeperioden.");
+    }
+
+    internal static void CheckDecisionInput(HolidayTransferDecisionInput input)
+    {
+        string agreement = (input.AgreementReference ?? "").Trim();
+        string comment = (input.Comment ?? "").Trim();
+        if (agreement.Length > 500 || comment.Length > 500) throw new ArgumentException("Referencer og kommentarer må højst være 500 tegn.");
+        if (input.Approve && agreement.Length == 0) throw new ArgumentException("Godkendelse kræver reference til en skriftlig aftale.");
+        if (!input.Approve && comment.Length == 0) throw new ArgumentException("Skriv en begrundelse for afslaget.");
+    }
+
+    internal static void CheckTransferLimits(HolidayTransfer transfer, HolidayRule rule,
+        DateOnly today, HolidayTransfer[] approved)
+    {
+        if (!rule.AllowTransfer) throw new HolidayRequestConflictException("Virksomhedens regler tillader ikke ferieoverførsel.");
+        if (today < transfer.SourceUsageStart)
+            throw new HolidayRequestConflictException("Kildeperiodens afholdelse er endnu ikke startet.");
+        if (today > transfer.Deadline || today > transfer.TargetUsageEnd)
+            throw new HolidayRequestConflictException("Overførselsfristen er overskredet.");
+        // Loftet deles mellem begge konti.
+        decimal movedDays = approved.Where(item => item.TargetUsageStart.Year == transfer.TargetUsageStart.Year).Sum(item => item.Days);
+        if (movedDays + transfer.Days > rule.MaximumTransferDays + 0.00000001m)
+            throw new HolidayRequestConflictException("Det samlede loft for overførte feriedage er overskredet.");
+    }
+
+    internal static void CheckProtectedDays(HolidayTransfer transfer, HolidayRule rule, decimal earnedDays, decimal alreadyMoved)
+    {
+        decimal eligibleDays = earnedDays - rule.NonTransferableHolidayDays - alreadyMoved;
+        if (transfer.Days > eligibleDays + 0.00000001m)
+            throw new HolidayRequestConflictException("Kun ferie ud over de beskyttede uger kan overføres fra uge 1–5.");
     }
 
     private HolidayRule RuleForToday()
