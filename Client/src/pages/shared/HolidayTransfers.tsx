@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { useAuth } from "./auth";
-import { PostedBalance } from "./postedBalance";
-import { getTransfers, getTransferOptions, createTransfer, decideTransfer, type Transfer, type TransferOptions } from "../api/holidayTransfers";
-import { api } from "../api/client";
-import { userError, type SavedUser } from "../api/users";
-import { displayName, formatDate } from "../utils/format";
+import { useAuth } from "../../context/auth";
+import { PostedBalance } from "../../components/balance/postedBalance";
+import { getTransfers, getTransferOptions, createTransfer, decideTransfer, type Transfer, type TransferOptions } from "../../api/holidayTransfers";
+import { api } from "../../api/client";
+import { userError, type SavedUser } from "../../api/users";
+import { displayName, formatDate } from "../../utils/format";
 
 function date(value: string) { return formatDate(new Date(value + "T00:00")); }
 function account(value: number) { return value === 1 ? "Week 1–5" : "Week 6"; }

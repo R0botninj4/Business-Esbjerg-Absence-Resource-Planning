@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { api } from "../api/client";
-import { userError } from "../api/users";
-import { dateText } from "../api/schedules";
+import { api } from "../../api/client";
+import { userError } from "../../api/users";
+import { dateText } from "../../api/schedules";
 
 type Period = {
     account: number;

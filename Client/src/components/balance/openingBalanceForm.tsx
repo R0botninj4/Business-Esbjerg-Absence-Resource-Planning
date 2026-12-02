@@ -1,9 +1,9 @@
 import { useEffect, useState, type SubmitEvent } from "react";
-import { api } from "../api/client";
-import { ContentType } from "../api/Api";
-import { userError } from "../api/users";
+import { api } from "../../api/client";
+import { ContentType } from "../../api/Api";
+import { userError } from "../../api/users";
 import { PostedBalance } from "./postedBalance";
-import type { HolidayBalanceAdjustment } from "../api/Api";
+import type { HolidayBalanceAdjustment } from "../../api/Api";
 
 export function OpeningBalanceForm({ userId }: { userId: string }) {
     const [account, setAccount] = useState("2");

@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router";
-import { Calendar } from "../../components/calendar";
-import { ScheduleForm } from "../../components/scheduleForm";
-import { FutureBalance } from "../../components/futureBalance";
-import { OpeningBalanceForm } from "../../components/openingBalanceForm";
-import { useAuth } from "../../components/auth";
-import { useEmployees } from "../../components/employeeData";
+import { Calendar } from "../../components/calendar/calendar";
+import { ScheduleForm } from "../../components/schedule/scheduleForm";
+import { FutureBalance } from "../../components/balance/futureBalance";
+import { OpeningBalanceForm } from "../../components/balance/openingBalanceForm";
+import { useAuth } from "../../context/auth";
+import { useEmployees } from "../../context/employeeData";
 import { getEmployments, userError } from "../../api/users";
 import { saveSchedule } from "../../api/schedules";
 import type { SchedulePeriod } from "../../types/employee";
@@ -13,7 +13,7 @@ import { formatDate, displayName } from "../../utils/format";
 import { employmentText, hoursOfDay, scheduleOn, weekdayNames } from "../../utils/schedule";
 import type { CalendarEvent } from "../../types/calendarEvent";
 import type { HolidayRequest } from "../../types/holidayRequest";
-import { HolidayPeriods } from "../../components/holidayPeriods";
+import { HolidayPeriods } from "../../components/balance/holidayPeriods";
 
 export function EmployeeInfo({ events, requests = [] }: { events: CalendarEvent[]; requests?: HolidayRequest[] }) {
     const { id } = useParams();

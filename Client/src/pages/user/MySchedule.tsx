@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { useAuth } from "../../components/auth";
-import { WorkSchedule } from "../../components/workSchedule";
+import { useAuth } from "../../context/auth";
+import { WorkSchedule } from "../../components/schedule/workSchedule";
 import { loadEmployee } from "../../api/schedules";
 import { userError } from "../../api/users";
 import type { CalendarEvent } from "../../types/calendarEvent";

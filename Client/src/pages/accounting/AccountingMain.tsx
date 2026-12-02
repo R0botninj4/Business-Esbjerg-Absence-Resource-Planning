@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { userError } from "../../api/users";
-import { PostedBalance } from "../../components/postedBalance";
-import { WorkSchedule } from "../../components/workSchedule";
-import { SicknessReview } from "../../components/sicknessReview";
-import { useEmployees } from "../../components/employeeData";
+import { PostedBalance } from "../../components/balance/postedBalance";
+import { WorkSchedule } from "../../components/schedule/workSchedule";
+import { SicknessReview } from "../../components/sickness/sicknessReview";
+import { useEmployees } from "../../context/employeeData";
 import type { HolidayRequest } from "../../types/holidayRequest";
 import type { SicknessReport } from "../../types/sicknessReport";
-import { SicknessList } from "../../components/sicknessList";
+import { SicknessList } from "../../components/sickness/sicknessList";
 import { formatDate, holidayTypeName, displayName } from "../../utils/format";
 import type { CalendarEvent } from "../../types/calendarEvent";
 

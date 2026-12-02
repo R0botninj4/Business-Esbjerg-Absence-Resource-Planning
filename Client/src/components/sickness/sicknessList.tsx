@@ -1,6 +1,6 @@
-﻿import type { SicknessReport } from "../types/sicknessReport";
-import { formatDate, displayName } from "../utils/format";
-import { obstacleName, totalHours } from "../utils/sickness";
+import type { SicknessReport } from "../../types/sicknessReport";
+import { formatDate, displayName } from "../../utils/format";
+import { obstacleName, totalHours } from "../../utils/sickness";
 
 const statusText = {
     pending: "Pending",

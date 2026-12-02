@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { changeHolidayByEmployer, type EmployerChangeInput } from "../../api/holidayRequests";
 import { dateText } from "../../api/schedules";
 import { userError } from "../../api/users";
-import { EmployerChangeHistory } from "../../components/employerChangeHistory";
+import { EmployerChangeHistory } from "../../components/requests/employerChangeHistory";
 import type { HolidayRequest } from "../../types/holidayRequest";
 import type { SicknessReport } from "../../types/sicknessReport";
 import { displayName, formatDate } from "../../utils/format";

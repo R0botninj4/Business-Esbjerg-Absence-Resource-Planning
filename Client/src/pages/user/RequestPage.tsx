@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
-import { Calendar } from "../../components/calendar";
-import { RequestCard } from "../../components/requestCard";
+import { Calendar } from "../../components/calendar/calendar";
+import { RequestCard } from "../../components/requests/requestCard";
 import type { HolidayRequest, HolidayType } from "../../types/holidayRequest";
 import { formatDate, holidayTypeName } from "../../utils/format";
 import { previewHolidayRequest, type NewHolidayRequest } from "../../api/holidayRequests";
 import { userError } from "../../api/users";
 import type { CalendarEvent } from "../../types/calendarEvent";
 import type { SicknessReport } from "../../types/sicknessReport";
-import { SicknessForm } from "../../components/sicknessForm";
-import { SicknessList } from "../../components/sicknessList";
+import { SicknessForm } from "../../components/sickness/sicknessForm";
+import { SicknessList } from "../../components/sickness/sicknessList";
 import type { NewObstacle } from "../../api/holidayObstacles";
 
 type Props = {

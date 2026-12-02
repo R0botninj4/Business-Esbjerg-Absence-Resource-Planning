@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route } from "react-router";
-import { Layout, type NavItem } from "./components/layout";
-import { AuthProvider, HomeRedirect, RequireRole, useAuth } from "./components/auth";
+import { Layout, type NavItem } from "./components/layout/layout";
+import { AuthProvider, HomeRedirect, RequireRole, useAuth } from "./context/auth";
 import { LoginPage } from "./pages/login/LoginPage";
 import { UserMain } from "./pages/user/UserMain";
 import { RequestPage } from "./pages/user/RequestPage";
@@ -17,12 +17,12 @@ import { userError } from "./api/users";
 import type { HolidayRequest } from "./types/holidayRequest";
 import { WorkSchedulePage } from "./pages/accounting/WorkSchedulePage";
 
-import { CalendarProvider, useCalendar } from "./components/calendarData";
-import { EmployeeProvider } from "./components/employeeData";
+import { CalendarProvider, useCalendar } from "./context/calendarData";
+import { EmployeeProvider } from "./context/employeeData";
 import { MySchedule } from "./pages/user/MySchedule";
 import type { SicknessReport } from "./types/sicknessReport";
 import { getObstacles, createObstacle, decideObstacle, type NewObstacle } from "./api/holidayObstacles";
-import { HolidayTransfers } from "./components/holidayTransfers";
+import { HolidayTransfers } from "./pages/shared/HolidayTransfers";
 import { EmployerChanges } from "./pages/accounting/EmployerChanges";
 
 import "./index.css";
