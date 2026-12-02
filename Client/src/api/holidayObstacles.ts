@@ -1,6 +1,6 @@
 import { api } from "./client";
 import { ContentType } from "./Api";
-import type { SavedUser } from "./users";
+import { getEmployeeAccounts } from "./users";
 import type { ObstacleKind, SicknessReport, SicknessStatus } from "../types/sicknessReport";
 import { parseDate } from "../utils/dates";
 
@@ -24,7 +24,7 @@ type ObstacleDetails = {
 export async function getObstacles(user: { id: string; email: string; role: string }): Promise<SicknessReport[]> {
     let names = [{ id: user.id, email: user.email }];
     if (user.role === "Accounting") {
-        names = await api.request<SavedUser[]>({ path: "/api/employees", method: "GET", format: "json" });
+        names = await getEmployeeAccounts();
     }
     const reports = await api.request<SavedObstacle[]>({ path: "/api/holiday-obstacles", method: "GET", format: "json" });
     const result: SicknessReport[] = [];

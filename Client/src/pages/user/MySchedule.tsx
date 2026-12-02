@@ -30,7 +30,7 @@ export function MySchedule({ requests }: Props) {
             setLoading(true);
             setError("");
             try {
-                const saved = await loadEmployee({ id: userId, email, role: "Employee", isActive: true });
+                const saved = await loadEmployee({ id: userId, email });
                 if (!cancelled) setEmployee(saved);
             } catch (error) {
                 if (!cancelled) setError(userError(error));

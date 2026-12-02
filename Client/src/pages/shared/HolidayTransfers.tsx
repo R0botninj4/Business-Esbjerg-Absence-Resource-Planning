@@ -2,8 +2,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../../context/auth";
 import { PostedBalance } from "../../components/balance/postedBalance";
 import { getTransfers, getTransferOptions, createTransfer, decideTransfer, type Transfer, type TransferOptions } from "../../api/holidayTransfers";
-import { api } from "../../api/client";
-import { userError, type SavedUser } from "../../api/users";
+import { getEmployeeAccounts, userError, type SavedUser } from "../../api/users";
 import { accountName, displayName, formatDate, formatDateText, formatHours } from "../../utils/format";
 
 export function HolidayTransfers() {
@@ -28,7 +27,7 @@ export function HolidayTransfers() {
             const saved = await getTransfers();
             setTransfers(saved);
             if (accounting) {
-                setNames(await api.request<SavedUser[]>({ path: "/api/employees", method: "GET", format: "json" }));
+                setNames(await getEmployeeAccounts());
             }
             setOptions(await getTransferOptions());
         } catch (error) {
