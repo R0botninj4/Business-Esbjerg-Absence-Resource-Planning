@@ -2,7 +2,8 @@ import { useState, type SubmitEvent } from "react";
 import { Calendar } from "../../components/calendar/calendar";
 import { useCalendar } from "../../context/calendarData";
 import { saveCalendarDay } from "../../api/calendar";
-import { dateText } from "../../api/schedules";
+import { dateText } from "../../utils/dates";
+import { formatDateText, formatDateTime } from "../../utils/format";
 import { userError } from "../../api/users";
 
 export function AdminCalendar() {
@@ -54,7 +55,7 @@ export function AdminCalendar() {
             <div className="col-span-2"><Calendar start={selected} end={null} onSelect={date => { if (!saving) select(date); }} events={events} /></div>
             <div className="bg-white border border-line rounded p-6">
                 {!selected ? <p>Select a date to view its history or save a new version.</p> : <>
-                    <h2 className="text-2xl mb-4">{date}</h2>
+                    <h2 className="text-2xl mb-4">{formatDateText(date)}</h2>
                     <form onSubmit={save}><fieldset disabled={saving || loading || !!loadError}>
                         <label className="block">Title<input required value={name} onChange={event => setName(event.target.value)} className="w-full border border-line rounded p-2 mt-1" /></label>
                         <label className="block mt-4">Day type<select value={String(usesHolidayHours)} onChange={event => setUsesHolidayHours(event.target.value === "true")} className="w-full border border-line rounded p-2 mt-1">
@@ -67,7 +68,7 @@ export function AdminCalendar() {
                     {versions.length === 0 && <p>No calendar override. The employee's work schedule applies.</p>}
                     {versions.map(version => <div key={version.id} className="border-b border-line py-3">
                         <strong>v{version.version}: {version.name}</strong><p>{version.usesHolidayHours ? "Normal work schedule" : "Day off"}</p>
-                        <p className="text-sm text-slate">{new Date(version.createdAt).toLocaleString()} · {version.createdBy}</p>
+                        <p className="text-sm text-slate">{formatDateTime(new Date(version.createdAt))} · {version.createdBy}</p>
                     </div>)}
                 </>}
             </div>

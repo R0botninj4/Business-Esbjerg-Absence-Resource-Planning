@@ -41,6 +41,11 @@ export function scheduleOn(employee: Employee, date: Date): WorkDay[] {
     return days;
 }
 
+// True when a working day ends before (or at the same time as) it starts
+export function hasInvalidDay(days: WorkDay[]) {
+    return days.some(day => day !== null && day.from >= day.to);
+}
+
 export const defaultFullTime: WorkDay[] = [
     { from: "08:00", to: "15:30" },
     { from: "08:00", to: "15:30" },

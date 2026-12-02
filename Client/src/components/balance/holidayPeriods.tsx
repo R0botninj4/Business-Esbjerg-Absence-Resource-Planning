@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { getTimeBasis, type TimeBasisPeriod } from "../../api/timeBasis";
-import { dateText } from "../../api/schedules";
+import { dateText, parseDate } from "../../utils/dates";
 import { userError } from "../../api/users";
-import { formatDate } from "../../utils/format";
+import { accountName, formatDateText, formatHours } from "../../utils/format";
 
 type Props = {
     userId: string;
@@ -12,31 +12,23 @@ type Props = {
 // A period "expires soon" when there are less than 3 months left
 const soonDays = 90;
 
-function toDate(text: string) {
-    return new Date(text + "T00:00");
-}
-
-function accountName(account: number) {
-    return account === 1 ? "Week 1–5" : "Week 6";
-}
-
 function daysUntil(text: string) {
     const oneDay = 24 * 60 * 60 * 1000;
-    return Math.round((toDate(text).getTime() - toDate(dateText(new Date())).getTime()) / oneDay);
+    return Math.round((parseDate(text).getTime() - parseDate(dateText(new Date())).getTime()) / oneDay);
 }
 
 // The warning texts for one period. Returns an empty list when nothing needs attention.
 function warningsFor(period: TimeBasisPeriod, forAccounting: boolean) {
     const warnings: string[] = [];
-    const hours = Number(period.balance.hours).toFixed(2) + " h";
+    const hours = formatHours(period.balance.hours);
     const account = accountName(period.balance.account);
     const reasons = period.attentionReasons;
 
     if (reasons.includes("expired")) {
-        warnings.push(hours + " of " + account + " holiday expired on " + formatDate(toDate(period.expiryDate)) +
+        warnings.push(hours + " of " + account + " holiday expired on " + formatDateText(period.expiryDate) +
             ". It is handled by the payroll system" + (forAccounting ? "." : " – you don't need to do anything."));
     } else if (reasons.includes("mustBeTakenBeforeExpiry") && daysUntil(period.expiryDate) <= soonDays) {
-        let text = hours + " of " + account + " holiday expires on " + formatDate(toDate(period.expiryDate)) + ". Take it before then.";
+        let text = hours + " of " + account + " holiday expires on " + formatDateText(period.expiryDate) + ". Take it before then.";
         if (period.balance.account === 1) {
             text += " Only the 5th week can be transferred, with a written agreement.";
         }
@@ -47,7 +39,7 @@ function warningsFor(period: TimeBasisPeriod, forAccounting: boolean) {
     }
     if (reasons.includes("employmentEnded")) {
         const endDate = period.employmentEndDates[0] ?? "";
-        warnings.push("Employment ended " + formatDate(toDate(endDate)) + ". The remaining " + hours + " of " + account + " is settled with the final salary.");
+        warnings.push("Employment ended " + formatDateText(endDate) + ". The remaining " + hours + " of " + account + " is settled with the final salary.");
     }
 
     return warnings;
@@ -132,12 +124,12 @@ export function HolidayPeriods({ userId, forAccounting = false }: Props) {
                         return (
                             <tr key={period.balance.account + period.balance.usageStart} className="border-b border-line">
                                 <td className="py-2 font-semibold">{accountName(period.balance.account)}</td>
-                                <td>{formatDate(toDate(period.balance.earningStart))} – {formatDate(toDate(period.balance.earningEnd))}</td>
-                                <td>{formatDate(toDate(period.balance.usageStart))} – {formatDate(toDate(period.balance.usageEnd))}</td>
-                                <td className={status === "Expires soon" ? "font-semibold text-orange" : ""}>{formatDate(toDate(period.expiryDate))}</td>
+                                <td>{formatDateText(period.balance.earningStart)} – {formatDateText(period.balance.earningEnd)}</td>
+                                <td>{formatDateText(period.balance.usageStart)} – {formatDateText(period.balance.usageEnd)}</td>
+                                <td className={status === "Expires soon" ? "font-semibold text-orange" : ""}>{formatDateText(period.expiryDate)}</td>
                                 <td className="text-right">
-                                    {Number(period.balance.hours).toFixed(2)} h
-                                    {transferred !== 0 && <span className="block text-xs text-slate">incl. {transferred.toFixed(2)} h transferred</span>}
+                                    {formatHours(period.balance.hours)}
+                                    {transferred !== 0 && <span className="block text-xs text-slate">incl. {formatHours(transferred)} transferred</span>}
                                 </td>
                                 <td className="text-right">
                                     <span className={"text-xs font-semibold text-white px-2 py-1 rounded-full " + statusColors[status]}>{status}</span>
@@ -154,4 +146,4 @@ export function HolidayPeriods({ userId, forAccounting = false }: Props) {
             )}
         </div>
     );
-}
+}

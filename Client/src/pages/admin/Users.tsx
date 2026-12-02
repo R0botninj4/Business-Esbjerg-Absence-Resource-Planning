@@ -5,6 +5,8 @@ import {
     getUsers, getEmployments, createEmployee, changeUserEmail, deactivateUser,
     reactivateUser, userError, type SavedUser, type SavedEmployment, type NewEmployee,
 } from "../../api/users";
+import { dateText } from "../../utils/dates";
+import { formatDateText } from "../../utils/format";
 
 export function Users() {
     const { user: me } = useAuth();
@@ -87,9 +89,7 @@ export function Users() {
     }
 
     function employmentText(userId: string) {
-        // Lokale kalenderdatoer undgår, at UTC flytter datoen omkring midnat.
-        const now = new Date();
-        const today = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+        const today = dateText(new Date());
         const periods = employments.filter(period => period.userId === userId);
         const active = periods.find(period => period.startDate <= today && (!period.endDate || period.endDate >= today));
         if (active) {
@@ -98,7 +98,7 @@ export function Users() {
             return "Hourly";
         }
         const next = periods.filter(period => period.startDate > today).sort((a, b) => a.startDate.localeCompare(b.startDate))[0];
-        if (next) return "Starts " + next.startDate;
+        if (next) return "Starts " + formatDateText(next.startDate);
         if (periods.length > 0) return "Employment ended";
         return "–";
     }

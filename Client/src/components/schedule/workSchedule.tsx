@@ -1,10 +1,9 @@
 import { useEffect, useState, type SubmitEvent } from "react";
 import type { HolidayRequest } from "../../types/holidayRequest";
-import { mondayOfWeek, startOfWeek, weekNumber, weekYear } from "../../utils/dates";
+import { dateText, mondayOfWeek, startOfWeek, weekNumber, weekYear } from "../../utils/dates";
 import { formatDate, displayName } from "../../utils/format";
 import { api } from "../../api/client";
 import type { ColleagueCalendarResult } from "../../api/Api";
-import { dateText } from "../../api/schedules";
 import { userError } from "../../api/users";
 
 type Props = {
