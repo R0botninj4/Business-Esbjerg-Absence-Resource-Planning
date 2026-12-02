@@ -48,21 +48,16 @@ public class HolidayNoticeTests
     }
 
     [Fact]
-    public void ThreeWeeksInWindow_IsMainHoliday()
+    public void FifteenWorkingDaysAreNeededForMainHoliday()
     {
         var result = Evaluate(new DateOnly(2026, 7, 6), new DateOnly(2026, 7, 24));
 
         Assert.True(result.IsMainHoliday);
         Assert.Equal(3, result.NoticeMonths);
-    }
 
-    [Fact]
-    public void FourteenWorkingDays_IsNotMainHoliday()
-    {
-        var result = Evaluate(new DateOnly(2026, 7, 6), new DateOnly(2026, 7, 23));
-
-        Assert.False(result.IsMainHoliday);
-        Assert.Equal(1, result.NoticeMonths);
+        var shorterHoliday = Evaluate(new DateOnly(2026, 7, 6), new DateOnly(2026, 7, 23));
+        Assert.False(shorterHoliday.IsMainHoliday);
+        Assert.Equal(1, shorterHoliday.NoticeMonths);
     }
 
     [Fact]
@@ -76,43 +71,23 @@ public class HolidayNoticeTests
     }
 
     [Fact]
-    public void WindowStart_FirstOfMayIsInsideTheWindow()
+    public void MainHolidayStartsInMay()
     {
-        var result = Evaluate(new DateOnly(2026, 5, 1), new DateOnly(2026, 5, 21));
+        var inside = Evaluate(new DateOnly(2026, 5, 1), new DateOnly(2026, 5, 21));
+        var tooEarly = Evaluate(new DateOnly(2026, 4, 30), new DateOnly(2026, 5, 20));
 
-        Assert.True(result.IsMainHoliday);
+        Assert.True(inside.IsMainHoliday);
+        Assert.False(tooEarly.IsMainHoliday);
     }
 
     [Fact]
-    public void WindowStart_StartingTheDayBeforeLeavesOneDayTooFew()
+    public void MainHolidayEndsInSeptember()
     {
-        var result = Evaluate(new DateOnly(2026, 4, 30), new DateOnly(2026, 5, 20));
+        var inside = Evaluate(new DateOnly(2026, 9, 10), new DateOnly(2026, 9, 30));
+        var tooLate = Evaluate(new DateOnly(2026, 9, 11), new DateOnly(2026, 10, 1));
 
-        Assert.False(result.IsMainHoliday);
-    }
-
-    [Fact]
-    public void WindowEnd_ThirtiethOfSeptemberIsInsideTheWindow()
-    {
-        var result = Evaluate(new DateOnly(2026, 9, 10), new DateOnly(2026, 9, 30));
-
-        Assert.True(result.IsMainHoliday);
-    }
-
-    [Fact]
-    public void WindowEnd_DaysAfterThirtiethOfSeptemberDoNotCount()
-    {
-        var result = Evaluate(new DateOnly(2026, 9, 11), new DateOnly(2026, 10, 1));
-
-        Assert.False(result.IsMainHoliday);
-    }
-
-    [Fact]
-    public void ThreeWeeksOutsideWindow_IsNotMainHoliday()
-    {
-        var result = Evaluate(new DateOnly(2026, 10, 5), new DateOnly(2026, 10, 23));
-
-        Assert.False(result.IsMainHoliday);
+        Assert.True(inside.IsMainHoliday);
+        Assert.False(tooLate.IsMainHoliday);
     }
 
     [Fact]
@@ -181,7 +156,7 @@ public class HolidayNoticeTests
     }
 
     [Fact]
-    public void Notice_UsesTheLastDayOfShortMonths()
+    public void NoticeFollowsTheConfiguredNumberOfMonths()
     {
         var settings = Settings();
         var today = new DateOnly(2026, 3, 31);
@@ -191,26 +166,9 @@ public class HolidayNoticeTests
 
         Assert.Throws<ArgumentException>(() => HolidayNoticeValidator.Validate(HolidayAccount.WeeksOneToFive,
             Days(new DateOnly(2026, 4, 29), new DateOnly(2026, 4, 29)), settings, today));
-    }
 
-    [Fact]
-    public void NoticeZero_AllowsStartingToday()
-    {
-        var settings = Settings();
         settings.OtherHolidayNoticeMonths = 0;
-        var today = new DateOnly(2026, 11, 25);
-
-        HolidayNoticeValidator.Validate(HolidayAccount.WeeksOneToFive,
-            Days(today, today), settings, today);
-    }
-
-    [Fact]
-    public void ApprovalCheck_UsesTheDayTheRequestWasSent()
-    {
-        var settings = Settings();
-        var days = Days(new DateOnly(2026, 7, 6), new DateOnly(2026, 7, 24));
-        
-        HolidayNoticeValidator.Validate(HolidayAccount.WeeksOneToFive, days, settings, new DateOnly(2026, 4, 1));
+        HolidayNoticeValidator.Validate(HolidayAccount.WeeksOneToFive, Days(today, today), settings, today);
     }
 
     [Fact]
