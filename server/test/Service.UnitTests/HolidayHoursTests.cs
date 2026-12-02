@@ -75,7 +75,7 @@ public class HolidayHoursTests
     }
 }
 
-public class HolidayPeriodsTests
+public class HolidayPeriodBasicsTests
 {
     [Fact]
     public void BothAccountsHaveCorrectPeriods()
