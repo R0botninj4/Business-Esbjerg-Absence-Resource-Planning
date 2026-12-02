@@ -1,6 +1,6 @@
 import { useState, type SubmitEvent } from "react";
-import { Calendar } from "../../components/calendar";
-import { useCalendar } from "../../components/calendarData";
+import { Calendar } from "../../components/calendar/calendar";
+import { useCalendar } from "../../context/calendarData";
 import { saveCalendarDay } from "../../api/calendar";
 import { dateText } from "../../api/schedules";
 import { userError } from "../../api/users";

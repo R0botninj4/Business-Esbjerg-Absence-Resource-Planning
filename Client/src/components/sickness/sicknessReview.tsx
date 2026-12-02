@@ -1,9 +1,9 @@
 import { useState } from "react";
-import type { SicknessReport } from "../types/sicknessReport";
-import { formatDate, displayName } from "../utils/format";
-import { obstacleName, totalHours } from "../utils/sickness";
-import { userError } from "../api/users";
-import { PostedBalance } from "./postedBalance";
+import type { SicknessReport } from "../../types/sicknessReport";
+import { formatDate, displayName } from "../../utils/format";
+import { obstacleName, totalHours } from "../../utils/sickness";
+import { userError } from "../../api/users";
+import { PostedBalance } from "../balance/postedBalance";
 
 type Props = {
     report: SicknessReport;

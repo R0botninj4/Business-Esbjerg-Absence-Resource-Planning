@@ -1,5 +1,5 @@
-import { WorkSchedule } from "../../components/workSchedule";
-import { useEmployees } from "../../components/employeeData";
+import { WorkSchedule } from "../../components/schedule/workSchedule";
+import { useEmployees } from "../../context/employeeData";
 import type { CalendarEvent } from "../../types/calendarEvent";
 import type { HolidayRequest } from "../../types/holidayRequest";
 

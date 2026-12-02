@@ -1,5 +1,5 @@
-import type { HolidayRequest } from "../types/holidayRequest";
-import { formatDate } from "../utils/format";
+import type { HolidayRequest } from "../../types/holidayRequest";
+import { formatDate } from "../../utils/format";
 
 export function EmployerChangeHistory({ request, requests = [] }: { request: HolidayRequest; requests?: HolidayRequest[] }) {
     if (!request.employerChangeAction) return null;

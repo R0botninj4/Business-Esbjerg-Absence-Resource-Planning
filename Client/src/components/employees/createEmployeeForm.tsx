@@ -1,8 +1,8 @@
 import { useState, type SubmitEvent } from "react";
-import type { WorkDay } from "../types/employee";
-import { userError, type NewEmployee } from "../api/users";
-import { defaultFullTime, defaultPartTime, employmentText } from "../utils/schedule";
-import { WeekScheduleInput } from "./weekScheduleInput";
+import type { WorkDay } from "../../types/employee";
+import { userError, type NewEmployee } from "../../api/users";
+import { defaultFullTime, defaultPartTime, employmentText } from "../../utils/schedule";
+import { WeekScheduleInput } from "../schedule/weekScheduleInput";
 
 type Props = {
     onCreate: (employee: NewEmployee) => Promise<void>;

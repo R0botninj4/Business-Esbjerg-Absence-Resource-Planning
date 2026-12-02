@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { api } from "../api/client";
-import { userError } from "../api/users";
+import { api } from "../../api/client";
+import { userError } from "../../api/users";
 
 type Balance = {
     weeksOneToFiveHours: number;

@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import type { HolidayRequest } from "../types/holidayRequest";
-import type { ObstacleKind } from "../types/sicknessReport";
-import type { NewObstacle } from "../api/holidayObstacles";
-import { dateText } from "../api/schedules";
-import { userError } from "../api/users";
-import { formatDate, holidayTypeName } from "../utils/format";
+import type { HolidayRequest } from "../../types/holidayRequest";
+import type { ObstacleKind } from "../../types/sicknessReport";
+import type { NewObstacle } from "../../api/holidayObstacles";
+import { dateText } from "../../api/schedules";
+import { userError } from "../../api/users";
+import { formatDate, holidayTypeName } from "../../utils/format";
 
 type Props = {
     start: Date | null;

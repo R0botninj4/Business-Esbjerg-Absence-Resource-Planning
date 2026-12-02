@@ -1,7 +1,7 @@
 import { useState, type SubmitEvent } from "react";
-import type { SchedulePeriod, WorkDay } from "../types/employee";
-import { employmentText } from "../utils/schedule";
-import { userError } from "../api/users";
+import type { SchedulePeriod, WorkDay } from "../../types/employee";
+import { employmentText } from "../../utils/schedule";
+import { userError } from "../../api/users";
 import { WeekScheduleInput } from "./weekScheduleInput";
 
 type Props = {

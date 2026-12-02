@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { useAuth } from "../../components/auth";
-import { CreateEmployeeForm } from "../../components/createEmployeeForm";
+import { useAuth } from "../../context/auth";
+import { CreateEmployeeForm } from "../../components/employees/createEmployeeForm";
 import {
     getUsers, getEmployments, createEmployee, changeUserEmail, deactivateUser,
     reactivateUser, userError, type SavedUser, type SavedEmployment, type NewEmployee,

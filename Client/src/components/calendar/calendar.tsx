@@ -1,5 +1,5 @@
-﻿import { useEffect, useState } from "react";
-import type { CalendarEvent } from "../types/calendarEvent";
+import { useEffect, useState } from "react";
+import type { CalendarEvent } from "../../types/calendarEvent";
 
 type Props = {
     start: Date | null;
