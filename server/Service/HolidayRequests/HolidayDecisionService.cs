@@ -48,11 +48,9 @@ public class HolidayDecisionService
         {
             return null;
         }
-
-        // Alle afgørelser for samme medarbejder venter på hinanden.
+        
         db.Query<Guid>("SELECT id FROM users WHERE id=@id FOR UPDATE",
             new DataParameter("id", request.UserId)).ToArray();
-        // Tilbagetrækning venter også, indtil afgørelsen er gemt.
         db.Query<Guid>("SELECT id FROM holiday_requests WHERE id=@id FOR UPDATE",
             new DataParameter("id", requestId)).ToArray();
         request = db.HolidayRequests.Single(item => item.Id == requestId);
@@ -64,7 +62,6 @@ public class HolidayDecisionService
         }
         if (request.Status != "pending")
         {
-            // Samme afgørelse kan gentages uden at bogføre timer igen.
             if (request.Status == status && request.DecidedBy == decidedBy && request.DecisionComment == comment)
             {
                 return request;
@@ -97,6 +94,7 @@ public class HolidayDecisionService
         input.StartDate = request.StartDate;
         input.EndDate = request.EndDate;
         var preview = requests.Calculate(request.UserId, input, request.Id);
+        requests.CheckNotice(request.Account, preview.Days, DateOnly.FromDateTime(request.CreatedAt));
         if (preview.Hours != request.Hours)
         {
             throw new HolidayRequestConflictException("Timeforbruget har ændret sig. Medarbejderen skal indsende en ny ansøgning med det aktuelle timetal.");
@@ -108,7 +106,6 @@ public class HolidayDecisionService
             day.Basis = "approval";
             db.Insert(day);
         }
-        // Hele forløbet valideres, før noget forbrug gemmes.
         var usage = debt.Allocate(request.UserId, request.Account, preview.Days);
         foreach (var item in usage)
         {

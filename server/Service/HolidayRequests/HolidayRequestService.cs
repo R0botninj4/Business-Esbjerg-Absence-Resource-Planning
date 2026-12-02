@@ -56,8 +56,23 @@ public class HolidayRequestService
     public HolidayRequestPreview Preview(Guid userId, HolidayRequestInput input)
     {
         var result = Calculate(userId, input);
+        var notice = CheckNotice(input.Account, result.Days, DateOnly.FromDateTime(DateTime.Today));
+        result.IsMainHoliday = notice.IsMainHoliday;
+        result.NoticeMonths = notice.NoticeMonths;
+        result.EarliestStartDate = notice.EarliestStartDate;
+        result.Warnings = notice.Warnings;
         debt.Allocate(userId, input.Account, result.Days);
         return result;
+    }
+    
+    public HolidayNoticeResult CheckNotice(HolidayAccount account, List<HolidayRequestDay> days, DateOnly today)
+    {
+        var rule = rules.GetForDate(days.Min(day => day.Date));
+        if (rule == null || rule.Periods == null)
+        {
+            throw new ArgumentException("Systemejeren skal oprette komplette ferieregler for " + days.Min(day => day.Date) + ".");
+        }
+        return HolidayNoticeValidator.Validate(account, days, rule.Periods, today);
     }
 
     public HolidayRequestPreview Calculate(Guid userId, HolidayRequestInput input, Guid? ignoredRequestId = null)
@@ -124,8 +139,6 @@ public class HolidayRequestService
     public HolidayRequest Create(Guid userId, HolidayRequestInput input)
     {
         using var transaction = db.BeginTransaction();
-        // Samtidige indsendelser for samme medarbejder venter på hinanden.
-        // Derfor kan begge kald ikke slippe forbi overlapkontrollen samtidigt.
         var lockedUser = db.Query<Guid>("SELECT id FROM users WHERE id=@id AND is_active=true AND role='Employee' FOR UPDATE",
             new DataParameter("id", userId)).SingleOrDefault();
         if (lockedUser == Guid.Empty)
@@ -154,7 +167,6 @@ public class HolidayRequestService
 
     public bool Withdraw(Guid userId, Guid requestId)
     {
-        // Ejerskab og status kontrolleres i selve UPDATE, så en behandlet ansøgning ikke kan trækkes tilbage.
         int changed = db.HolidayRequests.Where(request => request.Id == requestId && request.UserId == userId && request.Status == "pending")
             .Set(request => request.Status, "cancelled")
             .Set(request => request.WithdrawnAt, (DateTime?)DateTime.UtcNow).Update();
@@ -208,7 +220,6 @@ public class HolidayRequestService
 
     private static void CheckUsagePeriod(HolidayRulePeriodSettings settings, HolidayAccount account, DateOnly date)
     {
-        // Find de mulige optjeningsår ud fra reglens årsforskydninger, ikke faste kalenderår.
         int startOffset = settings.HolidayUsageStartYearOffset;
         int endOffset = settings.HolidayUsageEndYearOffset;
         if (account == HolidayAccount.SixthWeek)
