@@ -1,13 +1,13 @@
 import { api } from "./client";
 import { ContentType } from "./Api";
-import { getEmployments, type SavedUser, type SavedEmployment } from "./users";
+import { getEmployeeAccounts, getEmployments, toApiDays, type SavedEmployment } from "./users";
 import type { Employee, SchedulePeriod, WorkDay } from "../types/employee";
 import { dateText, parseDate } from "../utils/dates";
 
 export type SavedSchedule = { id: string; employmentId: string; startDate: string; endDate: string | null };
 type SavedDay = { day: number; isDayOff: boolean; startTime: string | null; endTime: string | null };
 
-export async function loadEmployee(user: SavedUser): Promise<Employee> {
+export async function loadEmployee(user: { id: string; email: string }): Promise<Employee> {
     const employments = await getEmployments(user.id);
     const periods: SchedulePeriod[] = [];
     for (const employment of employments) {
@@ -37,7 +37,7 @@ export async function loadEmployee(user: SavedUser): Promise<Employee> {
 }
 
 export async function getEmployees() {
-    const users = await api.request<SavedUser[]>({ path: "/api/employees", method: "GET", format: "json" });
+    const users = await getEmployeeAccounts();
     const employees: Employee[] = [];
     for (const user of users) employees.push(await loadEmployee(user));
     return employees;
@@ -46,10 +46,7 @@ export async function getEmployees() {
 export function saveSchedule(employment: SavedEmployment, periods: SchedulePeriod[], period: SchedulePeriod) {
     const date = period.validFrom;
     const previous = periods.find(plan => plan.employmentId === employment.id && plan.validFrom <= date && (!plan.validTo || plan.validTo >= date));
-    const days = period.days.map((day, index) => ({
-        day: index + 1, isDayOff: day === null,
-        startTime: day ? day.from + ":00" : null, endTime: day ? day.to + ":00" : null,
-    }));
+    const days = toApiDays(period.days);
     const path = `/api/employments/${employment.id}/work-schedules`;
     if (previous) {
         return api.request<SavedSchedule>({

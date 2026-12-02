@@ -7,6 +7,7 @@ import {
 } from "../../api/users";
 import { dateText } from "../../utils/dates";
 import { formatDateText } from "../../utils/format";
+import { employmentTypeName } from "../../utils/schedule";
 
 export function Users() {
     const { user: me } = useAuth();
@@ -88,15 +89,11 @@ export function Users() {
         }
     }
 
-    function employmentText(userId: string) {
+    function employmentStatus(userId: string) {
         const today = dateText(new Date());
         const periods = employments.filter(period => period.userId === userId);
         const active = periods.find(period => period.startDate <= today && (!period.endDate || period.endDate >= today));
-        if (active) {
-            if (active.type === 1) return "Full time";
-            if (active.type === 2) return "Part time";
-            return "Hourly";
-        }
+        if (active) return employmentTypeName(active.type);
         const next = periods.filter(period => period.startDate > today).sort((a, b) => a.startDate.localeCompare(b.startDate))[0];
         if (next) return "Starts " + formatDateText(next.startDate);
         if (periods.length > 0) return "Employment ended";
@@ -123,7 +120,7 @@ export function Users() {
                             const isProtected = user.role !== "Employee" || isMe;
                             return <tr key={user.id} className={"border-b border-line " + (user.isActive ? "" : "text-slate bg-line/40")}>
                                 <td className="p-4">{editingId === user.id ? <input aria-label="New email" type="email" value={editEmail} onChange={e => setEditEmail(e.target.value)} disabled={busy} className="border border-line rounded p-1" /> : user.email}{isMe && " (you)"}</td>
-                                <td className="p-4">{user.role}</td><td className="p-4">{employmentText(user.id)}</td><td className="p-4">{user.isActive ? "Active" : "Inactive"}</td>
+                                <td className="p-4">{user.role}</td><td className="p-4">{employmentStatus(user.id)}</td><td className="p-4">{user.isActive ? "Active" : "Inactive"}</td>
                                 <td className="p-4"><div className="flex gap-3">
                                     {editingId === user.id ? <>
                                         <button disabled={busy} onClick={() => void saveEmail(user)} className="font-semibold">{busy ? "Saving..." : "Save"}</button>

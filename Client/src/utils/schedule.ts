@@ -21,13 +21,19 @@ export function hoursPerWeek(days: WorkDay[]) {
     return total;
 }
 
+// The employment type as the API sends it: 1 = full time, 2 = part time, 3 = hourly
+export function employmentTypeName(type: number) {
+    if (type === 1) return "Full time";
+    if (type === 2) return "Part time";
+    return "Hourly";
+}
+
 export function employmentText(days: WorkDay[], employmentType?: number) {
     const hours = hoursPerWeek(days);
+    // A new schedule has no employment type yet, so we guess from the hours
     let type = "Part time";
     if (hours >= 37) type = "Full time";
-    if (employmentType === 1) type = "Full time";
-    if (employmentType === 2) type = "Part time";
-    if (employmentType === 3) type = "Hourly";
+    if (employmentType !== undefined) type = employmentTypeName(employmentType);
     return type + " - " + hours.toFixed(2) + " h/week";
 }
 
