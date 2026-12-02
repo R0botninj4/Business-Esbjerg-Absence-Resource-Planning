@@ -3,25 +3,21 @@ import { userError } from "../../api/users";
 import { PostedBalance } from "../../components/balance/postedBalance";
 import { WorkSchedule } from "../../components/schedule/workSchedule";
 import { SicknessReview } from "../../components/sickness/sicknessReview";
-import { useEmployees } from "../../context/employeeData";
 import type { HolidayRequest } from "../../types/holidayRequest";
 import type { SicknessReport } from "../../types/sicknessReport";
 import { SicknessList } from "../../components/sickness/sicknessList";
 import { formatDate, holidayTypeName, displayName } from "../../utils/format";
-import type { CalendarEvent } from "../../types/calendarEvent";
 
 type Props = {
     requests: HolidayRequest[];
-    events: CalendarEvent[];
     onDecide: (id: string, approve: boolean, comment: string) => Promise<void>;
     sicknessReports: SicknessReport[];
     onDecideSickness: (id: string, approve: boolean, comment: string) => Promise<void>;
 };
 
-export function AccountingMain({ requests, events, onDecide, sicknessReports, onDecideSickness }: Props) {
+export function AccountingMain({ requests, onDecide, sicknessReports, onDecideSickness }: Props) {
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const [selectedSicknessId, setSelectedSicknessId] = useState<string | null>(null);
-    const { employees } = useEmployees();
     const [comment, setComment] = useState("");
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
@@ -184,7 +180,7 @@ export function AccountingMain({ requests, events, onDecide, sicknessReports, on
                             </div>
                         </div>
 
-                        <WorkSchedule employees={employees} requests={requests} events={events} selected={selected} />
+                        <WorkSchedule requests={requests} selected={selected} />
                     </div>
                 )}
             </div>

@@ -13,7 +13,6 @@ type Props = {
 const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 const eventColors = {
-    holiday: "text-orange",
     companyDayOff: "text-gold",
     info: "text-navy",
 };

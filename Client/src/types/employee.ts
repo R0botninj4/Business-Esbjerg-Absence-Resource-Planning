@@ -10,9 +10,7 @@ export type SchedulePeriod = {
 };
 
 export type Employee = {
-    id: string | number;
-    name: string;
+    id: string;
     email: string;
     schedules: SchedulePeriod[];
-    endDate?: Date;
 };

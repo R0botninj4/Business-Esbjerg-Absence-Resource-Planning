@@ -36,7 +36,7 @@ export async function loadEmployee(user: SavedUser): Promise<Employee> {
         }
     }
     periods.sort((a, b) => a.validFrom.getTime() - b.validFrom.getTime());
-    return { id: user.id, name: user.email, email: user.email, schedules: periods };
+    return { id: user.id, email: user.email, schedules: periods };
 }
 
 export async function getEmployees() {
