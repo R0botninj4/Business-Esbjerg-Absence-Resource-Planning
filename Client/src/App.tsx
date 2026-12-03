@@ -182,7 +182,7 @@ function AppRoutes() {
                     <Route index element={<UserMain key={balanceVersion} requests={requests} onCancel={cancelRequest} events={events} sicknessReports={mySicknessReports} />} />
                     <Route path="request" element={<RequestPage requests={requests} onAdd={addRequest} onCancel={cancelRequest} events={events} sicknessReports={mySicknessReports} onReportSickness={onReportSickness} />} />
                     <Route path="requests" element={<UserRequests requests={requests} onCancel={cancelRequest} />} />
-                    <Route path="schedule" element={<MySchedule key={user?.id} requests={requests} />} />
+                    <Route path="schedule" element={<MySchedule requests={requests} />} />
                     <Route path="transfers" element={<HolidayTransfers />} />
                 </Route>
 
@@ -195,7 +195,7 @@ function AppRoutes() {
                 </Route>
 
                 <Route path="/accounting" element={<RequireRole role="Accounting"><Layout links={accountingLinks} /></RequireRole>}>
-                    <Route path="employer-changes" element={requestsLoading || reportsLoading ? <p role="status">Loading holiday and obstacle history...</p> : requestsError || reportsError ? <p role="alert">Holiday changes are unavailable until requests and obstacles have loaded. Reload the page to try again.</p> : <EmployerChanges requests={requests} reports={sicknessReports} onChanged={reloadEmployerChange} />} />
+                    <Route path="employer-changes" element={<EmployerChanges requests={requests} reports={sicknessReports} loading={requestsLoading || reportsLoading} failed={requestsError !== "" || reportsError !== ""} onChanged={reloadEmployerChange} />} />
                     <Route index element={<AccountingMain requests={requests} onDecide={decideRequest} sicknessReports={sicknessReports} onDecideSickness={onDecideSickness} />} />                    
                     <Route path="employees" element={<EmployeeProvider><EmployeeList /></EmployeeProvider>} />
                     <Route path="schedule" element={<WorkSchedulePage requests={requests} />} />
