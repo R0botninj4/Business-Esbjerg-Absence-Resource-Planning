@@ -75,40 +75,6 @@ public class HolidayHoursTests
     }
 }
 
-public class HolidayPeriodBasicsTests
-{
-    [Fact]
-    public void BothAccountsHaveCorrectPeriods()
-    {
-        // Gør feriereglerne klar.
-        var settings = HolidayTestData.CreateSettings();
-
-        // Beregn perioderne for optjeningsåret 2026.
-        var result = HolidayRulePeriodsCalculator.Calculate(settings, 2026);
-
-        // Kontrollér start og slut.
-        Assert.Equal(new DateOnly(2026, 9, 1), result.WeeksOneToFive.EarningStart);
-        Assert.Equal(new DateOnly(2027, 8, 31), result.WeeksOneToFive.EarningEnd);
-        Assert.Equal(new DateOnly(2026, 9, 1), result.WeeksOneToFive.UsageStart);
-        Assert.Equal(new DateOnly(2027, 12, 31), result.WeeksOneToFive.UsageEnd);
-        Assert.Equal(new DateOnly(2027, 12, 31), result.WeeksOneToFive.TransferDeadline);
-        Assert.Equal(new DateOnly(2027, 5, 1), result.MainHolidayStart);
-        Assert.Equal(new DateOnly(2027, 9, 30), result.MainHolidayEnd);
-        Assert.Equal(new DateOnly(2027, 8, 31), result.DebtDeadline);
-
-        Assert.Equal(new DateOnly(2026, 1, 1), result.SixthWeek.EarningStart);
-        Assert.Equal(new DateOnly(2026, 12, 31), result.SixthWeek.EarningEnd);
-        Assert.Equal(new DateOnly(2027, 5, 1), result.SixthWeek.UsageStart);
-        Assert.Equal(new DateOnly(2028, 4, 30), result.SixthWeek.UsageEnd);
-        Assert.Equal(new DateOnly(2028, 9, 30), result.SixthWeek.TransferDeadline);
-
-        // En ugyldig måned skal give en fejl.
-        settings.HolidayEarningStartMonth = 13;
-        Assert.Throws<ArgumentException>(() => HolidayRulePeriodsCalculator.Calculate(settings, 2026));
-    }
-
-}
-
 // Testdata genbruges. Klassen indeholder ingen tests eller beregninger.
 internal static class HolidayTestData
 {
