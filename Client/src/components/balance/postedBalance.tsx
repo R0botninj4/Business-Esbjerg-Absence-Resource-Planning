@@ -36,7 +36,7 @@ export function PostedBalance({ userId }: { userId: string }) {
 
     return <div>
         <h2 className="text-xl mb-2">Posted holiday balance</h2>
-        {error && <p role="alert" className="text-red-600">{error}</p>}
+        {error && <p role="alert" className="text-red">{error}</p>}
         {!balance && !error && <p role="status">Loading balance...</p>}
         {balance && <div>
             <p>Week 1–5: <strong>{formatHours(balance.weeksOneToFiveHours)}</strong></p>

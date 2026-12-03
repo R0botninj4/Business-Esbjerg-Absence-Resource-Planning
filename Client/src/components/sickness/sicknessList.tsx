@@ -9,9 +9,9 @@ const statusText = {
 };
 
 const badgeColors = {
-    pending: "bg-gold",
-    approved: "bg-navy",
-    declined: "bg-orange",
+    pending: "bg-yellow",
+    approved: "bg-green",
+    declined: "bg-red",
 };
 
 // A short list of sickness reports, newest first

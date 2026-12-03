@@ -170,13 +170,13 @@ export function AccountingMain({ requests, onDecide, sicknessReports, onDecideSi
                                 Comment (required when declining)
                                 <textarea value={comment} maxLength={500} disabled={saving} onChange={event => setComment(event.target.value)} className="block w-full mt-1 border border-line rounded p-2" />
                             </label>
-                            {error && <div role="alert" className="mt-3 text-red-600">
+                            {error && <div role="alert" className="mt-3 text-red">
                                 <p>{error}</p>
                                 <button onClick={() => window.location.reload()} className="underline">Reload requests and balance</button>
                             </div>}
                             <div className="flex gap-3 mt-4">
-                                <button disabled={saving} onClick={() => void decide(true)} className="bg-navy text-white rounded px-5 py-2 disabled:opacity-40">{saving ? "Saving..." : "Approve"}</button>
-                                <button disabled={saving || !comment.trim()} onClick={() => void decide(false)} className="border border-orange text-orange rounded px-5 py-2 disabled:opacity-40">Decline</button>
+                                <button disabled={saving} onClick={() => void decide(true)} className="bg-green text-white rounded px-5 py-2 disabled:opacity-40">{saving ? "Saving..." : "Approve"}</button>
+                                <button disabled={saving || !comment.trim()} onClick={() => void decide(false)} className="border border-red text-red rounded px-5 py-2 disabled:opacity-40">Decline</button>
                             </div>
                         </div>
 

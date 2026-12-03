@@ -91,7 +91,7 @@ export function OpeningBalanceForm({ userId }: { userId: string }) {
                     <input required maxLength={500} value={reason} onChange={event => setReason(event.target.value)} className="block border border-line rounded p-2 w-full" />
                 </label>
             </fieldset>
-            {error && <p role="alert" className="text-red-600 mt-3">{error}</p>}
+            {error && <p role="alert" className="text-red mt-3">{error}</p>}
             {saved && <p role="status" className="mt-3">Opening balance saved. The record is kept in the balance history.</p>}
             <button disabled={busy || saved} className="bg-navy text-white rounded px-5 py-3 mt-4 disabled:opacity-50">{busy ? "Saving..." : "Save opening balance"}</button>
         </form>

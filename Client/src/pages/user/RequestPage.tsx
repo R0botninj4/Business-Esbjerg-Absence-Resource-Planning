@@ -224,11 +224,11 @@ export function RequestPage({ requests, onAdd, onCancel, events, sicknessReports
                                 </div>
                             )}
                             <p className="text-sm text-slate mt-2">Submitting a request does not approve the holiday or deduct hours from your balance.</p>
-                            {error && <p role="alert" className="text-red-600 mt-3">{error}</p>}
+                            {error && <p role="alert" className="text-red mt-3">{error}</p>}
                             <button
                                 onClick={() => void handleConfirm()}
                                 disabled={!start || !end || preview === null || calculating || saving}
-                                className="mt-6 w-full bg-orange-light text-white font-semibold px-6 py-3 rounded hover:bg-orange disabled:opacity-40 disabled:cursor-not-allowed"
+                                className="mt-6 w-full bg-green text-white font-semibold px-6 py-3 rounded hover:bg-green/90 disabled:opacity-40 disabled:cursor-not-allowed"
                             >
                                 {saving ? "Saving..." : "Confirm request"}
                             </button>

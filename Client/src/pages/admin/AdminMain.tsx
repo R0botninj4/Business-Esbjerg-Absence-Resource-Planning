@@ -111,7 +111,7 @@ export function AdminMain() {
             <h1 className="text-3xl mb-4">Rules & parameters</h1>
             <p className="mb-4">{active ? "Active: " + active.name + " from " + formatDateText(active.effectiveFrom) : "No active rule version yet."}</p>
             {error && (
-                <p role="alert" className="text-red-600 mb-4">
+                <p role="alert" className="text-red mb-4">
                     {error} <button disabled={saving} onClick={() => void load()} className="underline">Reload</button>
                 </p>
             )}
@@ -136,7 +136,7 @@ export function AdminMain() {
                 {selected && (
                     <div className="mt-4">
                         <p>Saved {formatDateTime(new Date(selected.createdAt))} - by {selected.createdBy}</p>
-                        {!selectedSettings && <p className="mt-2 text-red-600">This historical version is incomplete. Missing fields have not been filled in from a preset.</p>}
+                        {!selectedSettings && <p className="mt-2 text-red">This historical version is incomplete. Missing fields have not been filled in from a preset.</p>}
                         {groups.map(group => (
                             <details key={group.title} className="mt-3">
                                 <summary className="font-semibold cursor-pointer">{group.title}</summary>

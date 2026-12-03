@@ -90,16 +90,16 @@ export function WorkSchedule({ requests, selected, viewerId }: Props) {
         const savedDay = calendar?.days?.find(item => item.date === dateText(day));
         const savedCell = savedDay?.employees?.find(item => item.employeeId === employee.id);
         if (!savedCell) return { text: "–", color: "bg-line text-slate", working: false };
-        if (savedCell.status === "holiday") return { text: "Holiday", color: "bg-navy text-white font-semibold", working: false };
+        if (savedCell.status === "holiday") return { text: "Holiday", color: "bg-green text-white font-semibold", working: false };
         if (savedCell.status === "unavailable") return { text: "Unavailable", color: "bg-line text-slate", working: false };
-        if (savedCell.status === "missingSchedule") return { text: "Missing schedule", color: "bg-gold text-white", working: false };
+        if (savedCell.status === "missingSchedule") return { text: "Missing schedule", color: "bg-slate text-white", working: false };
         if (savedCell.status !== "working") return { text: "Not working", color: "bg-line text-slate", working: false };
         if (viewerId && employee.id !== viewerId) return { text: "At work", color: "bg-white", working: true };
         const pending = requests.some(request => request.status === "pending" &&
             request.employeeId === employee.id && day >= request.start && day <= request.end);
         if (pending && selected?.employeeId === employee.id && selected.status === "pending" && day >= selected.start && day <= selected.end)
             return { text: "This request", color: "bg-orange text-white font-semibold", working: true };
-        if (pending) return { text: "Pending", color: "bg-gold text-white font-semibold", working: true };
+        if (pending) return { text: "Pending", color: "bg-yellow text-white font-semibold", working: true };
         const from = savedCell.startTime?.slice(0, 5) ?? "";
         const to = savedCell.endTime?.slice(0, 5) ?? "";
         return { text: from + "–" + to, color: "bg-white", working: true };
@@ -158,7 +158,7 @@ export function WorkSchedule({ requests, selected, viewerId }: Props) {
             </div>
 
             {calendarLoading && <p role="status">Loading colleagues and approved holiday...</p>}
-            {calendarError && <p role="alert" className="text-red-600">{calendarError}</p>}
+            {calendarError && <p role="alert" className="text-red">{calendarError}</p>}
             {!calendarLoading && !calendarError && rows.length === 0 && <p>No employees scheduled in this period.</p>}
             <table className="w-full table-fixed text-sm">
                 <thead>
@@ -212,8 +212,8 @@ export function WorkSchedule({ requests, selected, viewerId }: Props) {
                 {selected && (
                     <span className="flex items-center gap-2"><span className="w-4 h-4 rounded bg-orange"></span>This request</span>
                 )}
-                <span className="flex items-center gap-2"><span className="w-4 h-4 rounded bg-gold"></span>{selected ? "Other pending" : "Pending"}</span>
-                <span className="flex items-center gap-2"><span className="w-4 h-4 rounded bg-navy"></span>Approved holiday</span>
+                <span className="flex items-center gap-2"><span className="w-4 h-4 rounded bg-yellow"></span>{selected ? "Other pending" : "Pending"}</span>
+                <span className="flex items-center gap-2"><span className="w-4 h-4 rounded bg-green"></span>Approved holiday</span>
                 <span className="flex items-center gap-2"><span className="w-4 h-4 rounded bg-line"></span>Not working / weekend / day off</span>
             </div>
         </div>

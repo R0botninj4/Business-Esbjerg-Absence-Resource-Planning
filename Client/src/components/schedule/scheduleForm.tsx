@@ -62,7 +62,7 @@ export function ScheduleForm({ startDays, onSave, onClose }: Props) {
             </div>
 
             <p className="mt-3 text-slate">New schedule: {employmentText(days)}</p>
-            {error && <p className="text-red-600 mt-2">{error}</p>}
+            {error && <p className="text-red mt-2">{error}</p>}
 
             <div className="flex gap-3 mt-4">
                 <button type="submit" className="bg-navy text-white font-semibold px-6 py-2 rounded hover:bg-navy/90">

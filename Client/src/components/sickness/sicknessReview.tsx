@@ -49,10 +49,10 @@ export function SicknessReview({ report, onDecide }: Props) {
         <label className="block mt-4">Reason for decision (required)
             <textarea disabled={saving} maxLength={500} value={comment} onChange={event => setComment(event.target.value)} className="block mt-1 w-full border border-line rounded p-2" />
         </label>
-        {error && <p role="alert" className="text-red-600 mt-3">{error}</p>}
+        {error && <p role="alert" className="text-red mt-3">{error}</p>}
         <div className="flex gap-3 mt-4">
-            <button disabled={saving || !comment.trim()} onClick={() => void decide(true)} className="bg-navy text-white rounded px-5 py-2 disabled:opacity-40">{saving ? "Saving..." : "Approve"}</button>
-            <button disabled={saving || !comment.trim()} onClick={() => void decide(false)} className="border border-orange text-orange rounded px-5 py-2 disabled:opacity-40">Decline</button>
+            <button disabled={saving || !comment.trim()} onClick={() => void decide(true)} className="bg-green text-white rounded px-5 py-2 disabled:opacity-40">{saving ? "Saving..." : "Approve"}</button>
+            <button disabled={saving || !comment.trim()} onClick={() => void decide(false)} className="border border-red text-red rounded px-5 py-2 disabled:opacity-40">Decline</button>
         </div>
     </div>;
 }

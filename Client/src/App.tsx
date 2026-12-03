@@ -169,10 +169,10 @@ function AppRoutes() {
     return (
         <>
             {requestsLoading && <p role="status" className="p-4">Loading requests...</p>}
-            {requestsError && <p role="alert" className="p-4 text-red-600">{requestsError} Reload the page to try again.</p>}
+            {requestsError && <p role="alert" className="p-4 text-red">{requestsError} Reload the page to try again.</p>}
             {reportsLoading && <p role="status" className="p-4">Loading saved reports...</p>}
-            {reportsError && <p role="alert" className="p-4 text-red-600">{reportsError} Reload the page to try again.</p>}
-            {user && calendarError && <p role="alert" className="p-4 text-red-600">Calendar unavailable: {calendarError}</p>}
+            {reportsError && <p role="alert" className="p-4 text-red">{reportsError} Reload the page to try again.</p>}
+            {user && calendarError && <p role="alert" className="p-4 text-red">Calendar unavailable: {calendarError}</p>}
             {user && calendarLoading && <p role="status" className="p-4">Loading calendar...</p>}
             <Routes>
                 <Route path="/" element={<HomeRedirect />} />

@@ -96,7 +96,7 @@ export function CreateEmployeeForm({ onCreate, onClose }: Props) {
                 <p className="mt-3 text-slate">{employmentText(days)} - accounting can change it later on the employee's page</p>
             </div>
 
-            {error && <p className="text-red-600 mt-3">{error}</p>}
+            {error && <p className="text-red mt-3">{error}</p>}
 
             <div className="flex gap-3 mt-4">
                 <button disabled={saving} type="submit" className="bg-navy text-white font-semibold px-6 py-2 rounded hover:bg-navy/90">{saving ? "Saving..." : "Create employee"}</button>
