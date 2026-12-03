@@ -1,6 +1,6 @@
 import { useEffect, useState, type SubmitEvent } from "react";
 import { createRule, getRuleHistory, getRulePresets, settingsFromVersion, type RuleSettings, type RuleVersion } from "../../api/rules";
-import { userError } from "../../api/users";
+import { userError } from "../../api/errors";
 import { dateText } from "../../utils/dates";
 import { formatDateText, formatDateTime } from "../../utils/format";
 
@@ -102,10 +102,10 @@ export function AdminMain() {
             <h2 className="text-2xl mb-3">Saved history and upcoming changes</h2>
             {history.length === 0 && <p>No saved rule versions.</p>}
             <div className="flex flex-wrap gap-3">{history.map(version => <button key={version.id} onClick={() => setSelectedId(version.id)} className={"border rounded p-3 " + (selectedId === version.id ? "border-orange" : "border-line")}>
-                {version.name} · {formatDateText(version.effectiveFrom)} · v{version.version}{version.effectiveFrom > today ? " (scheduled)" : ""}
+                {version.name} - {formatDateText(version.effectiveFrom)} - v{version.version}{version.effectiveFrom > today ? " (scheduled)" : ""}
             </button>)}</div>
             {selected && <div className="mt-4">
-                <p>Saved {formatDateTime(new Date(selected.createdAt))} · by {selected.createdBy}</p>
+                <p>Saved {formatDateTime(new Date(selected.createdAt))} - by {selected.createdBy}</p>
                 {!selectedSettings && <p className="mt-2 text-red-600">This historical version is incomplete. Missing fields have not been filled in from a preset.</p>}
                 {groups.map(group => <details key={group.title} className="mt-3"><summary className="font-semibold cursor-pointer">{group.title}</summary>
                     {group.fields.map(([field, label]) => {
@@ -113,7 +113,7 @@ export function AdminMain() {
                         return <p key={field}>{label}: <strong>{value === null || value === undefined ? "Not recorded" : String(value)}</strong></p>;
                     })}
                 </details>)}
-                <p className="mt-2">Week 6: {selected.sixthWeekEnabled ? "Enabled" : "Disabled"} · Transfers: {selected.allowTransfer ? "Allowed" : "Disabled"}</p>
+                <p className="mt-2">Week 6: {selected.sixthWeekEnabled ? "Enabled" : "Disabled"} - Transfers: {selected.allowTransfer ? "Allowed" : "Disabled"}</p>
                 <button disabled={!selectedSettings || saving} onClick={() => { setSettings(selectedSettings); setSuccess(""); }} className="mt-3 underline disabled:opacity-40">Use this version as a starting point</button>
             </div>}
         </div>

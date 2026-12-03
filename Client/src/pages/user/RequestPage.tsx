@@ -6,7 +6,7 @@ import type { HolidayRequest, HolidayType } from "../../types/holidayRequest";
 import { formatDate, formatHours, holidayTypeName } from "../../utils/format";
 import { dateText, parseDate } from "../../utils/dates";
 import { previewHolidayRequest, type NewHolidayRequest } from "../../api/holidayRequests";
-import { userError } from "../../api/users";
+import { userError } from "../../api/errors";
 import type { CalendarEvent } from "../../types/calendarEvent";
 import type { SicknessReport } from "../../types/sicknessReport";
 import { SicknessForm } from "../../components/sickness/sicknessForm";

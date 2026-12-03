@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { userError } from "../../api/users";
+import { userError } from "../../api/errors";
 import { PostedBalance } from "../../components/balance/postedBalance";
 import { WorkSchedule } from "../../components/schedule/workSchedule";
 import { SicknessReview } from "../../components/sickness/sicknessReview";

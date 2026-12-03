@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { userError } from "../../api/users";
+import { userError } from "../../api/errors";
 import type { HolidayRequest } from "../../types/holidayRequest";
 import { formatDate, formatHours, holidayTypeName } from "../../utils/format";
 import { EmployerChangeHistory } from "./employerChangeHistory";

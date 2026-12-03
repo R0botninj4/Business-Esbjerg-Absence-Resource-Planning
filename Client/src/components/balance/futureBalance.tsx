@@ -1,38 +1,13 @@
 import { useState } from "react";
-import { api } from "../../api/client";
-import { userError } from "../../api/users";
+import { getForecast, type Forecast, type ForecastPeriod } from "../../api/balances";
+import { userError } from "../../api/errors";
 import { dateText } from "../../utils/dates";
 import { accountName, formatDateText, formatHours } from "../../utils/format";
-
-type Period = {
-    account: number;
-    usageStart: string;
-    usageEnd: string;
-    postedHours: number;
-    expectedHours: number;
-    adjustmentHours: number;
-    transferInHours: number;
-    transferOutHours: number;
-    usedHours: number;
-    reservedHours: number;
-    hours: number;
-    conversionHours: number;
-    debtHours: number;
-};
-
-type Balance = {
-    date: string;
-    weeksOneToFiveHours: number;
-    sixthWeekHours: number;
-    weeksOneToFiveDebtHours: number;
-    sixthWeekDebtHours: number;
-    periods: Period[];
-};
 
 export function FutureBalance({ userId }: { userId: string }) {
     const today = dateText(new Date());
     const [date, setDate] = useState(today);
-    const [balance, setBalance] = useState<Balance | null>(null);
+    const [balance, setBalance] = useState<Forecast | null>(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
@@ -41,12 +16,7 @@ export function FutureBalance({ userId }: { userId: string }) {
         setBalance(null);
         setError("");
         try {
-            const saved = await api.request<Balance>({
-                path: `/api/users/${userId}/holiday-balances/forecast`,
-                method: "GET",
-                query: { date },
-                format: "json",
-            });
+            const saved = await getForecast(userId, date);
             setBalance(saved);
         } catch (error) {
             setError(userError(error));
@@ -55,7 +25,7 @@ export function FutureBalance({ userId }: { userId: string }) {
         }
     }
 
-    function periodStatus(period: Period, date: string) {
+    function periodStatus(period: ForecastPeriod, date: string) {
         if (date < period.usageStart) {
             return "Not available yet";
         }
@@ -84,14 +54,14 @@ export function FutureBalance({ userId }: { userId: string }) {
         {balance && <div className="mt-4" role="status">
             <p>Week 1–5 on {formatDateText(balance.date)}: <strong>{formatHours(balance.weeksOneToFiveHours)}</strong></p>
             <p>Week 6 on {formatDateText(balance.date)}: <strong>{formatHours(balance.sixthWeekHours)}</strong></p>
-            <p>Holiday debt on this date: Week 1–5: <strong>{formatHours(balance.weeksOneToFiveDebtHours)}</strong> · Week 6: <strong>{formatHours(balance.sixthWeekDebtHours)}</strong></p>
+            <p>Holiday debt on this date: Week 1–5: <strong>{formatHours(balance.weeksOneToFiveDebtHours)}</strong> - Week 6: <strong>{formatHours(balance.sixthWeekDebtHours)}</strong></p>
             <div className="mt-4 space-y-3">
                 {balance.periods.map((period, index) => <div key={index} className="border border-line rounded p-3">
                     <p className="font-semibold">{accountName(period.account)}: {periodStatus(period, balance.date)}</p>
                     <p>Usage: {formatDateText(period.usageStart)} – {formatDateText(period.usageEnd)}</p>
-                    <p>Posted: {formatHours(period.postedHours)} · Expected: {formatHours(period.expectedHours)} · Adjustments: {formatHours(period.adjustmentHours)}</p>
-                    <p>Used: {formatHours(period.usedHours)} · Reserved: {formatHours(period.reservedHours)} · Remaining: {formatHours(period.hours)}</p>
-                    <p>Transferred in: {formatHours(period.transferInHours)} · Transferred out: {formatHours(period.transferOutHours)}</p>
+                    <p>Posted: {formatHours(period.postedHours)} - Expected: {formatHours(period.expectedHours)} - Adjustments: {formatHours(period.adjustmentHours)}</p>
+                    <p>Used: {formatHours(period.usedHours)} - Reserved: {formatHours(period.reservedHours)} - Remaining: {formatHours(period.hours)}</p>
+                    <p>Transferred in: {formatHours(period.transferInHours)} - Transferred out: {formatHours(period.transferOutHours)}</p>
                     <p>Working-time valuation: {formatHours(period.conversionHours)}</p>
                 </div>)}
             </div>

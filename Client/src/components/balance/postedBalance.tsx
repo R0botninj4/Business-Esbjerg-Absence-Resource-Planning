@@ -1,21 +1,7 @@
 import { useEffect, useState } from "react";
-import { api } from "../../api/client";
-import { userError } from "../../api/users";
+import { getConversions, getPostedBalance, type Balance, type Conversion } from "../../api/balances";
+import { userError } from "../../api/errors";
 import { accountName, formatDateText, formatHours } from "../../utils/format";
-
-type Balance = {
-    weeksOneToFiveHours: number;
-    sixthWeekHours: number;
-};
-
-type Conversion = {
-    id: string;
-    date: string;
-    account: number;
-    beforeHours: number;
-    afterHours: number;
-    hours: number;
-};
 
 export function PostedBalance({ userId }: { userId: string }) {
     const [balance, setBalance] = useState<Balance | null>(null);
@@ -30,19 +16,11 @@ export function PostedBalance({ userId }: { userId: string }) {
 
         async function load() {
             try {
-                const saved = await api.request<Balance>({
-                    path: `/api/users/${userId}/holiday-balances/reconcile`,
-                    method: "POST",
-                    format: "json",
-                });
+                const saved = await getPostedBalance(userId);
                 if (!cancelled) {
                     setBalance(saved);
                 }
-                const history = await api.request<Conversion[]>({
-                    path: `/api/users/${userId}/holiday-balances/conversions`,
-                    method: "GET",
-                    format: "json",
-                });
+                const history = await getConversions(userId);
                 if (!cancelled) {
                     setConversions(history);
                 }
@@ -69,7 +47,7 @@ export function PostedBalance({ userId }: { userId: string }) {
             <summary className="cursor-pointer font-semibold">Working-time conversion history</summary>
             <p className="text-sm text-slate">Later postings can add a correction. Earlier entries are kept.</p>
             {conversions.map(item => <p key={item.id} className="py-2 border-b border-line">
-                {formatDateText(item.date)} · {accountName(item.account)} · {formatHours(item.beforeHours)} → {formatHours(item.afterHours)} · Recorded change: {formatHours(item.hours)}
+                {formatDateText(item.date)} - {accountName(item.account)} - {formatHours(item.beforeHours)} → {formatHours(item.afterHours)} - Recorded change: {formatHours(item.hours)}
             </p>)}
         </details>}
     </div>;

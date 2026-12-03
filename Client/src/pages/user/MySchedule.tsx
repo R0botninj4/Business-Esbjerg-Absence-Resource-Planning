@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../../context/auth";
 import { WorkSchedule } from "../../components/schedule/workSchedule";
 import { loadEmployee } from "../../api/schedules";
-import { userError } from "../../api/users";
+import { userError } from "../../api/errors";
 import type { Employee } from "../../types/employee";
 import type { HolidayRequest } from "../../types/holidayRequest";
 import { formatDate } from "../../utils/format";

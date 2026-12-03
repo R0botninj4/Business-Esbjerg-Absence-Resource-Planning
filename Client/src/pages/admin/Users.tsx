@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../../context/auth";
 import { CreateEmployeeForm } from "../../components/employees/createEmployeeForm";
-import {
-    getUsers, getEmployments, createEmployee, changeUserEmail, deactivateUser,
-    reactivateUser, userError, type SavedUser, type SavedEmployment, type NewEmployee,
-} from "../../api/users";
+import { getUsers, getEmployments, createEmployee, changeUserEmail, deactivateUser, reactivateUser, type SavedUser, type SavedEmployment, type NewEmployee } from "../../api/users";
+import { userError } from "../../api/errors";
 import { dateText } from "../../utils/dates";
 import { formatDateText } from "../../utils/format";
 import { employmentTypeName } from "../../utils/schedule";

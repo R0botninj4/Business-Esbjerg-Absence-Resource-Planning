@@ -6,7 +6,8 @@ import { FutureBalance } from "../../components/balance/futureBalance";
 import { OpeningBalanceForm } from "../../components/balance/openingBalanceForm";
 import { useAuth } from "../../context/auth";
 import { useEmployees } from "../../context/employeeData";
-import { getEmployments, userError } from "../../api/users";
+import { getEmployments } from "../../api/users";
+import { userError } from "../../api/errors";
 import { saveSchedule } from "../../api/schedules";
 import type { SchedulePeriod } from "../../types/employee";
 import { formatDate, formatHours, displayName } from "../../utils/format";
@@ -77,8 +78,8 @@ export function EmployeeInfo({ events, requests = [] }: { events: CalendarEvent[
             <h3 className="text-xl mt-6">Schedule history</h3>
             {employee.schedules.length === 0 && <p>No work schedules have been saved.</p>}
             {[...employee.schedules].reverse().map(period => <div key={period.id} className="border-b border-line py-3">
-                <p>{formatDate(period.validFrom)} – {period.validTo ? formatDate(period.validTo) : "onwards"} · {employmentText(period.days, period.employmentType)}</p>
-                <p className="text-sm text-slate">{period.days.map((day, index) => weekdayNames[index] + ": " + (day ? day.from + "–" + day.to : "off")).join(" · ")}</p>
+                <p>{formatDate(period.validFrom)} – {period.validTo ? formatDate(period.validTo) : "onwards"} - {employmentText(period.days, period.employmentType)}</p>
+                <p className="text-sm text-slate">{period.days.map((day, index) => weekdayNames[index] + ": " + (day ? day.from + "–" + day.to : "off")).join(" - ")}</p>
             </div>)}
         </div>
         <Calendar start={null} end={null} onSelect={() => {}} events={events} requested={employeeRequests} dayText={workingHours} />

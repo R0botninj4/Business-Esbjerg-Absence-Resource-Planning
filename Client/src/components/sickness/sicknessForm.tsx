@@ -3,7 +3,7 @@ import type { HolidayRequest } from "../../types/holidayRequest";
 import type { ObstacleKind } from "../../types/sicknessReport";
 import type { NewObstacle } from "../../api/holidayObstacles";
 import { dateText } from "../../utils/dates";
-import { userError } from "../../api/users";
+import { userError } from "../../api/errors";
 import { formatDate, holidayTypeName } from "../../utils/format";
 
 type Props = {
@@ -70,7 +70,7 @@ export function SicknessForm({ start, end, holidays, onReport }: Props) {
         <label className="block mt-4">Affected approved holiday {sickness ? "(required)" : "(optional)"}
             <select disabled={saving} value={requestId} onChange={event => { setRequestId(event.target.value); changed(); }} className="block w-full border border-line rounded p-2 mt-1">
                 <option value="">Choose holiday</option>
-                {approved.map(item => <option key={item.id} value={item.id}>{holidayTypeName(item.holidayType)} · {formatDate(item.start)} – {formatDate(item.end)}</option>)}
+                {approved.map(item => <option key={item.id} value={item.id}>{holidayTypeName(item.holidayType)} - {formatDate(item.start)} – {formatDate(item.end)}</option>)}
             </select>
         </label>
         <p className="text-sm text-slate mt-3">For sickness before holiday, select the actual sickness start date, even if it is before the holiday.</p>

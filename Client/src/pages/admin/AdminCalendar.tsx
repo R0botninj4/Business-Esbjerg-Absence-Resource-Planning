@@ -4,7 +4,7 @@ import { useCalendar } from "../../context/calendarData";
 import { saveCalendarDay } from "../../api/calendar";
 import { dateText } from "../../utils/dates";
 import { formatDateText, formatDateTime } from "../../utils/format";
-import { userError } from "../../api/users";
+import { userError } from "../../api/errors";
 
 export function AdminCalendar() {
     const { history, events, reload, loading, error: loadError } = useCalendar();
@@ -68,7 +68,7 @@ export function AdminCalendar() {
                     {versions.length === 0 && <p>No calendar override. The employee's work schedule applies.</p>}
                     {versions.map(version => <div key={version.id} className="border-b border-line py-3">
                         <strong>v{version.version}: {version.name}</strong><p>{version.usesHolidayHours ? "Normal work schedule" : "Day off"}</p>
-                        <p className="text-sm text-slate">{formatDateTime(new Date(version.createdAt))} · {version.createdBy}</p>
+                        <p className="text-sm text-slate">{formatDateTime(new Date(version.createdAt))} - {version.createdBy}</p>
                     </div>)}
                 </>}
             </div>
