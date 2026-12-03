@@ -1,6 +1,5 @@
 using Infra;
 using LinqToDB;
-using LinqToDB.Data;
 
 namespace Service;
 
@@ -16,7 +15,7 @@ public class HolidayCancellationService
     public HolidayRequest? Request(Guid userId, Guid requestId)
     {
         using var transaction = db.BeginTransaction();
-        LockEmployee(userId);
+        db.LockUser(userId);
         var request = db.HolidayRequests.SingleOrDefault(item => item.Id == requestId && item.UserId == userId);
         if (request == null) return null;
         if (request.CancellationStatus != "") return request;
@@ -30,20 +29,12 @@ public class HolidayCancellationService
 
     public HolidayRequest? Decide(Guid requestId, Guid decidedBy, HolidayDecisionInput input)
     {
-        string comment = (input.Comment ?? "").Trim();
-        if (comment.Length > 500)
-        {
-            throw new ArgumentException("Kommentaren må højst være 500 tegn.");
-        }
-        if (!input.Approve && comment.Length == 0)
-        {
-            throw new ArgumentException("Skriv en begrundelse for afslaget.");
-        }
+        string comment = input.ValidateComment();
 
         using var transaction = db.BeginTransaction();
         var request = db.HolidayRequests.SingleOrDefault(item => item.Id == requestId);
         if (request == null) return null;
-        LockEmployee(request.UserId);
+        db.LockUser(request.UserId);
         request = db.HolidayRequests.Single(item => item.Id == requestId);
         string status = "declined";
         if (input.Approve) status = "approved";
@@ -84,9 +75,4 @@ public class HolidayCancellationService
         }
     }
 
-    private void LockEmployee(Guid userId)
-    {
-        // Samme lås som feriegodkendelse og bogføring.
-        db.Query<Guid>("SELECT id FROM users WHERE id=@id FOR UPDATE", new DataParameter("id", userId)).ToArray();
-    }
 }

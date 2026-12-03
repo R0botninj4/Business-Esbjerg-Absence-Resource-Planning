@@ -1,6 +1,5 @@
 using Infra;
 using LinqToDB;
-using LinqToDB.Data;
 
 namespace Service;
 
@@ -104,7 +103,7 @@ public class HolidayAccrualService
         }
 
         using var transaction = db.BeginTransaction();
-        db.Query<Guid>("SELECT id FROM users WHERE id=@id FOR UPDATE", new DataParameter("id", userId)).ToArray();
+        db.LockUser(userId);
         var existing = FindMonth(userId, first);
         if (existing != null)
         {

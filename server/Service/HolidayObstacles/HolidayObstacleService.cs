@@ -1,6 +1,5 @@
 using Infra;
 using LinqToDB;
-using LinqToDB.Data;
 
 namespace Service;
 
@@ -41,7 +40,7 @@ public class HolidayObstacleService
             input.Kind != "strike" && input.Kind != "other") throw new ArgumentException("Vælg en gyldig feriehindring.");
 
         using var transaction = db.BeginTransaction();
-        LockUser(userId);
+        db.LockUser(userId);
         var existing = db.HolidayObstacles.SingleOrDefault(item => item.OperationId == input.OperationId);
         if (existing != null)
         {
@@ -128,7 +127,7 @@ public class HolidayObstacleService
         using var transaction = db.BeginTransaction();
         var report = db.HolidayObstacles.SingleOrDefault(item => item.Id == id);
         if (report == null) return null;
-        LockUser(report.UserId);
+        db.LockUser(report.UserId);
         report = db.HolidayObstacles.Single(item => item.Id == id);
         string status = "declined";
         if (input.Approve) status = "approved";
@@ -189,8 +188,4 @@ public class HolidayObstacleService
         return used < day.WaitingDays;
     }
 
-    private void LockUser(Guid userId)
-    {
-        db.Query<Guid>("SELECT id FROM users WHERE id=@id FOR UPDATE", new DataParameter("id", userId)).ToArray();
-    }
 }

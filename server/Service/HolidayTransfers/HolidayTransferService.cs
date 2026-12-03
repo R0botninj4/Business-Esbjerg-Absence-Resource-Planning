@@ -1,6 +1,5 @@
 using Infra;
 using LinqToDB;
-using LinqToDB.Data;
 
 namespace Service;
 
@@ -77,7 +76,7 @@ public class HolidayTransferService
         accrual.PostMissingMonths(userId);
         using var transaction = db.BeginTransaction();
         HolidayLedgerService.LockRules(db);
-        LockUser(userId);
+        db.LockUser(userId);
         var existing = db.HolidayTransfers.SingleOrDefault(item => item.OperationId == input.OperationId);
         if (existing != null)
         {
@@ -129,7 +128,7 @@ public class HolidayTransferService
         HolidayLedgerService.LockRules(db);
         var transfer = db.HolidayTransfers.SingleOrDefault(item => item.Id == id);
         if (transfer == null) return null;
-        LockUser(transfer.UserId);
+        db.LockUser(transfer.UserId);
         transfer = db.HolidayTransfers.Single(item => item.Id == id);
         string status = "declined";
         if (input.Approve) status = "approved";
@@ -276,8 +275,4 @@ public class HolidayTransferService
         return deadline;
     }
 
-    private void LockUser(Guid userId)
-    {
-        db.Query<Guid>("SELECT id FROM users WHERE id=@id FOR UPDATE", new DataParameter("id", userId)).ToArray();
-    }
 }

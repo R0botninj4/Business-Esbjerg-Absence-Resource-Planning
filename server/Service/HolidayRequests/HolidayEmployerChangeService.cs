@@ -30,8 +30,7 @@ public class HolidayEmployerChangeService
         if (original == null) return null;
 
         // Samme låserækkefølge som almindelig godkendelse og bogføring.
-        db.Query<Guid>("SELECT id FROM users WHERE id=@id FOR UPDATE",
-            new DataParameter("id", original.UserId)).ToArray();
+        db.LockUser(original.UserId);
         db.Query<Guid>("SELECT id FROM holiday_requests WHERE id=@id FOR UPDATE",
             new DataParameter("id", requestId)).ToArray();
         original = db.HolidayRequests.Single(item => item.Id == requestId);

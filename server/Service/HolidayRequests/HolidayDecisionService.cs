@@ -8,6 +8,20 @@ public class HolidayDecisionInput
 {
     public bool Approve { get; set; }
     public string Comment { get; set; } = "";
+
+    public string ValidateComment()
+    {
+        string comment = (Comment ?? "").Trim();
+        if (comment.Length > 500)
+        {
+            throw new ArgumentException("Kommentaren må højst være 500 tegn.");
+        }
+        if (!Approve && comment.Length == 0)
+        {
+            throw new ArgumentException("Skriv en begrundelse for afslaget.");
+        }
+        return comment;
+    }
 }
 
 public class HolidayDecisionService
@@ -28,15 +42,7 @@ public class HolidayDecisionService
 
     public HolidayRequest? Decide(Guid requestId, Guid decidedBy, HolidayDecisionInput input)
     {
-        string comment = (input.Comment ?? "").Trim();
-        if (comment.Length > 500)
-        {
-            throw new ArgumentException("Kommentaren må højst være 500 tegn.");
-        }
-        if (!input.Approve && comment.Length == 0)
-        {
-            throw new ArgumentException("Skriv en begrundelse for afslaget.");
-        }
+        string comment = input.ValidateComment();
 
         using var transaction = db.BeginTransaction();
         if (input.Approve)
@@ -49,8 +55,7 @@ public class HolidayDecisionService
             return null;
         }
         
-        db.Query<Guid>("SELECT id FROM users WHERE id=@id FOR UPDATE",
-            new DataParameter("id", request.UserId)).ToArray();
+        db.LockUser(request.UserId);
         db.Query<Guid>("SELECT id FROM holiday_requests WHERE id=@id FOR UPDATE",
             new DataParameter("id", requestId)).ToArray();
         request = db.HolidayRequests.Single(item => item.Id == requestId);

@@ -1,6 +1,5 @@
 ﻿using Infra;
 using LinqToDB;
-using LinqToDB.Data;
 
 namespace Service;
 
@@ -32,7 +31,7 @@ public class EmploymentService
     public bool End(Guid userId, Guid employmentId, DateOnly endDate)
     {
         using var transaction = db.BeginTransaction();
-        db.Query<Guid>("SELECT id FROM users WHERE id=@id FOR UPDATE", new DataParameter("id", userId)).ToArray();
+        db.LockUser(userId);
         var hasLaterPlan = db.WorkSchedules.Any(schedule =>
             schedule.EmploymentId == employmentId && schedule.StartDate > endDate);
 
@@ -83,7 +82,7 @@ public class EmploymentService
         Guid userId, EmploymentType type, DateOnly startDate, DateOnly? endDate,
         WorkScheduleDayRequest[]? days = null)
     {
-        db.Query<Guid>("SELECT id FROM users WHERE id=@id FOR UPDATE", new DataParameter("id", userId)).ToArray();
+        db.LockUser(userId);
         ValidateDates(startDate, endDate);
         if (!Enum.IsDefined(type))
         {
