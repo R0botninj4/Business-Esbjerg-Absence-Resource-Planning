@@ -61,8 +61,8 @@ export function Calendar({ start, end, onSelect, events = [], requested = [], da
         if (isEdge) return "bg-orange text-white";
         if (isBetween) return "bg-orange/20";
         if (isWeekend || isDayOff) return "bg-line text-slate";
-        if (holiday && holiday.status === "approved") return "bg-navy text-white";
-        if (holiday) return "bg-gold text-white";
+        if (holiday && holiday.status === "approved") return "bg-green text-white";
+        if (holiday) return "bg-yellow text-white";
         return "bg-white hover:bg-orange/10";
     }
 

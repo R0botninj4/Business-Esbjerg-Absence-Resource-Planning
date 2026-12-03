@@ -43,7 +43,7 @@ export function MySchedule({ requests }: Props) {
     }, [user?.id]);
 
     if (loading) return <p>Loading your schedule...</p>;
-    if (error) return <p role="alert" className="text-red-600">{error}</p>;
+    if (error) return <p role="alert" className="text-red">{error}</p>;
     if (!user) return null;
 
     const today = new Date();

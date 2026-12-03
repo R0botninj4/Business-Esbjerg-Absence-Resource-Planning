@@ -64,7 +64,7 @@ export function LoginPage() {
                     />
                 </label>
 
-                {error && <p role="alert" className="text-red-600 mt-4">{error}</p>}
+                {error && <p role="alert" className="text-red mt-4">{error}</p>}
 
                 <button
                     type="submit"
@@ -80,4 +80,4 @@ export function LoginPage() {
             </form>
         </div>
     );
-}
+}

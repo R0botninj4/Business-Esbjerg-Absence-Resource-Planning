@@ -206,13 +206,13 @@ function ChangeForm({ request, blocked, onBusy, onChanged }: ChangeFormProps) {
             </fieldset>
 
             {error && (
-                <p role="alert" className="text-red-600 mt-3">
+                <p role="alert" className="text-red mt-3">
                     {saved && "The change was saved, but the overview could not reload. "}{error}
                 </p>
             )}
             <button
                 disabled={saving || blocked || (!saved && (!confirmed || !reason.trim()))}
-                className="mt-4 bg-navy text-white rounded px-5 py-2 disabled:opacity-40"
+                className={"mt-4 text-white rounded px-5 py-2 disabled:opacity-40 " + (action === "cancel" ? "bg-red" : "bg-navy")}
             >
                 {buttonText}
             </button>

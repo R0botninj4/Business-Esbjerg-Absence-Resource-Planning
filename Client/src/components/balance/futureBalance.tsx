@@ -50,7 +50,7 @@ export function FutureBalance({ userId }: { userId: string }) {
         </form>
         <p className="text-sm text-slate mt-3">Includes expected earnings under saved rules and schedules. All approved holiday is deducted, including reservations after the selected date. Pending requests are not deducted. This calculation saves no postings and does not approve holiday or grant holiday debt.</p>
         <p className="text-sm text-slate mt-2">A change in working hours converts the remaining hours while keeping the same day value. Actual debt excludes future reservations; approval checks the saved debt limit and repayment deadline.</p>
-        {error && <p role="alert" className="text-red-600 mt-3">{error}</p>}
+        {error && <p role="alert" className="text-red mt-3">{error}</p>}
         {balance && <div className="mt-4" role="status">
             <p>Week 1–5 on {formatDateText(balance.date)}: <strong>{formatHours(balance.weeksOneToFiveHours)}</strong></p>
             <p>Week 6 on {formatDateText(balance.date)}: <strong>{formatHours(balance.sixthWeekHours)}</strong></p>

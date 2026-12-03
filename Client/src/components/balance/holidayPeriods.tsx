@@ -71,7 +71,7 @@ export function HolidayPeriods({ userId, forAccounting = false }: Props) {
             .catch(error => setError(userError(error)));
     }, [userId]);
 
-    if (error) return <p role="alert" className="text-red-600">{error}</p>;
+    if (error) return <p role="alert" className="text-red">{error}</p>;
     if (!periods) return <p role="status">Loading holiday periods...</p>;
 
     // Only the newest expired period (with hours left) is shown, so old years don't fill the page

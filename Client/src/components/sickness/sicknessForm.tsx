@@ -78,8 +78,8 @@ export function SicknessForm({ start, end, holidays, onReport }: Props) {
             <input disabled={saving} value={reference} maxLength={500} onChange={event => { setReference(event.target.value); changed(); }} className="block w-full border border-line rounded p-2 mt-1" />
         </label>
         <p className="text-sm text-slate mt-2">Enter the reference agreed with accounting. Documents are handled separately and are not uploaded here. The server checks documentation and waiting days using the saved rules.</p>
-        {error && <p role="alert" className="text-red-600 mt-3">{error}</p>}
+        {error && <p role="alert" className="text-red mt-3">{error}</p>}
         {success && <p role="status" className="mt-3">{success}</p>}
-        <button onClick={() => void send()} disabled={!start || !end || saving} className="mt-6 w-full bg-orange-light text-white font-semibold px-6 py-3 rounded disabled:opacity-40">{saving ? "Saving..." : "Send to accounting"}</button>
+        <button onClick={() => void send()} disabled={!start || !end || saving} className="mt-6 w-full bg-green text-white font-semibold px-6 py-3 rounded disabled:opacity-40">{saving ? "Saving..." : "Send to accounting"}</button>
     </div>;
 }

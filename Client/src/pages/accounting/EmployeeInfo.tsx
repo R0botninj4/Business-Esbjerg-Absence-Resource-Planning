@@ -61,7 +61,7 @@ export function EmployeeInfo({ events, requests = [] }: { events: CalendarEvent[
         <Link to="../employees" className="font-semibold">← All employees</Link>
         <h1 className="text-3xl mt-4 mb-4">{displayName(employee.email)}</h1>
         {success && <p role="status" className="mb-4">{success}</p>}
-        {error && <p role="alert" className="mb-4 text-red-600">{error}</p>}
+        {error && <p role="alert" className="mb-4 text-red">{error}</p>}
         <div className="bg-white border border-line rounded p-6 mb-6">
             
             <div className="bg-white border border-line rounded p-6 mb-6">

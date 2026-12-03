@@ -105,7 +105,7 @@ export function Users() {
                     <button
                         disabled={loading || busy}
                         onClick={() => { setCreating(true); setSuccess(""); }}
-                        className="bg-orange-light text-white font-semibold px-6 py-3 rounded disabled:opacity-50"
+                        className="bg-navy text-white font-semibold px-6 py-3 rounded disabled:opacity-50"
                     >
                         + Add employee
                     </button>
@@ -113,7 +113,7 @@ export function Users() {
             </div>
             {creating && <CreateEmployeeForm onCreate={addEmployee} onClose={() => setCreating(false)} />}
             {error && (
-                <p role="alert" className="text-red-600 mb-3">
+                <p role="alert" className="text-red mb-3">
                     {error} <button onClick={() => void loadUsers()} disabled={loading || busy} className="underline">Reload users</button>
                 </p>
             )}
@@ -165,7 +165,7 @@ export function Users() {
                                                             Edit
                                                         </button>
                                                         {!isProtected && (
-                                                            <button disabled={busy || creating} onClick={() => void setActive(user)} className="font-semibold text-red-600">
+                                                            <button disabled={busy || creating} onClick={() => void setActive(user)} className="font-semibold text-red">
                                                                 {user.isActive ? "Deactivate" : "Reactivate"}
                                                             </button>
                                                         )}

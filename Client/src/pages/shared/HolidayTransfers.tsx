@@ -72,7 +72,7 @@ export function HolidayTransfers() {
         <h1 className="text-3xl">Holiday transfers</h1>
         <p className="text-slate">Transfer unused holiday to the next period with accounting's approval and a written agreement. Only holiday beyond the protected weeks can be transferred from week 1–5.</p>
         {success && <p role="status">{success}</p>}
-        {error && <p role="alert" className="text-red-600">{error}</p>}
+        {error && <p role="alert" className="text-red">{error}</p>}
         <button disabled={loading || saving} className="underline disabled:opacity-40" onClick={() => void load()}>Reload transfers and policy</button>
         {loading && <p role="status">Loading transfers...</p>}
         {options && !options.allowTransfer && <p role="status" className="text-orange font-semibold">Holiday transfers are disabled by the current company policy. Existing requests remain visible and can be declined.</p>}
@@ -130,10 +130,10 @@ function TransferDecision({ transfer, allowTransfer, onDecide }: { transfer: Tra
         <label className="block">Comment (required to decline)
             <textarea value={comment} maxLength={500} disabled={saving} onChange={event => setComment(event.target.value)} className="block w-full border border-line rounded p-2 mt-1" />
         </label>
-        {error && <p role="alert" className="text-red-600">{error}</p>}
+        {error && <p role="alert" className="text-red">{error}</p>}
         <div className="flex gap-3">
-            <button disabled={saving || !allowTransfer || !agreement.trim()} onClick={() => void decide(true)} className="bg-navy text-white rounded px-5 py-2 disabled:opacity-40">{saving ? "Saving..." : "Approve transfer"}</button>
-            <button disabled={saving || !comment.trim()} onClick={() => void decide(false)} className="border border-orange text-orange rounded px-5 py-2 disabled:opacity-40">Decline transfer</button>
+            <button disabled={saving || !allowTransfer || !agreement.trim()} onClick={() => void decide(true)} className="bg-green text-white rounded px-5 py-2 disabled:opacity-40">{saving ? "Saving..." : "Approve transfer"}</button>
+            <button disabled={saving || !comment.trim()} onClick={() => void decide(false)} className="border border-red text-red rounded px-5 py-2 disabled:opacity-40">Decline transfer</button>
         </div>
     </div>;
 }

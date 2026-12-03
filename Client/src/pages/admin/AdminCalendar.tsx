@@ -59,7 +59,7 @@ export function AdminCalendar() {
         <h1 className="text-3xl mb-3">Calendar</h1>
         <p className="mb-6">Select a future date. Save a day off or restore a normal working day by adding a new version. Earlier versions are kept.</p>
         {(error || loadError) && (
-            <p role="alert" className="text-red-600 mb-3">
+            <p role="alert" className="text-red mb-3">
                 {error || loadError} <button disabled={saving} onClick={() => void retry()} className="underline">Reload</button>
             </p>
         )}

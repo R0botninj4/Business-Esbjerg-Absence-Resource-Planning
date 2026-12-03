@@ -18,17 +18,17 @@ const statusText = {
 };
 
 const badgeColors = {
-    pending: "bg-gold",
-    approved: "bg-navy",
-    declined: "bg-orange",
-    cancelled: "bg-slate",
+    pending: "bg-yellow",
+    approved: "bg-green",
+    declined: "bg-red",
+    cancelled: "bg-red",
 };
 
 const lineColors = {
-    pending: "border-b-gold",
-    approved: "border-b-navy",
-    declined: "border-b-orange",
-    cancelled: "border-b-slate",
+    pending: "border-b-yellow",
+    approved: "border-b-green",
+    declined: "border-b-red",
+    cancelled: "border-b-red",
 };
 export function RequestCard({ request, onCancel, allRequests }: Props) {
     const [saving, setSaving] = useState(false);
@@ -71,12 +71,12 @@ export function RequestCard({ request, onCancel, allRequests }: Props) {
             {request.cancellationStatus === "approved" && <p className="mt-2">Cancellation approved. The reserved hours have been released.</p>}
             {request.cancellationStatus === "declined" && <p className="mt-2">Cancellation declined. The holiday remains approved.</p>}
             {request.cancellationComment && <p className="mt-2"><strong>Cancellation comment:</strong> {request.cancellationComment}</p>}
-            {error && <p role="alert" className="text-red-600 mt-2">{error}</p>}
+            {error && <p role="alert" className="text-red mt-2">{error}</p>}
             {onCancel && request.status === "pending" && (
                 <button
                     disabled={saving}
                     onClick={() => void withdraw()}
-                    className="mt-4 w-full border-2 border-red-600 text-red-600 font-semibold py-2 rounded bg-white hover:bg-red-50"
+                    className="mt-4 w-full border-2 border-red text-red font-semibold py-2 rounded bg-white hover:bg-red/10"
                 >
                     {saving ? "Withdrawing..." : "Withdraw request"}
                 </button>
