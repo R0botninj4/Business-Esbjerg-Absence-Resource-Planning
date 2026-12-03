@@ -54,12 +54,8 @@ public class HolidayRequestsController : ControllerBase
     [Authorize(Roles = "Employee,Accounting")]
     public ActionResult<HolidayRequestResponse> Get(Guid id)
     {
-        var request = requests.FindOwn(CurrentUserId(), id);
-        if (User.IsInRole("Accounting"))
-        {
-            request = requests.Find(id);
-        }
-        if (request == null)
+        var request = requests.Find(id);
+        if (request == null || (!User.IsInRole("Accounting") && request.UserId != CurrentUserId()))
         {
             return NotFound();
         }
@@ -70,11 +66,8 @@ public class HolidayRequestsController : ControllerBase
     [Authorize(Roles = "Employee,Accounting")]
     public ActionResult<HolidayRequestDay[]> GetDays(Guid id)
     {
-        if (requests.Find(id) == null)
-        {
-            return NotFound();
-        }
-        if (requests.FindOwn(CurrentUserId(), id) == null && !User.IsInRole("Accounting"))
+        var request = requests.Find(id);
+        if (request == null || (!User.IsInRole("Accounting") && request.UserId != CurrentUserId()))
         {
             return NotFound();
         }

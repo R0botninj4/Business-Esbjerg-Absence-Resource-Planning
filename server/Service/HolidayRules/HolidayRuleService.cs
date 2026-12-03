@@ -1,6 +1,5 @@
 using Infra;
 using LinqToDB;
-using LinqToDB.Data;
 using Microsoft.Extensions.Configuration;
 
 namespace Service;
@@ -182,7 +181,7 @@ public class HolidayRuleService
         var userIds = db.HolidayUsage.Select(item => item.UserId).Distinct().OrderBy(id => id).ToArray();
         foreach (var userId in userIds)
         {
-            db.Query<Guid>("SELECT id FROM users WHERE id=@id FOR UPDATE", new DataParameter("id", userId)).ToArray();
+            db.LockUser(userId);
             debt.ValidateExisting(userId);
         }
         transaction.Commit();

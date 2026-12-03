@@ -1,6 +1,5 @@
 ﻿using Infra;
 using LinqToDB;
-using LinqToDB.Data;
 using Microsoft.Extensions.Configuration;
 
 namespace Service;
@@ -66,7 +65,7 @@ public class WorkScheduleService
         {
             return false;
         }
-        LockUser(employment.UserId);
+        db.LockUser(employment.UserId);
         var updatedRows = db.WorkSchedules
             .Where(schedule => schedule.EmploymentId == employmentId &&
                                schedule.Id == workScheduleId &&
@@ -133,7 +132,7 @@ public class WorkScheduleService
         // Gem planen og alle fem dage samlet.
         using var transaction = db.BeginTransaction();
 
-        LockUser(employment.UserId);
+        db.LockUser(employment.UserId);
 
         if (HasOverlap(employmentId, startDate, endDate))
         {
@@ -180,7 +179,7 @@ public class WorkScheduleService
 
         ValidatePeriod(employment, startDate, oldPlan.EndDate);
         ValidateDays(days);
-        LockUser(employment.UserId);
+        db.LockUser(employment.UserId);
 
         // Den gamle version slutter dagen før den nye starter.
         var oldEndDate = startDate.AddDays(-1);
@@ -208,11 +207,6 @@ public class WorkScheduleService
         Save(employment.Id, employment.StartDate, employment.EndDate, days);
         debt.ValidateExisting(employment.UserId);
         conversions.Record(employment.UserId);
-    }
-
-    private void LockUser(Guid userId)
-    {
-        db.Query<Guid>("SELECT id FROM users WHERE id=@id FOR UPDATE", new DataParameter("id", userId)).ToArray();
     }
 
     internal void CreateFullTime(Employment employment)

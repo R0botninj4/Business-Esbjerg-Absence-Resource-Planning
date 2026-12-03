@@ -1,6 +1,5 @@
 using Infra;
 using LinqToDB;
-using LinqToDB.Data;
 
 namespace Service;
 
@@ -48,7 +47,7 @@ public class HolidayBalanceService
         accrual.PostMissingMonths(userId);
 
         using var transaction = db.BeginTransaction();
-        db.Query<Guid>("SELECT id FROM users WHERE id=@id FOR UPDATE", new DataParameter("id", userId)).ToArray();
+        db.LockUser(userId);
         conversions.Record(userId);
         var result = Get(userId, DateOnly.FromDateTime(DateTime.Today));
         transaction.Commit();

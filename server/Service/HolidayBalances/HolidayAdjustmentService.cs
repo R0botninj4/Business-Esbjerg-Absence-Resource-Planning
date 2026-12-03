@@ -1,6 +1,5 @@
 using Infra;
 using LinqToDB;
-using LinqToDB.Data;
 
 namespace Service;
 
@@ -32,8 +31,7 @@ public class HolidayAdjustmentService
         HolidayWeekSplitRequest request, Guid recordedBy)
     {
         using var transaction = db.BeginTransaction();
-        db.Query<Guid>("SELECT id FROM users WHERE id=@id FOR UPDATE",
-            new DataParameter("id", userId)).ToArray();
+        db.LockUser(userId);
         var adjustment = db.HolidayBalanceAdjustments.SingleOrDefault(item =>
             item.Id == adjustmentId && item.UserId == userId);
         if (adjustment == null)
@@ -113,8 +111,7 @@ public class HolidayAdjustmentService
         // En transaktion gemmer hele rettelsen samlet eller slet ikke.
         using var transaction = db.BeginTransaction();
         // Samme lås som feriegodkendelse, så saldoen ikke ændres midt i en afgørelse.
-        db.Query<Guid>("SELECT id FROM users WHERE id=@id FOR UPDATE",
-            new DataParameter("id", userId)).ToArray();
+        db.LockUser(userId);
 
         var existing = FindExistingAdjustment(userId, request);
         if (existing != null)
@@ -196,7 +193,7 @@ public class HolidayAdjustmentService
 
         using var transaction = db.BeginTransaction();
         HolidayLedgerService.LockRules(db);
-        db.Query<Guid>("SELECT id FROM users WHERE id=@id FOR UPDATE", new DataParameter("id", userId)).ToArray();
+        db.LockUser(userId);
 
         var existing = db.HolidayBalanceAdjustments.SingleOrDefault(item => item.OperationId == request.OperationId);
         if (existing != null)
