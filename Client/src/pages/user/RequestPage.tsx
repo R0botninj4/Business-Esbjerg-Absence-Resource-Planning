@@ -3,9 +3,9 @@ import { useSearchParams } from "react-router";
 import { Calendar } from "../../components/calendar/calendar";
 import { RequestCard } from "../../components/requests/requestCard";
 import type { HolidayRequest, HolidayType } from "../../types/holidayRequest";
-import { formatDate, formatHours, holidayTypeName } from "../../utils/format";
+import { formatDate, formatDateText, formatHours, holidayTypeName } from "../../utils/format";
 import { dateText, parseDate } from "../../utils/dates";
-import { previewHolidayRequest, type NewHolidayRequest } from "../../api/holidayRequests";
+import { previewHolidayRequest, type HolidayPreview, type NewHolidayRequest } from "../../api/holidayRequests";
 import { userError } from "../../api/errors";
 import type { CalendarEvent } from "../../types/calendarEvent";
 import type { SicknessReport } from "../../types/sicknessReport";
@@ -31,6 +31,14 @@ function fromInputValue(value: string) {
     return value ? parseDate(value) : null;
 }
 
+// e.g. "3 months - earliest start 03.03.2027", or "None" when no notice is needed
+function noticeText(preview: HolidayPreview) {
+    if (preview.noticeMonths === 0) return "None";
+    let months = preview.noticeMonths + " months";
+    if (preview.noticeMonths === 1) months = "1 month";
+    return months + " - earliest start " + formatDateText(preview.earliestStartDate);
+}
+
 export function RequestPage({ requests, onAdd, onCancel, events, sicknessReports, onReportSickness }: Props) {
     const [searchParams] = useSearchParams();
     const [start, setStart] = useState<Date | null>(null);
@@ -38,7 +46,8 @@ export function RequestPage({ requests, onAdd, onCancel, events, sicknessReports
     const [holidayType, setHolidayType] = useState<HolidayType>("weeks1to5");
     // true when "Sickness" is chosen. The link "Report sickness" on the overview opens the page with ?mode=sickness
     const [sickness, setSickness] = useState(searchParams.get("mode") === "sickness");
-    const [hours, setHours] = useState<number | null>(null);
+    // What the server calculated for the chosen dates. null while calculating, or if it failed
+    const [preview, setPreview] = useState<HolidayPreview | null>(null);
     const [calculating, setCalculating] = useState(false);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
@@ -46,12 +55,12 @@ export function RequestPage({ requests, onAdd, onCancel, events, sicknessReports
 
     useEffect(() => {
         let cancelled = false;
-        setHours(null);
+        setPreview(null);
         setError("");
         if (!start || !end || sickness) { setCalculating(false); return; }
         setCalculating(true);
         previewHolidayRequest({ account: holidayType === "weeks1to5" ? 1 : 2, startDate: toInputValue(start), endDate: toInputValue(end) })
-            .then(preview => { if (!cancelled) setHours(Number(preview.hours)); })
+            .then(result => { if (!cancelled) setPreview(result); })
             .catch(error => { if (!cancelled) setError(userError(error)); })
             .finally(() => { if (!cancelled) setCalculating(false); });
         return () => { cancelled = true; };
@@ -96,7 +105,7 @@ export function RequestPage({ requests, onAdd, onCancel, events, sicknessReports
     }
 
     async function handleConfirm() {
-        if (!start || !end || hours === null || calculating || saving) {
+        if (!start || !end || preview === null || calculating || saving) {
             return;
         }
         setSaving(true);
@@ -206,12 +215,19 @@ export function RequestPage({ requests, onAdd, onCancel, events, sicknessReports
                             <p><strong>From:</strong> {formatDate(start)}</p>
                             <p><strong>To:</strong> {formatDate(end)}</p>
 
-                            <p className="mt-3"><strong>Requested hours:</strong> {calculating ? "Calculating..." : hours === null ? "–" : formatHours(hours)}</p>
+                            <p className="mt-3"><strong>Requested hours:</strong> {calculating ? "Calculating..." : preview === null ? "–" : formatHours(preview.hours)}</p>
+                            <p><strong>Main holiday:</strong> {preview === null ? "–" : preview.isMainHoliday ? "Yes" : "No"}</p>
+                            <p><strong>Notice:</strong> {preview === null ? "–" : noticeText(preview)}</p>
+                            {preview !== null && preview.warnings.length > 0 && (
+                                <div className="mt-3 bg-orange/10 border-l-4 border-orange rounded p-3 text-sm">
+                                    {preview.warnings.map(warning => <p key={warning}>{warning}</p>)}
+                                </div>
+                            )}
                             <p className="text-sm text-slate mt-2">Submitting a request does not approve the holiday or deduct hours from your balance.</p>
                             {error && <p role="alert" className="text-red-600 mt-3">{error}</p>}
                             <button
                                 onClick={() => void handleConfirm()}
-                                disabled={!start || !end || hours === null || calculating || saving}
+                                disabled={!start || !end || preview === null || calculating || saving}
                                 className="mt-6 w-full bg-orange-light text-white font-semibold px-6 py-3 rounded hover:bg-orange disabled:opacity-40 disabled:cursor-not-allowed"
                             >
                                 {saving ? "Saving..." : "Confirm request"}
