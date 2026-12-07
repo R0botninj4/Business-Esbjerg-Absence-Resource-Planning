@@ -2,6 +2,10 @@
   "name": "business-esbjerg",
   "private": true,
   "scripts": {
-    "dev": "bun scripts/start.ts"
+    "dev": "bun scripts/start.ts",
+    "test:e2e": "node node_modules/@playwright/test/cli.js test --config e2e/playwright.config.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
   }
 }

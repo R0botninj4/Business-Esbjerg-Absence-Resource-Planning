@@ -2,9 +2,10 @@ import { serve } from "bun";
 import index from "./index.html";
 
 // Adressen på .NET API'et (se launchSettings.json)
-const apiUrl = "http://localhost:5159";
+const apiUrl = process.env.API_URL || "http://localhost:5159";
 
 const server = serve({
+  idleTimeout: 60,
   routes: {
     // Send alle /api-kald videre til .NET API'et, så login-cookien virker
     "/api/*": (req) => {
