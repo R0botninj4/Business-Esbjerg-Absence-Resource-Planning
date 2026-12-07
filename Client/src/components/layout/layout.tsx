@@ -24,7 +24,7 @@ export function Layout({ links }: Props) {
     return (
         <div>
             <nav className="flex items-end gap-8 px-8 pt-6 border-b-4 border-navy">
-                <img src={logo} alt="Business Esbjerg" className="h-10 mb-3 mr-8" />
+                <img src={logo} alt="Business Esbjerg" width={120} height={44} className="h-10 w-auto mb-3 mr-8" />
                 {links.map(link => (
                     <NavLink
                         key={link.to}

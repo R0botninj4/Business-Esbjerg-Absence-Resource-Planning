@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Semi+Condensed:wght@600;700;800&display=swap");
+/* The fonts are loaded in index.html, so the browser can start downloading them sooner */
 @import "tailwindcss";
 
 @theme {
