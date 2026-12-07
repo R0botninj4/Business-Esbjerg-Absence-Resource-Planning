@@ -1,0 +1,185 @@
+NOTER: E2E-TEST AF FERIEANSØGNING OG GODKENDELSE
+
+Testen ligger i e2e/test/holiday.spec.ts.
+Testdata oprettes af e2e/testData.ts.
+
+FORMÅL
+
+Testen viser, at en medarbejder kan ansøge om ferie, at regnskabet kan
+godkende den, og at medarbejderen bagefter kan se den gemte godkendelse
+og kommentar. Browseren, React, API'et og PostgreSQL arbejder sammen.
+
+FØR TESTEN STARTER
+
+1. E2E-databasen skal køre i Docker på port 5433.
+   Den hedder holiday_e2e og er adskilt fra den normale database.
+
+2. Playwright starter test-API'et på port 5160 og testfrontend på port 3001.
+   Opsætningen står i e2e/playwright.config.ts.
+
+3. API'et opretter databasens tabeller med de almindelige migrationer.
+   Ved opstart opretter det også de konfigurerede testkonti, hvis de mangler.
+   Blandt dem er admin.e2e og accounting.e2e.
+
+4. workers: 1 betyder, at kun én test kører ad gangen.
+   Det er ikke én worker pr. rolle eller side.
+
+SELVE FERIETESTEN, TRIN FOR TRIN
+
+5. Testen får adgang til page og request fra Playwright.
+   page bruges til at styre browseren.
+   request bruges til API-kald, der gør testdata klar.
+   request har sin egen login-session, adskilt fra browserens.
+
+6. test.setTimeout(60000) giver selve testen højst 60 sekunder.
+   Opsætningen har separate tidsgrænser for servernes opstart.
+
+7. createTestEmployee(request) logger ind som testadmin gennem API'et.
+   Den kontrollerer, at login giver HTTP 200 OK.
+
+8. Hjælperen undersøger, om testdatabasen allerede har ferieregler.
+   Hvis der ingen er, henter den presets og bruger det andet preset,
+   som indeholder uge 1-5 og uge 6.
+
+9. De første regler får startdato 1. januar to år før det aktuelle år.
+   Det gør det muligt at beregne historisk ferieoptjening for testmedarbejderen.
+   Hvis regler allerede findes, oprettes der ikke nye i dette trin.
+
+10. Hjælperen laver en unik medarbejdermail med Date.now().
+    Det er tidspunktet i millisekunder, fx e2e-123456789@businessesbjerg.com.
+    En ny mail gør, at tidligere testbrugere ikke giver samme-mail-fejl.
+
+11. Medarbejderen oprettes gennem /api/employees.
+    type: 1 betyder fuldtid.
+    startDate er den historiske startdato, og endDate: null betyder ingen slutdato.
+    Backend opretter automatisk en standardarbejdsplan til fuldtid.
+    Testen kontrollerer HTTP 201 Created og får mailen tilbage fra hjælperen.
+
+12. login(page, email) åbner login i browseren, udfylder mail og kodeord
+    og klikker på Log in. Den kontrollerer, at Log out-knappen bliver synlig.
+    Browseren er nu logget ind som den nye medarbejder.
+
+13. Testen vælger en dato to kalendermåneder fremme med UTC-datometoder.
+    En while-løkke flytter datoen frem, indtil den er en mandag.
+    UTC bruges konsekvent, så den efterfølgende ISO-formatering beholder datoen.
+
+14. toISOString().slice(0, 10) laver datoen til fx 2027-02-08.
+    Det er det format, HTML-datofelterne bruger.
+
+15. Browseren klikker på linket Request holiday.
+
+16. Testen udfylder både Start date og End date med samme dato.
+    Medarbejderen ansøger derfor om én feriedag.
+    Uge 1-5 er valgt som standard på siden.
+
+17. Browseren klikker på Confirm request.
+    Frontend sender ansøgningen til API'et, som gemmer den i databasen.
+
+18. Testen kontrollerer, at siden viser, at ansøgningen er gemt.
+    På dette tidspunkt afventer ansøgningen stadig godkendelse.
+
+19. Browseren åbner My requests.
+    Testen forventer overskriften Pending (1), fordi den nye medarbejder
+    har præcis én afventende ansøgning.
+
+20. Medarbejderen logger ud. Testen venter på login-siden, så logout er færdigt,
+    inden der logges ind med en anden konto.
+
+21. Den samme browser logger ind som accounting.e2e@businessesbjerg.com.
+    login-hjælperen genbruges til regnskabets konto.
+
+22. Testen fjerner @businessesbjerg.com fra medarbejdermailen.
+    Brugerfladen viser kun denne del som medarbejderens navn.
+
+23. Browseren klikker på medarbejderens ansøgning i regnskabets liste.
+    Den unikke mail gør det muligt at vælge den rigtige ansøgning,
+    selvom testdatabasen indeholder ansøgninger fra tidligere kørsler.
+
+24. Testen kontrollerer, at den valgte medarbejders navn vises som overskrift.
+    Det bekræfter, at det er den rigtige ansøgning, der er valgt.
+
+25. Regnskabet udfylder kommentarfeltet med: Godkendt i E2E-testen.
+
+26. Browseren klikker på Approve.
+    Frontend sender godkendelsen til API'et.
+
+27. Testen venter på den konkrete besked:
+    The request has been approved and the hours reserved.
+    Vi bruger denne tekst, fordi siden også kan have andre statusbeskeder,
+    fx Loading balance. En bred søgning efter role="status" kan ramme flere.
+
+28. Regnskabet logger ud, og testen venter igen på login-siden.
+
+29. Browseren logger ind som den oprindelige testmedarbejder igen.
+    Det er samme mail som i trin 10-12, så det er den samme medarbejder.
+
+30. Medarbejderen åbner My requests.
+
+31. page.reload() genindlæser hele siden.
+    Ansøgningerne skal derfor hentes igen fra API'et.
+
+32. Testen kontrollerer, at overskriften Approved (1) bliver synlig.
+    Medarbejderen kan altså se én godkendt ansøgning efter genindlæsning.
+
+33. Testen kontrollerer også, at Godkendt i E2E-testen er synlig.
+    Både godkendelsen og regnskabets kommentar er dermed tilgængelige
+    for medarbejderen efter genindlæsning.
+
+34. Hvis alle kontroller lykkes, består testen.
+    Playwright lukker sine testservere, når testkørslen afsluttes normalt.
+    Docker-databasen slettes ikke automatisk efter hver kørsel.
+
+DE VIGTIGSTE ORD I KODEN
+
+test: Definerer én test. Mange trin i samme test tæller stadig som én test.
+await: Venter på, at den aktuelle handling bliver færdig.
+expect: Kontrollerer, at det forventede resultat er opnået.
+getByLabel: Finder et felt ud fra dets label, fx Email eller Start date.
+getByRole: Finder fx en knap, et link eller en overskrift ud fra rolle og navn.
+getByText: Finder et element med en bestemt tekst.
+exact: true: Navnet eller teksten skal passe præcist.
+fill: Skriver i et felt.
+click: Klikker på et element.
+toBeVisible: Kontrollerer, at elementet bliver synligt.
+toHaveURL: Kontrollerer, hvilken adresse browseren er på.
+
+HVAD TESTEN KONTROLLERER
+
+- Medarbejderen kan oprette en ansøgning gennem brugerfladen.
+- Ansøgningen vises som afventende.
+- Regnskabet kan vælge den rigtige ansøgning, kommentere og godkende den.
+- Medarbejderen kan se godkendelsen og kommentaren efter genindlæsning.
+
+Testen kontrollerer ikke det præcise antal reserverede timer i saldoen.
+Den kontrollerer bekræftelsesbeskeden og den gemte ansøgningsstatus.
+Det præcise træk og frigivelsen af timer kontrolleres i integrationstesten.
+
+DEN ANDEN E2E-TEST
+
+e2e/test/login.spec.ts er en separat, kort test:
+Admin åbner login, udfylder mail og kode, logger ind, får adminsiden,
+logger ud og kommer tilbage til login-siden.
+Der er derfor to E2E-tests i alt, når begge filer køres.
+
+SÅDAN KØRES TESTENE FRA PROJEKTETS RODMAPPE
+
+Start testdatabasen:
+docker compose -f .\e2e\docker-compose.yml up -d --wait
+
+Se browseren køre testene:
+node .\node_modules\@playwright\test\cli.js test --config .\e2e\playwright.config.ts --headed
+
+Se kun ferietesten ét trin ad gangen:
+node .\node_modules\@playwright\test\cli.js test holiday.spec.ts --config .\e2e\playwright.config.ts --debug
+
+I debug-tilstand bruges Play til at fortsætte og Step over til ét trin ad gangen.
+I terminalen betyder 2 passed, at begge E2E-tests er bestået.
+
+KORT FORKLARING TIL EKSAMEN
+
+"Vi gør testdata klar gennem API'et. Derefter bruger Playwright browseren
+til at logge ind som medarbejder og ansøge om ferie. Vi skifter til regnskab,
+som skriver en kommentar og godkender ansøgningen. Til sidst logger vi ind
+som medarbejderen igen og genindlæser siden. Vi kontrollerer, at den gemte
+godkendelse og kommentar vises. Det tester samarbejdet mellem frontend,
+API og database."
