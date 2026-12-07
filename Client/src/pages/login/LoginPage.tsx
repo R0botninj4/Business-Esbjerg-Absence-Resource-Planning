@@ -36,7 +36,7 @@ export function LoginPage() {
                 onSubmit={handleLogin}
                 className="w-full max-w-md bg-white border border-line rounded p-10 border-b-4 border-b-orange"
             >
-                <img src={logo} alt="Business Esbjerg" className="h-14 mx-auto mb-8" />
+                <img src={logo} alt="Business Esbjerg" width={120} height={44} className="h-14 w-auto mx-auto mb-8" />
                 <h1 className="text-3xl mb-1">Log in</h1>
                 <p className="text-slate mb-6">Holiday and absence planning</p>
 
