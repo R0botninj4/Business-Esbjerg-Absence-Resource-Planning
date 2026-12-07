@@ -37,10 +37,10 @@ export function PostedBalance({ userId }: { userId: string }) {
     return <div>
         <h2 className="text-xl mb-2">Posted holiday balance</h2>
         {error && <p role="alert" className="text-red">{error}</p>}
-        {!balance && !error && <p role="status">Loading balance...</p>}
-        {balance && <div>
-            <p>Week 1–5: <strong>{formatHours(balance.weeksOneToFiveHours)}</strong></p>
-            <p>Week 6: <strong>{formatHours(balance.sixthWeekHours)}</strong></p>
+        {/* The two lines are shown while loading too ("–"), so the page doesn't move when the numbers arrive */}
+        {!error && <div role="status">
+            <p>Week 1–5: <strong>{balance ? formatHours(balance.weeksOneToFiveHours) : "–"}</strong></p>
+            <p>Week 6: <strong>{balance ? formatHours(balance.sixthWeekHours) : "–"}</strong></p>
         </div>}
         <p className="text-sm text-slate mt-2">Posted earnings and adjustments, minus approved holiday, converted to the current working hours. This can be negative when future holiday is reserved against expected earnings. Use the forecast below to see expected earnings and actual holiday debt on a date. Pending requests are not reserved.</p>
         {conversions.length > 0 && <details className="mt-3">

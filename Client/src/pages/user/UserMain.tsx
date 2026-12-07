@@ -46,7 +46,8 @@ export function UserMain({ requests, onCancel, events, sicknessReports }: Props)
                 {user && <PostedBalance userId={user.id} />}
             </div>
             
-            <div className="mb-6 bg-white border border-line rounded p-6">
+            {/* min-h reserves space while the holiday periods load, so the boxes below don't jump */}
+            <div className="mb-6 bg-white border border-line rounded p-6 min-h-80">
                 {user && <HolidayPeriods key={user.id} userId={user.id} />}
             </div>
             

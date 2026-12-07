@@ -64,7 +64,6 @@ export function App() {
 
 function SessionRoutes() {
     const { user } = useAuth();
-    // A new login gets fresh state, so requests from the last account cannot stay on screen.
     return (
         <AppRoutes
             key={user?.id || "logged-out"}
@@ -82,8 +81,6 @@ function AppRoutes() {
     const [reportsError, setReportsError] = useState("");
     const [reportsLoading, setReportsLoading] = useState(false);
     const [balanceVersion, setBalanceVersion] = useState(0);
-
-    // The logged-in employee's own sickness reports
     const mySicknessReports = sicknessReports.filter(r => r.employeeId === user?.id);
 
     useEffect(() => {
@@ -159,7 +156,6 @@ function AppRoutes() {
     }
 
     async function reloadEmployerChange(saved: HolidayRequest) {
-        // Keep the form mounted on read failure so retry only reloads the saved change.
         const refreshed = await getHolidayRequests(true);
         if (!refreshed.some(request => request.id === saved.id)) throw new Error("The saved change is not available in the overview yet. Try reloading.");
         setRequests(refreshed);
@@ -168,12 +164,12 @@ function AppRoutes() {
     }
     return (
         <>
-            {requestsLoading && <p role="status" className="p-4">Loading requests...</p>}
             {requestsError && <p role="alert" className="p-4 text-red">{requestsError} Reload the page to try again.</p>}
-            {reportsLoading && <p role="status" className="p-4">Loading saved reports...</p>}
             {reportsError && <p role="alert" className="p-4 text-red">{reportsError} Reload the page to try again.</p>}
             {user && calendarError && <p role="alert" className="p-4 text-red">Calendar unavailable: {calendarError}</p>}
-            {user && calendarLoading && <p role="status" className="p-4">Loading calendar...</p>}
+            {(requestsLoading || reportsLoading || (user && calendarLoading)) && (
+                <p role="status" className="fixed bottom-4 right-4 bg-white border border-line rounded px-4 py-2 text-sm shadow">Loading...</p>
+            )}
             <Routes>
                 <Route path="/" element={<HomeRedirect />} />
                 <Route path="/login" element={<LoginPage />} />
