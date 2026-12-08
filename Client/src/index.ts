@@ -10,7 +10,11 @@ const server = serve({
     // Send alle /api-kald videre til .NET API'et, så login-cookien virker
     "/api/*": (req) => {
       const url = new URL(req.url);
-      return fetch(new Request(apiUrl + url.pathname + url.search, req));
+      const request = new Request(apiUrl + url.pathname + url.search, req);
+      // API'et skal bruge sit eget værtsnavn, når det kører på Fly.io.
+      request.headers.delete("host");
+      request.headers.set("accept-encoding", "identity");
+      return fetch(request);
     },
 
     // Serve index.html for all routes
