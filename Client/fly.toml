@@ -5,7 +5,7 @@ primary_region = 'arn'
   dockerfile = 'Dockerfile'
 
 [env]
-  API_URL = 'https://business-esbjerg-api.fly.dev'
+  API_URL = 'https://business-esbjerg-api.onrender.com'
 
 [http_service]
   internal_port = 3000

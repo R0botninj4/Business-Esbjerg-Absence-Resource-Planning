@@ -5,13 +5,14 @@ import index from "./index.html";
 const apiUrl = process.env.API_URL || "http://localhost:5159";
 
 const server = serve({
-  idleTimeout: 60,
+  // Det gratis API kan tage lidt tid om at vågne efter inaktivitet.
+  idleTimeout: 120,
   routes: {
     // Send alle /api-kald videre til .NET API'et, så login-cookien virker
     "/api/*": (req) => {
       const url = new URL(req.url);
       const request = new Request(apiUrl + url.pathname + url.search, req);
-      // API'et skal bruge sit eget værtsnavn, når det kører på Fly.io.
+      // API'et skal bruge sit eget værtsnavn.
       request.headers.delete("host");
       request.headers.set("accept-encoding", "identity");
       return fetch(request);
