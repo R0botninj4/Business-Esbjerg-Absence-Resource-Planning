@@ -49,6 +49,11 @@ builder.Services.AddScoped<MyDatabaseConnection>(services =>
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
+        if (!builder.Environment.IsDevelopment())
+        {
+            options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+        }
+
         options.Events.OnValidatePrincipal = context =>
         {
             var principal = context.Principal;
@@ -75,32 +80,32 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 builder.Services.AddAuthorization();
 var app = builder.Build();
 
+app.MapOpenApi();
+app.UseSwaggerUI(options =>
+{
+    options.SwaggerEndpoint("/openapi/v1.json", "Business Esbjerg API");
+});
+
+// Fly.io sørger for HTTPS i produktion.
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
-    app.UseSwaggerUI(options =>
-    {
-        options.SwaggerEndpoint("/openapi/v1.json", "Business Esbjerg API");
-    });
+    app.UseHttpsRedirection();
 }
-
-app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapGet("/health", () => Results.Ok("OK"));
 using (var scope = app.Services.CreateScope())
 {
     DatabaseMigrator.Migrate(scope.ServiceProvider.GetRequiredService<MyDatabaseConnection>());
-}
-
-if (app.Environment.IsDevelopment())
-{
-    using var scope = app.Services.CreateScope();
-
     var users = scope.ServiceProvider.GetRequiredService<UserService>();
 
-    SeedUser("Employee");
+    // Konti oprettes kun, når e-mail og kode er angivet som miljøvariabler.
+    if (app.Environment.IsDevelopment())
+    {
+        SeedUser("Employee");
+    }
     SeedUser("Accounting");
     SeedUser("Admin");
 
@@ -116,7 +121,5 @@ if (app.Environment.IsDevelopment())
         }
     }
 }
-
-
 app.Run();
 public partial class Program { }
