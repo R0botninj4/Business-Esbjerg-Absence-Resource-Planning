@@ -8,7 +8,6 @@ type Props = {
     onCancel?: (id: string) => Promise<void>; // optional: without it, the cards have no buttons
 };
 
-// One row of request cards that scrolls sideways when there are many
 export function RequestRow({ title, requests, onCancel, allRequests }: Props) {
     return (
         <section className="mb-8">

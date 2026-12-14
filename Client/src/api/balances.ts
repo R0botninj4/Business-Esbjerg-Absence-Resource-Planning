@@ -1,13 +1,11 @@
 import { api } from "./client";
 import { ContentType, type HolidayBalanceAdjustment } from "./Api";
 
-// Hours left on the two accounts (week 1–5 and week 6)
 export type Balance = {
     weeksOneToFiveHours: number;
     sixthWeekHours: number;
 };
 
-// A change in working hours that changed the value of the saved hours
 export type Conversion = {
     id: string;
     date: string;
@@ -17,7 +15,6 @@ export type Conversion = {
     hours: number;
 };
 
-// One usage period in the forecast
 export type ForecastPeriod = {
     account: number;
     usageStart: string;
@@ -34,7 +31,6 @@ export type ForecastPeriod = {
     debtHours: number;
 };
 
-// The balance on a future date
 export type Forecast = {
     date: string;
     weeksOneToFiveHours: number;
@@ -68,7 +64,6 @@ export function getConversions(userId: string) {
     });
 }
 
-// date: "2026-12-02"
 export function getForecast(userId: string, date: string) {
     return api.request<Forecast>({
         path: `/api/users/${userId}/holiday-balances/forecast`, method: "GET", query: { date }, format: "json",

@@ -11,7 +11,6 @@ type Props = {
     onClose: () => void;
 };
 
-// A form for giving an employee a new weekly schedule from a certain date
 export function ScheduleForm({ startDays, onSave, onClose }: Props) {
     const [days, setDays] = useState<WorkDay[]>(startDays);
     const [validFrom, setValidFrom] = useState("");

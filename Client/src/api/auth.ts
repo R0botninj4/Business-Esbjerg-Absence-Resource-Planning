@@ -1,6 +1,5 @@
 import { api } from "./client";
 
-// The logged-in user (the login cookie decides who it is)
 export function getCurrentUser() {
     return api.api.authMeList();
 }

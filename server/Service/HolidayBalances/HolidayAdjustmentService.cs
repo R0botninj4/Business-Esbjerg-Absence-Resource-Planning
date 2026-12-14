@@ -108,7 +108,6 @@ public class HolidayAdjustmentService
     public HolidayBalanceAdjustment Create(Guid userId, HolidayAdjustmentRequest request, Guid createdBy)
     {
         CheckInput(request);
-        // En transaktion gemmer hele rettelsen samlet eller slet ikke.
         using var transaction = db.BeginTransaction();
         // Samme lås som feriegodkendelse, så saldoen ikke ændres midt i en afgørelse.
         db.LockUser(userId);
@@ -116,7 +115,6 @@ public class HolidayAdjustmentService
         var existing = FindExistingAdjustment(userId, request);
         if (existing != null)
         {
-            // Rettelsen er allerede gemt, så vi gemmer ikke en kopi.
             return existing;
         }
 
@@ -148,7 +146,6 @@ public class HolidayAdjustmentService
             throw new ArgumentException("Saldorettelsen kræver en positiv daglængde.");
         }
 
-        // Insert tilføjer en ny række. De gamle poster bliver ikke ændret.
         db.Insert(adjustment);
         debt.ValidateExisting(userId);
         conversions.Record(userId);
@@ -288,7 +285,6 @@ public class HolidayAdjustmentService
 
     private HolidayBalanceAdjustment? FindExistingAdjustment(Guid userId, HolidayAdjustmentRequest request)
     {
-        // SingleOrDefault finder én post eller returnerer null, hvis den ikke findes.
         var existing = db.HolidayBalanceAdjustments
             .SingleOrDefault(adjustment => adjustment.OperationId == request.OperationId);
 
@@ -328,7 +324,6 @@ public class HolidayAdjustmentService
             return false;
         }
 
-        // Trim fjerner mellemrum før og efter begrundelsen.
         if (existing.Reason != request.Reason.Trim())
         {
             return false;
@@ -345,7 +340,6 @@ public class HolidayAdjustmentService
             throw new ArgumentException("Optjeningsposten findes ikke.");
         }
 
-        // Any undersøger, om optjeningspostens måned tilhører medarbejderen.
         bool belongsToUser = db.HolidayAccrualMonths.Any(month =>
             month.Id == day.AccrualMonthId && month.UserId == userId);
         if (!belongsToUser)
@@ -380,7 +374,6 @@ public class HolidayAdjustmentService
 
     private static void CheckInput(HolidayAdjustmentRequest request)
     {
-        // Guid.Empty er et tomt ID, som ikke må bruges her.
         if (request.OperationId == Guid.Empty)
         {
             throw new ArgumentException("Angiv operations-ID.");
