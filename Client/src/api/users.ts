@@ -32,7 +32,6 @@ export function getUsers() {
     return api.request<SavedUser[]>({ path: "/api/users", method: "GET", format: "json" });
 }
 
-// The login accounts of all employees (id and email)
 export function getEmployeeAccounts() {
     return api.request<SavedUser[]>({ path: "/api/employees", method: "GET", format: "json" });
 }
@@ -43,7 +42,6 @@ export function getEmployments(userId: string) {
     });
 }
 
-// Monday to Friday in the format the API uses, e.g. { day: 1, isDayOff: false, startTime: "08:00:00", endTime: "15:30:00" }
 export function toApiDays(days: WorkDay[]) {
     // Frontendens liste starter med mandag på plads 0. API'et bruger mandag = 1.
     return days.map((day, index) => ({

@@ -14,7 +14,6 @@ const badgeColors = {
     declined: "bg-red",
 };
 
-// A short list of sickness reports, newest first
 export function SicknessList({ reports }: { reports: SicknessReport[] }) {
     const sorted = [...reports].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 

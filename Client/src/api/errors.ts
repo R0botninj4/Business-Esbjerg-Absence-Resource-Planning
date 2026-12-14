@@ -1,4 +1,3 @@
-// Turns an error from the API into a message for the user
 export function userError(error: unknown): string {
     // Den fælles API-klient lægger serverens JSON-fejl i feltet error.
     const response = error as { status?: number; error?: { message?: string; errors?: Record<string, string[]> } };

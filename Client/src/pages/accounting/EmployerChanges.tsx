@@ -38,7 +38,6 @@ export function EmployerChanges({ requests, reports, loading, failed, onChanged 
         reports.some(r => r.requestId === selected.id && r.status !== "declined")
     );
 
-    // Newest change first
     const changes = requests
         .filter(r => r.employerChangeAction)
         .sort((a, b) => (b.employerChangedAt?.getTime() ?? 0) - (a.employerChangedAt?.getTime() ?? 0));

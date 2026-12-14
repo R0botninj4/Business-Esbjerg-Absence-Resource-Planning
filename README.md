@@ -12,10 +12,12 @@ Grundlaget er **Case Details** og **Case Details Clarifications From Status Meet
 | Projektboard | [GitHub Projects](https://github.com/users/R0botninj4/projects/5) |
 | Kravoversigt | [Backlog og kravdækning, #32](https://github.com/R0botninj4/Business-Esbjerg-Absence-Resource-Planning/issues/32) |
 | Testkørsler | [GitHub Actions](https://github.com/R0botninj4/Business-Esbjerg-Absence-Resource-Planning/actions) |
-| Deployet klient | **Mangler.** Deployment følges i #20. |
-| Deployet API og Swagger | **Mangler.** Deployment følges i #20. |
+| Deployet klient | [Business Esbjerg på Fly.io](https://business-esbjerg.fly.dev) |
+| Deployet API og Swagger | [Swagger på Render](https://business-esbjerg-api.onrender.com/swagger) |
+| OpenAPI i skyen | [API-kontrakt](https://business-esbjerg-api.onrender.com/openapi/v1.json) |
+| API-status | [Healthcheck](https://business-esbjerg-api.onrender.com/health) |
 
-Status pr. 8. december 2026: Kernefunktionerne, unit tests, integrationstests og to E2E-forløb er leveret. Clouddeployment, den endelige Lighthouse-sammenligning og dele af afleveringsmaterialet mangler. Alle eksamenskrav er derfor endnu ikke dokumenteret som opfyldt.
+Status pr. 14. december 2026: Kernefunktioner, clouddeployment og testpakker er leveret. .NET- og E2E-workflows er grønne på main, commit `7786c2f`. Lighthouse og gruppens resterende afleveringsbilag følges i [#23](https://github.com/R0botninj4/Business-Esbjerg-Absence-Resource-Planning/issues/23) og [#28](https://github.com/R0botninj4/Business-Esbjerg-Absence-Resource-Planning/issues/28).
 
 ## Funktioner
 
@@ -40,7 +42,7 @@ Løsningen består af en selvstændig React-klient og en .NET Web API-server. Kl
 | Klient | React 19, TypeScript, React Router og Tailwind CSS. Bun bruges til udvikling og build. |
 | API | .NET 10 Web API, servervalidering, cookie-login og rolle-/ejerskabskontrol. |
 | Services | Ferie-, saldo-, optjenings- og valideringsregler. |
-| Database | PostgreSQL 17, Linq2DB og versionsstyrede SQL-migrationer. Entiteter bruger GUID'er. |
+| Database | PostgreSQL 17 lokalt og i CI, PostgreSQL 18 på Render. Linq2DB og versionsstyrede SQL-migrationer. Entiteter bruger GUID'er. |
 | API-kontrakt | OpenAPI, Swagger UI og klientkode genereret med swagger-typescript-api. |
 | Tests | .NET-tests og Playwright med Chromium. GitHub Actions kører backend- og E2E-tests. |
 
@@ -94,7 +96,7 @@ $env:SeedAdminPassword = Read-Host "Lokal admin-adgangskode" -MaskInput
 bun run dev
 ```
 
-Eksemplet kræver PowerShell 7 til -MaskInput. Seedning kører kun i Development og opretter kontoen, hvis e-mailen ikke findes. Tilsvarende kan SeedAccountingEmail/SeedAccountingPassword og SeedEmployeeEmail/SeedEmployeePassword bruges. Medarbejdermail skal være på @businessesbjerg.com. Brug mindst 12 tegn i adgangskoden. Fjern seedvariablerne efter brug; kontiene er gemt i PostgreSQL.
+Eksemplet kræver PowerShell 7 til -MaskInput. Admin og Accounting kan oprettes ved opstart i alle miljøer, hvis deres seedvariabler er angivet, og e-mailen ikke allerede findes. Brug SeedAccountingEmail/SeedAccountingPassword til regnskabskontoen. SeedEmployeeEmail/SeedEmployeePassword bruges kun i Development. Medarbejdermail skal være på @businessesbjerg.com. Brug mindst 12 tegn i adgangskoden. Fjern seedvariablerne efter brug; kontiene er gemt i PostgreSQL.
 
 Log ind i klienten. Opret medarbejder og arbejdsplan samt en gældende ferieregel og relevante kalenderdatoer, før ferieflowet afprøves. Der er presets med og uden uge 6. Standardplanen er 08.00–15.30 mandag–torsdag og 08.00–15.00 fredag, i alt 37 timer.
 
@@ -106,7 +108,7 @@ Log ind i klienten. Opret medarbejder og arbejdsplan samt en gældende ferierege
 .\reset-demo.ps1
 ```
 
-Scriptet oplyser demo-login. De foruddefinerede konti og adgangskoder er alene til lokal demonstration og må ikke bruges på en offentlig installation. Scriptet afviser en ekstern Docker-forbindelse.
+Scriptet oplyser demo-login og afviser en ekstern Docker-forbindelse. Det ændrer ikke cloud-databasen. Demoopsætningen er til skoleprojektets afprøvning og indeholder ikke rigtige medarbejderdata.
 
 ### Konfiguration
 
@@ -114,8 +116,10 @@ Scriptet oplyser demo-login. De foruddefinerede konti og adgangskoder er alene t
 | --- | --- |
 | ConnectionStrings__Default | API'ets PostgreSQL-forbindelse. Development har en lokal standard i appsettings.Development.json. |
 | POSTGRES_PASSWORD | Adgangskode til Compose-databasen ved initialisering. Lokal standard er postgres. |
-| SeedAdminEmail / SeedAdminPassword | Første admin i Development. Seedpar findes også for Accounting og Employee. |
+| SeedAdminEmail / SeedAdminPassword | Opretter første admin, hvis e-mailen ikke findes. Accounting har tilsvarende variabler. Employee-seedning kræver Development. |
 | ASPNETCORE_ENVIRONMENT | Miljø; den lokale launch-profil bruger Development. |
+| ASPNETCORE_HTTP_PORTS | API'ets HTTP-port i containeren. Render bruger 10000. |
+| ASPNETCORE_FORWARDEDHEADERS_ENABLED | Sættes til true på Render, så API'et kender det oprindelige HTTPS-kald gennem proxyen. |
 | API_URL | Frontendserverens API-adresse; standard er http://localhost:5159. |
 | PORT | Frontendens port; E2E bruger 3001. |
 
@@ -133,7 +137,63 @@ bun run generate:api
 Set-Location ..
 ```
 
-Klientbuildet skrives til Client/dist. Client har desuden bun run start til produktionsmodus. Deploymentsopsætningen skal afstemmes med den valgte hosting og API-proxy; et lokalt build er ikke i sig selv et clouddeployment.
+Klientbuildet skrives til Client/dist. Client har desuden bun run start til produktionsmodus. Den deployede frontend starter Bun med `src/index.ts` og `NODE_ENV=production` via Client/Dockerfile. Den serverer React-klienten og videresender API-kald.
+
+## Clouddeployment og drift
+
+```text
+Browser → Fly.io: frontend og /api-proxy → Render: .NET API → Render: PostgreSQL
+```
+
+Frontend er projektets eneste app på Fly.io. API og database ligger på Render i Frankfurt. Den tidligere Fly-database, dens lager og Fly-API'et er slettet. Fly-apps fra andre skoleprojekter er ikke en del af denne løsning.
+
+| Tjeneste | Opsætning |
+| --- | --- |
+| Frontend | Fly-app `business-esbjerg`, Stockholm, én maskine med 256 MB RAM. Konfiguration i [Client/fly.toml](Client/fly.toml). |
+| API | Render Free Web Service, Docker, branch main, rodmappe server, Dockerfile ./Dockerfile, port 10000 og healthcheck /health. |
+| Database | Render Free PostgreSQL 18, Frankfurt, 1 GB lager. Forbindelsen gives til API'et som ConnectionStrings__Default. |
+
+Databasen blev flyttet 14. december 2026. Alle 18 tabellers rækkeantal blev sammenlignet med backupen. Login med alle tre roller, den eksisterende godkendte ferie på 7,50 timer, saldo, logout og OpenAPI er kontrolleret gennem den offentlige frontend. Kontrolgrundlaget findes i [#20](https://github.com/R0botninj4/Business-Esbjerg-Absence-Resource-Planning/issues/20) og [PR #129](https://github.com/R0botninj4/Business-Esbjerg-Absence-Resource-Planning/pull/129).
+
+### Åbn, start og stop
+
+Åbn klientlinket øverst i README. Normalt skal der ikke køres en kommando: Fly-frontenden stopper automatisk ved inaktivitet og starter ved næste besøg. Render-API'et sover efter 15 minutters inaktivitet og kan tage cirka ét minut om at vågne. Frontendens proxy venter op til 120 sekunder. Databasen bevarer data, når frontend og API sover.
+
+Hvis frontend er stoppet manuelt med scriptet, startes den igen fra projektroden med en konto, der har adgang til Fly-appen:
+
+```powershell
+fly auth login
+.\scripts\cloud.ps1 start
+fly status -a business-esbjerg
+```
+
+Manuelt stop slår også automatisk opstart fra, så et besøg ikke tænder frontend igen:
+
+```powershell
+.\scripts\cloud.ps1 stop
+```
+
+Scriptet styrer kun Fly-frontenden. API og database på Render bliver ikke stoppet af det. Fly-lager kan fortsat koste penge, når en maskine er stoppet. Render Free har forbrugsgrænser; se [Render Free](https://render.com/docs/free).
+
+### Opdatér den deployede kode
+
+Frontend deployes fra projektroden. Docker Desktop skal køre, når der bygges lokalt:
+
+```powershell
+fly deploy ./Client --local-only --ha=false
+```
+
+API'et bygges på Render fra det offentlige GitHub-repository. Efter merge til main vælges **Manual Deploy → Deploy latest commit** på API'ets Render-side. Render bygger server/Dockerfile og kører `dotnet Api.dll`. SQL-migrationerne udføres ved API-opstart. Et merge til GitHub er ikke i sig selv dokumentation for, at den nye version er deployet.
+
+Produktionsmiljøet bruger Production, ASPNETCORE_HTTP_PORTS=10000 og ASPNETCORE_FORWARDEDHEADERS_ENABLED=true. Databaseforbindelsen ligger i Render-miljøvariablen ConnectionStrings__Default og bruger SSL Mode=VerifyFull. Frontendens API_URL er den offentlige Render-API-adresse. Ingen forbindelsesstrenge, passwords eller databasebackups skal lægges i repositoryet.
+
+### Data, login og udløb
+
+Cloud-databasen er separat fra den lokale Docker-database. Cloud-kontiene er demokonti til projektet; loginoplysninger udleveres separat. Adgangskoderne er hashed i databasen. Der må ikke lægges rigtige medarbejderoplysninger i demoopsætningen.
+
+API'ets cookie-nøgler ligger på Render-instansens midlertidige filsystem. En genstart eller opvågning kan derfor kræve nyt login. Det sletter ikke konti, ansøgninger eller saldi.
+
+**Den nuværende Render-database udløber 13. januar 2027 kl. 11.04 dansk tid.** Datoen er aflæst på Render ved oprettelsen. Før udløb skal data eksporteres med PostgreSQL-værktøjer som pg_dump og flyttes til en ny database, eller hostingplanen skal ændres. Derefter opdateres API'ets secret, og login samt ferieflow kontrolleres igen. Render-databasens 30-dages periode fortsætter, selv om frontend og API ikke bruges. Gratisopsætningen er en midlertidig eksamensdemo.
 
 ## Sikkerhed og adgangspolitik
 
@@ -156,7 +216,7 @@ Den fælles oversigt viser ikke kollegers private saldi, sygdomsdokumentation el
 
 Adgangskoder hashes med ASP.NET Cores `PasswordHasher<User>` og returneres ikke i API-svar. Login bruger en cookie. Ved efterfølgende requests kontrolleres det, om kontoen stadig er aktiv, og om e-mail og rolle stadig svarer til loginoplysningerne. Deaktivering bevarer historiske data.
 
-Klienten sender API-kald gennem sin server på samme origin. Cloudopsætningen skal verificere HTTPS, proxy og cookieindstillinger på de faktiske URL'er. OpenAPI og Swagger UI er i den nuværende kode kun slået til i Development; offentlig API-dokumentation er derfor også et deploymentpunkt. Production må ikke sættes til Development alene for at vise Swagger.
+Klienten sender API-kald gennem sin server på samme origin. Browseren behøver derfor ikke direkte adgang til Render eller en åben CORS-politik. Cloudadresserne bruger HTTPS, og produktionscookien er Secure og HttpOnly. Render terminerer HTTPS foran API'et; forwarded headers fortæller API'et om den oprindelige forbindelse. Databaseforbindelsen bruger TLS med certifikatkontrol. OpenAPI og Swagger UI er tilgængelige i både Development og Production; API'ets forretningsendpoints kræver fortsat deres egne rettigheder.
 
 ## Beregninger og historik
 
@@ -220,46 +280,36 @@ Arbejdet følges i GitHub Issues og Projects med opdeling mellem backend, fronte
 | Stupidphoenix | PostgreSQL, databasearbejde og ferievalidering. |
 | Gruppen | Review, sammenhæng mellem delene og aflevering. |
 
-**Boardets progression mangler som vedlagte billeder.** Et link til det nuværende board erstatter ikke kravet om billeder halvvejs og ved afslutning. Indsæt gruppens originale billeder her, når de er tilgængelige. Der er ikke fremstillet et nyt billede, som udgiver sig for at være et historisk board.
-
-| Tidspunkt | Dokumentation |
-| --- | --- |
-| Halvvejs | Mangler originalt screenshot. |
-| Ved afslutning | Mangler endeligt screenshot. |
+Den aktuelle arbejdsfordeling og status ses på [projektboardet](https://github.com/users/R0botninj4/projects/5). Den 14. december stod 53 opgaver Done, mens Lighthouse og afleveringsdokumentation stadig var In progress. Et link til det aktuelle board dokumenterer ikke tidligere udgaver. Originale billeder fra halvvejs og ved afslutning er endnu ikke vedlagt og følges i #28.
 
 ## Bæredygtighed og Lighthouse
 
-Gruppen har brugt Lighthouse til at undersøge klientens performance, layoutstabilitet og øvrige kvalitetsproblemer. Lavere overførsel og mindre unødigt arbejde i browseren er relevant for ressourceforbrug, men en Lighthouse-score er ikke en direkte måling af CO₂ eller energiforbrug.
+Den samlede Lighthouse-før/efterundersøgelse er endnu ikke afsluttet og er efter gruppens ønske udskudt fra denne README-opdatering. Opgaven følges i [#23](https://github.com/R0botninj4/Business-Esbjerg-Absence-Resource-Planning/issues/23). Der er derfor ikke indsat nye scores eller opdigtede målinger.
 
 PR #125/#126 tilføjer meta description, faste logodimensioner, tidligere indlæsning af fonte og pladsreservation under indlæsning. Indlæsningsbeskeder placeres uden at skubbe hele siden, og saldo-/periodevisning reserverer plads. Oprydningen i #112 fjernede også unødvendige opslag af medarbejdernes arbejdsplaner.
 
-Måleforholdene i PR'erne er Desktop, inkognito og produktionsmodus. De beskriver fontrelateret renderblokering reduceret fra cirka 160 ms til 120 ms og en tidligere CLS på 0,42 på medarbejderoversigten. **Den endelige eftermåling og før-/efter-screenshots mangler fortsat i repositoryets dokumentation.** Der er derfor ikke indsat en ny CLS-værdi. Afsluttes i #23 og indsættes her.
-
-| Måling | Før | Efter |
-| --- | --- | --- |
-| Lighthouse-rapport med alle scores | Original rapport/screenshot mangler | Sammenlignelig rapport/screenshot mangler |
-| CLS på medarbejderoversigt | 0,42 ifølge PR #126 | Mangler dokumenteret eftermåling |
+Når målingen udføres, skal før og efter sammenlignes på samme side, med samme data, desktopindstillinger og produktionsmodus. Rapporter og billeder tilføjes derefter til README. Lighthouse viser performance og kvalitetsproblemer, men er ikke en direkte CO₂- eller energimåling. Automatisk dvale på Fly og Render begrænser samtidig den tid, hvor ubrugte webservere kører.
 
 ## Kendte begrænsninger og videre arbejde
 
-- Clouddeployment og de faktiske klient-/API-links mangler. Login, HTTPS, cookies, databaseforbindelse og migrationer skal verificeres samlet på hostingmiljøet (#20).
+- Cloudmiljøet er en midlertidig demo: Render-databasen udløber 13. januar 2027, API-opvågning kan tage cirka ét minut, og en API-genstart kan kræve nyt login. En permanent løsning kræver en plan for hosting, backup og vedvarende cookie-nøgler.
 - Lighthouse-eftermåling og originale boardbilleder mangler i afleveringsmaterialet (#23/#28).
 - Periodeoversigten viser kun den nyeste udløbne periode med restsaldo. Backendens separate saldo for uge 1–4 og uge 5 vises endnu ikke i frontendtabellen (#96).
 - Hovedferieklassifikation og varslingsvalidering er implementeret. Generel håndtering af alle aftalte undtagelser er ikke dokumenteret som leveret i #110.
 - Mere test af samtidige afgørelser, øvrige browserflows og komplekse historiske datasæt er muligt viderearbejde. De aftalte testleverancer er afsluttet inden for deres beskrevne omfang.
-- Lazy loading pr. rolle, lokal fonthosting, komprimering ved deployment og layoutskift på øvrige sider er mulige optimeringer.
+- Lazy loading pr. rolle, lokal fonthosting og layoutskift på øvrige sider er mulige optimeringer.
 - Tredjepartslogin er udskudt, fordi Business Esbjerg skal autorisere integrationen. Det er ifølge caseafklaringerne ikke et aktuelt eksamenskrav. Eksterne e-mailnotifikationer er heller ikke påkrævet.
 - Timelønnedes FerieKonto og beløbsberegninger ligger uden for løsningens aftalte omfang.
 
 ## Brug af AI
 
-Gruppen har brugt AI som hjælp til at forstå og skrive kodedele ved at stille spørgsmål og få kodeforslag. Gruppen oplyser, at ingen programfil i sin helhed er 100 % AI-kode. Det betyder ikke, at alle linjer er skrevet uden AI-hjælp.
+AI er brugt til at forstå regler og kode, få kodeforslag, gennemgå fejl og foretage direkte ændringer i repositoryet. AI-hjælp har omfattet både eksisterende filer og nye filer. Koden beskrives derfor ikke som udelukkende skrevet uden AI-hjælp.
 
 Der har også været direkte AI-redigering i Codex i dette repository. I den dokumenterede chat er frontendleverancen i PR #109 skrevet og rettet gennem Codex, herunder de nye filer Client/src/components/employerChangeHistory.tsx og Client/src/pages/accounting/EmployerChanges.tsx samt tilpasninger i App.tsx, API-mapping, typer og ansøgningskort. Filerne er siden flyttet og bearbejdet gennem andre PR'er; historikken viser den oprindelige placering og de efterfølgende ændringer. Codex har desuden ændret server/Api/Controllers/HolidayBalancesController.cs, server/Service/HolidayBalances/HolidayTimeBasisResult.cs og server/Service/HolidayBalances/HolidayTimeBasisService.cs i PR #104 og skrevet denne README. Redegørelsen skelner derfor mellem gruppens brug af kodeforslag og dokumenterede direkte ændringer.
 
 | Anvendelse | Oplysning |
 | --- | --- |
-| Kode | AI-forslag til kodedele samt direkte Codex-ændringer beskrevet ovenfor. Den samlede filoversigt for alle gruppemedlemmers AI-bidrag er endnu ikke færdiggjort. |
+| Kode | AI-forslag og direkte ændringer, herunder eksemplerne ovenfor. Deploymentarbejdet i #128/#129 omfatter også Client/Dockerfile, Client/fly.toml, Client/src/index.ts, server/Dockerfile, server/Api/Program.cs og scripts/cloud.ps1. Den samlede filoversigt for alle gruppemedlemmers AI-bidrag er endnu ikke færdiggjort. |
 | Feedback | Codex er brugt til at sammenholde kode, krav, PR-status og backlog samt påpege manglende frontendtilkobling og dokumentation. Øvrige medlemmers brug af AI-feedback er ikke oplyst. |
 | Brainstorming | Gruppen har endnu ikke oplyst, om og hvordan AI er brugt til brainstorming. |
 | Tekst | AI har formuleret issue-/backlogtekster, PR-beskrivelser og denne README på baggrund af kode og opgavekrav. |

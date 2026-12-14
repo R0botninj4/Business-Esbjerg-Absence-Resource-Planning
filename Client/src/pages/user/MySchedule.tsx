@@ -12,7 +12,6 @@ type Props = {
     requests: HolidayRequest[]; // the logged-in employee's own requests
 };
 
-// The employee's "Work schedule" page: the shared week overview and their own schedule history
 export function MySchedule({ requests }: Props) {
     const { user } = useAuth();
     const [employee, setEmployee] = useState<Employee | null>(null);

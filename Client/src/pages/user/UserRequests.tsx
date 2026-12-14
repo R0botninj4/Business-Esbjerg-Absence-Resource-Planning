@@ -7,7 +7,6 @@ type Props = {
 };
 
 export function UserRequests({ requests, onCancel }: Props) {
-    // Newest first: sort by when the request was created
     const sorted = [...requests].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 
     const pending = sorted.filter(r => r.status === "pending");

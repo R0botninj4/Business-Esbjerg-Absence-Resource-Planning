@@ -11,7 +11,6 @@ type Props = {
     onClose: () => void;
 };
 
-// Form for creating an employee: login, employment period and the first weekly schedule
 export function CreateEmployeeForm({ onCreate, onClose }: Props) {
     const [saving, setSaving] = useState(false);
     const [email, setEmail] = useState("");

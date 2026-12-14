@@ -3,7 +3,6 @@
     onChange: (value: string) => void;
 };
 
-// 00, 01 ... 23
 const hours: string[] = [];
 for (let h = 0; h < 24; h++) {
     hours.push(String(h).padStart(2, "0"));
