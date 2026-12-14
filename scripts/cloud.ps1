@@ -3,11 +3,8 @@ param(
     [string]$Action = "stop"
 )
 
-# Start databasen før API og frontend.
-$apps = @("business-esbjerg-db", "business-esbjerg-api", "business-esbjerg")
-if ($Action -eq "stop") {
-    $apps = @("business-esbjerg", "business-esbjerg-api", "business-esbjerg-db")
-}
+# API og database kører på Render. Her styrer vi kun frontend på Fly.io.
+$apps = @("business-esbjerg")
 
 foreach ($app in $apps) {
     $machines = fly machine list --app $app --json | ConvertFrom-Json
@@ -28,5 +25,5 @@ foreach ($app in $apps) {
 }
 
 if ($Action -eq "stop") {
-    Write-Host "Maskinerne er stoppet. Lagerplads koster stadig, indtil den slettes."
+    Write-Host "Frontend er stoppet. API og database ligger på Render."
 }

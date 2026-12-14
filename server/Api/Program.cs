@@ -86,7 +86,7 @@ app.UseSwaggerUI(options =>
     options.SwaggerEndpoint("/openapi/v1.json", "Business Esbjerg API");
 });
 
-// Fly.io sørger for HTTPS i produktion.
+// Cloududbyderen sørger for HTTPS i produktion.
 if (app.Environment.IsDevelopment())
 {
     app.UseHttpsRedirection();
