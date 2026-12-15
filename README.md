@@ -311,7 +311,7 @@ Der har også været direkte AI-redigering i Codex i dette repository. I den dok
 | --- | --- |
 | Kode | AI-forslag og direkte ændringer, herunder eksemplerne ovenfor. Deploymentarbejdet i #128/#129 omfatter også Client/Dockerfile, Client/fly.toml, Client/src/index.ts, server/Dockerfile, server/Api/Program.cs og scripts/cloud.ps1. Den samlede filoversigt for alle gruppemedlemmers AI-bidrag er endnu ikke færdiggjort. |
 | Feedback | Codex er brugt til at sammenholde kode, krav, PR-status og backlog samt påpege manglende frontendtilkobling og dokumentation. Øvrige medlemmers brug af AI-feedback er ikke oplyst. |
-| Brainstorming | Gruppen har endnu ikke oplyst, om og hvordan AI er brugt til brainstorming. |
+| Brainstorming | Gruppen har ikke brugt AI til brainstorming. AI har hjulpet med at formulere issues; dette er beskrevet under tekst. |
 | Tekst | AI har formuleret issue-/backlogtekster, PR-beskrivelser og denne README på baggrund af kode og opgavekrav. |
 
-Før aflevering skal gruppen kontrollere og supplere redegørelsen med øvrige berørte filer og deres egen brug af feedback og brainstorming. Gruppen har ansvaret for den afleverede kode og skal kunne forklare løsningen og dens begrænsninger ved eksamen.
+Før aflevering skal gruppen kontrollere og supplere redegørelsen med øvrige berørte filer og deres egen brug af feedback. Gruppen har ansvaret for den afleverede kode og skal kunne forklare løsningen og dens begrænsninger ved eksamen.
