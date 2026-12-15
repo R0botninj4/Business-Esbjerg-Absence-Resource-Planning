@@ -17,7 +17,7 @@ Grundlaget er **Case Details** og **Case Details Clarifications From Status Meet
 | OpenAPI i skyen | [API-kontrakt](https://business-esbjerg-api.onrender.com/openapi/v1.json) |
 | API-status | [Healthcheck](https://business-esbjerg-api.onrender.com/health) |
 
-Status pr. 14. december 2026: Kernefunktioner, clouddeployment og testpakker er leveret. .NET- og E2E-workflows er grønne på main, commit `7786c2f`. Lighthouse og gruppens resterende afleveringsbilag følges i [#23](https://github.com/R0botninj4/Business-Esbjerg-Absence-Resource-Planning/issues/23) og [#28](https://github.com/R0botninj4/Business-Esbjerg-Absence-Resource-Planning/issues/28).
+Status pr. 15. december 2026: Kernefunktioner, clouddeployment og testpakker er leveret. .NET- og E2E-workflows er grønne på main, commit `e5e54f1`. Den lokale kontrol samme dag bestod med 31 unit tests, 8 integrationstests og 2 E2E-forløb. Lighthouse er ikke gennemført, og manglende afleveringsmateriale er beskrevet i [#23](https://github.com/R0botninj4/Business-Esbjerg-Absence-Resource-Planning/issues/23) og [#28](https://github.com/R0botninj4/Business-Esbjerg-Absence-Resource-Planning/issues/28).
 
 ## Funktioner
 
@@ -280,21 +280,28 @@ Arbejdet følges i GitHub Issues og Projects med opdeling mellem backend, fronte
 | Stupidphoenix | PostgreSQL, databasearbejde og ferievalidering. |
 | Gruppen | Review, sammenhæng mellem delene og aflevering. |
 
-Den aktuelle arbejdsfordeling og status ses på [projektboardet](https://github.com/users/R0botninj4/projects/5). Den 14. december stod 53 opgaver Done, mens Lighthouse og afleveringsdokumentation stadig var In progress. Et link til det aktuelle board dokumenterer ikke tidligere udgaver. Originale billeder fra halvvejs og ved afslutning er endnu ikke vedlagt og følges i #28.
+Den aktuelle arbejdsfordeling og status kan ses uden login på det [offentlige projektboard](https://github.com/users/R0botninj4/projects/5). Gruppen har ikke gemt et boardbillede fra halvvejs. Det aktuelle offentlige board erstatter ikke den manglende historiske dokumentation.
+
+Nedenstående billeder viser boardet den 15. december 2026 før aflevering: 53 opgaver Done, dokumentationsopgaven In progress og Lighthouse i Backlog. De dokumenterer denne dato, ikke et tidligere tidspunkt.
+
+![Board før aflevering, 15. december 2026](docs/screenshots/board-2026-12-15.jpg)
+
+![Done og efterarbejde, 15. december 2026](docs/screenshots/board-done-2026-12-15.jpg)
 
 ## Bæredygtighed og Lighthouse
 
-Den samlede Lighthouse-før/efterundersøgelse er endnu ikke afsluttet og er efter gruppens ønske udskudt fra denne README-opdatering. Opgaven følges i [#23](https://github.com/R0botninj4/Business-Esbjerg-Absence-Resource-Planning/issues/23). Der er derfor ikke indsat nye scores eller opdigtede målinger.
+Gruppen har valgt ikke at gennemføre den samlede Lighthouse-før/efterundersøgelse. De krævede før-/efter-screenshots er derfor ikke leveret. Forbedringerne nedenfor er gennemført, men erstatter ikke dokumentationskravet i eksamensteksten. Manglen er registreret i [#23](https://github.com/R0botninj4/Business-Esbjerg-Absence-Resource-Planning/issues/23).
 
 PR #125/#126 tilføjer meta description, faste logodimensioner, tidligere indlæsning af fonte og pladsreservation under indlæsning. Indlæsningsbeskeder placeres uden at skubbe hele siden, og saldo-/periodevisning reserverer plads. Oprydningen i #112 fjernede også unødvendige opslag af medarbejdernes arbejdsplaner.
 
-Når målingen udføres, skal før og efter sammenlignes på samme side, med samme data, desktopindstillinger og produktionsmodus. Rapporter og billeder tilføjes derefter til README. Lighthouse viser performance og kvalitetsproblemer, men er ikke en direkte CO₂- eller energimåling. Automatisk dvale på Fly og Render begrænser samtidig den tid, hvor ubrugte webservere kører.
+En eventuel senere måling skal sammenligne samme side og data med samme desktopindstillinger og produktionsmodus. Lighthouse viser performance og kvalitetsproblemer, men er ikke en direkte CO₂- eller energimåling. Automatisk dvale på Fly og Render begrænser samtidig den tid, hvor ubrugte webservere kører.
 
 ## Kendte begrænsninger og videre arbejde
 
 - Cloudmiljøet er en midlertidig demo: Render-databasen udløber 13. januar 2027, API-opvågning kan tage cirka ét minut, og en API-genstart kan kræve nyt login. En permanent løsning kræver en plan for hosting, backup og vedvarende cookie-nøgler.
-- Lighthouse-eftermåling og originale boardbilleder mangler i afleveringsmaterialet (#23/#28).
+- Lighthouse-før/efterundersøgelsen er ikke gennemført, og boardbilledet fra halvvejs findes ikke. Daterede billeder af boardet før aflevering er vedlagt (#23/#28).
 - Periodeoversigten viser kun den nyeste udløbne periode med restsaldo. Backendens separate saldo for uge 1–4 og uge 5 vises endnu ikke i frontendtabellen (#96).
+- Medarbejderoversigtens felt for samlet hovedferiestatus viser stadig en pladsholdertekst. Ansøgningssiden viser hovedferiestatus for den enkelte ansøgning.
 - Hovedferieklassifikation og varslingsvalidering er implementeret. Generel håndtering af alle aftalte undtagelser er ikke dokumenteret som leveret i #110.
 - Mere test af samtidige afgørelser, øvrige browserflows og komplekse historiske datasæt er muligt viderearbejde. De aftalte testleverancer er afsluttet inden for deres beskrevne omfang.
 - Lazy loading pr. rolle, lokal fonthosting og layoutskift på øvrige sider er mulige optimeringer.
@@ -309,9 +316,25 @@ Der har også været direkte AI-redigering i Codex i dette repository. I den dok
 
 | Anvendelse | Oplysning |
 | --- | --- |
-| Kode | AI-forslag og direkte ændringer, herunder eksemplerne ovenfor. Deploymentarbejdet i #128/#129 omfatter også Client/Dockerfile, Client/fly.toml, Client/src/index.ts, server/Dockerfile, server/Api/Program.cs og scripts/cloud.ps1. Den samlede filoversigt for alle gruppemedlemmers AI-bidrag er endnu ikke færdiggjort. |
-| Feedback | Codex er brugt til at sammenholde kode, krav, PR-status og backlog samt påpege manglende frontendtilkobling og dokumentation. Øvrige medlemmers brug af AI-feedback er ikke oplyst. |
+| Kode | AI-forslag og direkte ændringer, herunder eksemplerne ovenfor. Deploymentarbejdet i #128/#129 omfatter også Client/Dockerfile, Client/fly.toml, Client/src/index.ts, server/Dockerfile, server/Api/Program.cs og scripts/cloud.ps1. Gruppen har ikke oplyst yderligere filer eller områder ud over disse og hjælpen til board, Fly og Render. Der findes ikke en fuldstændig registrering pr. kodeforslag; eksemplerne er dokumenterede bidrag, ikke en garanti for en udtømmende historik. |
+| Feedback | Codex og Claude har læst README og kode for at finde mangler. Codex er også brugt til at sammenholde kode, krav, PR-status og backlog samt påpege manglende frontendtilkobling og dokumentation. Gruppen har ikke en præcis log over al feedback, fejlfortolkning eller rettelsesforslag. |
 | Brainstorming | Gruppen har ikke brugt AI til brainstorming. AI har hjulpet med at formulere issues; dette er beskrevet under tekst. |
-| Tekst | AI har formuleret issue-/backlogtekster, PR-beskrivelser og denne README på baggrund af kode og opgavekrav. |
+| Tekst | AI har formuleret issue-/backlogtekster, PR-beskrivelser, denne README og docs/kontrol-2026-12-15.md på baggrund af kode, opgavekrav, gruppens oplysninger og de observerede testresultater. |
 
-Før aflevering skal gruppen kontrollere og supplere redegørelsen med øvrige berørte filer og deres egen brug af feedback. Gruppen har ansvaret for den afleverede kode og skal kunne forklare løsningen og dens begrænsninger ved eksamen.
+Redegørelsen bygger på gruppens oplysninger og dokumenterede ændringer. Gruppen har ansvaret for den afleverede kode og skal kunne forklare løsningen og dens begrænsninger ved eksamen.
+
+## Aflevering og danske eksamensdatoer
+
+Datoerne nedenfor er oplyst af gruppen fra semesterplanen. Den individuelle placering inden for de angivne eksamensdage fremgår af skolens eksamensplan.
+
+| Aktivitet | Dato |
+| --- | --- |
+| Aflevering af repository-link på WISEflow | Onsdag 16. december 2026 kl. 12.00 |
+| Dansk Systems Development II | 6.–7. januar 2027 |
+| Dansk Programming II + CDS | 11.–12. januar 2027 |
+
+Den oplyste databaseudløbsdato 13. januar 2027 ligger efter disse eksamensdage. Gruppen skal fortsat sikre, at demoen er tilgængelig på den individuelle eksamensdag og bevare en databaseeksport.
+
+## Manuel kontrol før aflevering
+
+Den 15. december 2026 blev centrale flows gennemgået i browser med lokale testdata adskilt fra den offentlige demo. Resultater og afgrænsning findes i [kontrolrapporten](docs/kontrol-2026-12-15.md). Gruppen havde ikke selv oplyst yderligere kendte fejl. Kontrollen fandt pladsholderen for samlet hovedferiestatus, som er anført ovenfor. En bred kontrol er ikke en garanti for, at alle mulige forløb er fejlfri.
