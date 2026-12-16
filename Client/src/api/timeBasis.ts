@@ -18,6 +18,11 @@ export type TimeBasisPeriod = {
     attentionReasons: string[];
     employmentEndDates: string[];
     weekSplitUnavailableReason: string | null;
+    hasSeparateWeekBalances: boolean;
+    firstFourWeeksDays: number | null;
+    fifthWeekDays: number | null;
+    firstFourWeeksHours: number | null;
+    fifthWeekHours: number | null;
 };
 
 export async function getTimeBasis(userId: string, date: string) {

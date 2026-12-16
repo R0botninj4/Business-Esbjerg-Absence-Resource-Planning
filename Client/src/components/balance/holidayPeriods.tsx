@@ -72,15 +72,7 @@ export function HolidayPeriods({ userId, forAccounting = false }: Props) {
     if (error) return <p role="alert" className="text-red">{error}</p>;
     if (!periods) return <p role="status">Loading holiday periods...</p>;
 
-    let lastExpired: TimeBasisPeriod | undefined = undefined;
-    for (const period of periods) {
-        if (period.isExpired && Number(period.balance.hours) > 0) {
-            if (!lastExpired || period.expiryDate > lastExpired.expiryDate) {
-                lastExpired = period;
-            }
-        }
-    }
-    const shown = periods.filter(p => !p.isExpired || p === lastExpired);
+    const shown = periods.filter(period => !period.isExpired || Number(period.balance.hours) > 0);
 
     const warnings: string[] = [];
     for (const period of shown) {
@@ -125,6 +117,14 @@ export function HolidayPeriods({ userId, forAccounting = false }: Props) {
                                 <td className={status === "Expires soon" ? "font-semibold text-orange" : ""}>{formatDateText(period.expiryDate)}</td>
                                 <td className="text-right">
                                     {formatHours(period.balance.hours)}
+                                    <span className="block text-xs text-slate">{Number(period.remainingDays).toFixed(2)} days</span>
+                                    {period.balance.account === 1 && period.hasSeparateWeekBalances && (
+                                        <div className="text-xs text-slate">
+                                            <p>Week 1–4: {formatHours(period.firstFourWeeksHours ?? 0)} ({Number(period.firstFourWeeksDays ?? 0).toFixed(2)} days)</p>
+                                            <p>Week 5: {formatHours(period.fifthWeekHours ?? 0)} ({Number(period.fifthWeekDays ?? 0).toFixed(2)} days)</p>
+                                        </div>
+                                    )}
+                                    {period.weekSplitUnavailableReason && <span className="block text-xs text-orange">Historical week split is incomplete. Accounting must check the opening balance.</span>}
                                     {transferred !== 0 && <span className="block text-xs text-slate">incl. {formatHours(transferred)} transferred</span>}
                                 </td>
                                 <td className="text-right">
@@ -138,7 +138,7 @@ export function HolidayPeriods({ userId, forAccounting = false }: Props) {
             )}
 
             {forAccounting && shown.some(p => p.weekSplitUnavailableReason) && (
-                <p className="text-sm text-slate mt-3">Week 1–5 is kept as one balance, so the remaining hours can't be split between week 1–4 and the 5th week.</p>
+                <p className="text-sm text-slate mt-3">Some historical adjustments have no documented week split. Register the missing allocation before using it for settlement or transfer.</p>
             )}
         </div>
     );

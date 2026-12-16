@@ -66,6 +66,29 @@ public class HolidayTests
         var restored = await employee.GetFromJsonAsync<HolidayBalanceResult>(balancePath);
         Assert.NotNull(restored);
         Assert.Equal(before.WeeksOneToFiveHours, restored.WeeksOneToFiveHours);
+
+        // To sammenhængende ansøgninger skal tilsammen kunne være hovedferie.
+        var summer = new DateOnly(DateTime.Today.Year + 1, 7, 1);
+        while (summer.DayOfWeek != DayOfWeek.Monday) summer = summer.AddDays(1);
+        using var firstWeek = await employee.PostAsJsonAsync("/api/holiday-requests",
+            new { account = 1, startDate = summer, endDate = summer.AddDays(4) });
+        var firstBooking = await ReadRequest(firstWeek, HttpStatusCode.Created);
+        using var nextWeeks = await employee.PostAsJsonAsync("/api/holiday-requests",
+            new { account = 1, startDate = summer.AddDays(7), endDate = summer.AddDays(18) });
+        var nextBooking = await ReadRequest(nextWeeks, HttpStatusCode.Created);
+        foreach (var booking in new[] { firstBooking, nextBooking })
+        {
+            using var approval = await accounting.PostAsJsonAsync($"/api/holiday-requests/{booking.Id}/decision",
+                new { approve = true, comment = "" });
+            await ReadRequest(approval);
+        }
+        var overview = await employee.GetFromJsonAsync<MainHolidayOverview>(
+            $"/api/holiday-requests/main-holiday?year={summer.Year}");
+        Assert.NotNull(overview);
+        var mainHoliday = Assert.Single(overview.Approved);
+        Assert.Equal(summer, mainHoliday.StartDate);
+        Assert.Equal(summer.AddDays(18), mainHoliday.EndDate);
+
     }
 
     [Fact]

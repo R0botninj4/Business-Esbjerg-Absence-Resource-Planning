@@ -50,7 +50,7 @@ export function MainHoliday({ requests }: Props) {
                 </select>
             </label>
             <p className="text-sm text-slate mb-3">
-                Bookings in the selected main holiday year. Separate requests are shown individually.
+                Continuous holiday in the selected year. Adjacent requests with the same saved rules are combined.
             </p>
 
             {error && (
@@ -71,17 +71,17 @@ export function MainHoliday({ requests }: Props) {
                         </p>
                     )}
                     <p className="font-semibold">
-                        {data.approved.length > 0 ? "Approved main holiday bookings" : "No approved main holiday booking found"}
+                        {data.approved.length > 0 ? "Approved main holiday periods" : "No approved continuous main holiday found"}
                     </p>
                     {data.approved.map(booking => (
-                        <Booking key={booking.requestId} booking={booking} />
+                        <Booking key={booking.requestId + booking.startDate} booking={booking} />
                     ))}
 
                     {data.pending.length > 0 && (
                         <div className="mt-3">
                             <p className="font-semibold">Awaiting approval</p>
                             {data.pending.map(booking => (
-                                <Booking key={booking.requestId} booking={booking} />
+                                <Booking key={booking.requestId + booking.startDate} booking={booking} />
                             ))}
                         </div>
                     )}

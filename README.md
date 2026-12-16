@@ -140,11 +140,16 @@ Vi har fjernet unødvendige API-kald, ændret fontindlæsning og gjort siden mer
 
 **Hvorfor den er lav:** Siden er lille. Den består af en minificeret JavaScript- og CSS-fil, har ingen billeder ud over logoet og ingen video eller tracking-scripts. Kun login-siden kunne testes, fordi de andre sider kræver login.
 
+## Hovedferie og ferieperioder
+
+Hovedferieoversigten samler sammenhængende ansøgninger med samme gemte regelversion. En weekend mellem to bookinger bryder ikke perioden; en hverdag uden registreret ferie gør. Godkendt og afventende ferie vurderes hver for sig. Annulleret ferie tæller ikke med, mens en afventende annullering fortsat tæller indtil afgørelse. Oversigten anvender den gemte regelversions længde og hovedferievindue og ændrer ingen tidligere godkendelser.
+
+Ansøgninger kontrolleres med de daterede regler for hovedferie og varsel. Uge 6 er undtaget fra hovedferievarslet. Kort restferie giver en advarsel om femdagesblokke. Sygdom og andre feriehindringer behandles særskilt med dokumentation og afgørelse; arbejdsgiverændringer af uge 6 kræver en begrundelse og bekræftede ekstraordinære omstændigheder. Detaljer om historiske regelversioner bevares i databasen.
+
+Periodeoversigten viser alle udløbne perioder med positiv restsaldo samt aktive og kommende perioder. Resten vises i timer og dage; uge 1–4 og uge 5 vises separat, når det historiske grundlag findes. Manglende fordeling på gamle startsaldi markeres i stedet for at opfinde en fordeling. Systemejeren kan supplere den dokumenterede fordeling gennem API'et.
+
 ## Kendte mangler og videre arbejde
 
-- Hovedferieoversigten vurderer bookinger hver for sig og viser afventende ferie separat. Flere korte ansøgninger bliver ikke lagt sammen til én hovedferie.
-- Periodeoversigten viser kun den nyeste udløbne periode med restsaldo og viser ikke backendens separate saldo for uge 1–4 og uge 5.
-- Vi har ikke dokumenteret en løsning til alle casens undtagelser om hovedferie og varsling.
 - Boardbilledet fra halvvejs mangler.
 - Vi ville gerne teste flere samtidige handlinger og browserflows og forbedre hosting, backup og login efter servergenstart.
 
