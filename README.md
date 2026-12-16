@@ -1,8 +1,8 @@
 # Business Esbjerg – Absence Resource Planning
 
-Et ferieplanlægningssystem til Business Esbjerg, udviklet som eksamensprojekt på datamatikeruddannelsens 3. semester. Medarbejdere kan ansøge om ferie, følge deres saldo og se kollegers planlagte ferie. Regnskabet behandler ansøgninger, og systemejeren administrerer medarbejdere, arbejdsplaner og ferieregler.
+Vi har lavet et ferieplanlægningssystem til Business Esbjerg som vores eksamensprojekt på 3. semester på datamatikeruddannelsen. Medarbejderne kan søge ferie, se deres saldo og se, hvornår deres kolleger holder ferie. Regnskabet godkender eller afviser ansøgninger, og systemejeren kan oprette medarbejdere og ændre regler.
 
-Grundlaget er **Case Details** og **Case Details Clarifications From Status Meetings November 16th**. Afklaringerne har forrang ved ændrede krav. Ferie opbevares i timer, men retten til feriedage bevares ved ændringer i arbejdstiden. Alle beløb og økonomisk afregning håndteres af det eksterne lønsystem.
+Vi har fulgt **Case Details** og afklaringerne fra statusmødet den 16. november. Når de to tekster siger noget forskelligt, har vi fulgt afklaringerne. Systemet regner ferie i timer. Hvis en medarbejder skifter arbejdstid, beholder de samme antal feriedage, mens timerne bliver regnet om. Løn og penge bliver håndteret i lønsystemet.
 
 ## Links og status
 
@@ -33,9 +33,9 @@ Status pr. 15. december 2026: Kernefunktioner, clouddeployment og testpakker er 
 - Regnskabets begrundede flytning eller aflysning af fremtidig godkendt uge 6 under ekstraordinære omstændigheder. Startet ferie må ikke afbrydes.
 - Oversigt over ferieperioder, udløb og tidsgrundlag ved fratræden eller feriehindring.
 
-## Arkitektur og teknologier
+## Sådan er systemet bygget
 
-Løsningen består af en selvstændig React-klient og en .NET Web API-server. Klienten kalder API'et over HTTP, og API'et læser og skriver PostgreSQL gennem Linq2DB. Klienten har ingen direkte databaseadgang.
+Vi har delt systemet op i en React-frontend og et .NET Web API. Frontend kalder API'et, som henter og gemmer data i PostgreSQL gennem Linq2DB. Frontend taler altså med API'et og ikke direkte med databasen.
 
 | Del | Teknologi og ansvar |
 | --- | --- |
@@ -62,11 +62,11 @@ server/
 e2e/            Playwright-tests, testdata og isoleret testopsætning
 ```
 
-API-kald er samlet i klientens api-mappe. Api.ts er genereret fra OpenAPI. De øvrige API-filer giver sider og komponenter navngivne funktioner til de enkelte forløb.
+Vi har samlet API-kaldene i frontendens api-mappe. Api.ts er genereret med swagger-typescript-api ud fra OpenAPI. De andre filer i mappen indeholder de funktioner, som siderne bruger til at hente og gemme data.
 
-## Lokal opstart
+## Kør projektet lokalt
 
-Installér Git, .NET 10 SDK, Bun og Docker med Docker Compose. E2E-tests kræver også Node.js; CI bruger Node 26 og Bun 1.3.14. Kommandoerne nedenfor køres i PowerShell fra projektroden.
+Du skal have Git, .NET 10 SDK, Bun og Docker med Docker Compose installeret. Hvis du vil køre E2E-tests, skal du også have Node.js. I GitHub Actions bruger vi Node 26 og Bun 1.3.14. Kør kommandoerne i PowerShell fra projektets mappe.
 
 ```powershell
 git clone https://github.com/R0botninj4/Business-Esbjerg-Absence-Resource-Planning.git
@@ -75,7 +75,7 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-Startscriptet starter PostgreSQL-containeren, installerer klientens afhængigheder og starter API og frontend, hvis de ikke allerede kører. Docker Desktop skal være tilgængelig. Hvis automatisk Docker-opstart ikke understøttes på din maskine, åbnes Docker manuelt først.
+Startscriptet sørger for databasen i Docker, installerer det, frontend skal bruge, og starter API og frontend. Hvis Docker ikke starter automatisk, skal du åbne Docker Desktop først.
 
 | Lokal tjeneste | Adresse |
 | --- | --- |
@@ -84,11 +84,11 @@ Startscriptet starter PostgreSQL-containeren, installerer klientens afhængighed
 | OpenAPI | [http://localhost:5159/openapi/v1.json](http://localhost:5159/openapi/v1.json) |
 | PostgreSQL | localhost:5432, database business_esbjerg |
 
-Ctrl+C stopper processerne startet af scriptet. Databasen og dens Docker-volume bevares. API'et anvender migration 001–014 ved opstart og registrerer dem i schema_migrations. Migrering er beskyttet mod samtidige kørsler.
+Du kan stoppe programmet med Ctrl+C. Data bliver gemt i Docker, så de stadig er der næste gang. API'et kører migration 001–014 ved opstart og gemmer, hvilke der er kørt, i schema_migrations. Der er også en lås, så to opstarter ikke kører migrationerne samtidig.
 
 ### Første login
 
-En tom database får ikke en adminkonto uden konfiguration. Før første opstart kan følgende sættes i samme terminal:
+Hvis databasen er tom, skal du først vælge en adminmail og en adgangskode. Sæt dem i samme terminal, som du starter projektet fra:
 
 ```powershell
 $env:SeedAdminEmail = Read-Host "Lokal admin-e-mail"
@@ -100,7 +100,7 @@ Eksemplet kræver PowerShell 7 til -MaskInput. Admin og Accounting kan oprettes 
 
 Log ind i klienten. Opret medarbejder og arbejdsplan samt en gældende ferieregel og relevante kalenderdatoer, før ferieflowet afprøves. Der er presets med og uden uge 6. Standardplanen er 08.00–15.30 mandag–torsdag og 08.00–15.00 fredag, i alt 37 timer.
 
-### Valgfri demodata
+### Demodata
 
 [reset-demo.ps1](reset-demo.ps1) **sletter alle eksisterende data i projektets lokale Docker-database** og opretter demoopsætningen. Brug det kun til en lokal database, hvis indhold må erstattes:
 
@@ -123,7 +123,7 @@ Scriptet oplyser demo-login og afviser en ekstern Docker-forbindelse. Det ændre
 | API_URL | Frontendserverens API-adresse; standard er http://localhost:5159. |
 | PORT | Frontendens port; E2E bruger 3001. |
 
-Hvis databaseadgangskoden ændres, skal API'ets forbindelsesstreng svare til den. En ændret Compose-variabel ændrer ikke i sig selv adgangskoden i en allerede initialiseret database. Produktionshemmeligheder skal sættes via hostingmiljøets konfiguration eller secret store og må ikke committes.
+Hvis du ændrer databasens adgangskode, skal du også ændre API'ets forbindelsesstreng. Det er ikke nok bare at ændre Compose-variablen, hvis databasen allerede er oprettet. Adgangskoder til cloudmiljøet ligger i hostingens miljøvariabler og skal ikke ind i Git.
 
 ### Build og API-generering
 
@@ -139,13 +139,13 @@ Set-Location ..
 
 Klientbuildet skrives til Client/dist. Client har desuden bun run start til produktionsmodus. Den deployede frontend starter Bun med `src/index.ts` og `NODE_ENV=production` via Client/Dockerfile. Den serverer React-klienten og videresender API-kald.
 
-## Clouddeployment og drift
+## Den online version
 
 ```text
 Browser → Fly.io: frontend og /api-proxy → Render: .NET API → Render: PostgreSQL
 ```
 
-Frontend er projektets eneste app på Fly.io. API og database ligger på Render i Frankfurt. Den tidligere Fly-database, dens lager og Fly-API'et er slettet. Fly-apps fra andre skoleprojekter er ikke en del af denne løsning.
+Vi har frontend på Fly.io og API og database på Render. API og database lå først på Fly, men vi flyttede dem til Render for at spare på udgifterne. Den gamle Fly-database og det gamle API er slettet.
 
 | Tjeneste | Opsætning |
 | --- | --- |
@@ -153,11 +153,11 @@ Frontend er projektets eneste app på Fly.io. API og database ligger på Render 
 | API | Render Free Web Service, Docker, branch main, rodmappe server, Dockerfile ./Dockerfile, port 10000 og healthcheck /health. |
 | Database | Render Free PostgreSQL 18, Frankfurt, 1 GB lager. Forbindelsen gives til API'et som ConnectionStrings__Default. |
 
-Databasen blev flyttet 14. december 2026. Alle 18 tabellers rækkeantal blev sammenlignet med backupen. Login med alle tre roller, den eksisterende godkendte ferie på 7,50 timer, saldo, logout og OpenAPI er kontrolleret gennem den offentlige frontend. Kontrolgrundlaget findes i [#20](https://github.com/R0botninj4/Business-Esbjerg-Absence-Resource-Planning/issues/20) og [PR #129](https://github.com/R0botninj4/Business-Esbjerg-Absence-Resource-Planning/pull/129).
+Vi flyttede databasen den 14. december 2026 og tjekkede, at antallet af rækker i alle 18 tabeller passede med backupen. Vi tjekkede også login med alle tre roller, en godkendt ferie på 7,50 timer, saldo, logout og OpenAPI gennem den online frontend. Det er beskrevet i [#20](https://github.com/R0botninj4/Business-Esbjerg-Absence-Resource-Planning/issues/20) og [PR #129](https://github.com/R0botninj4/Business-Esbjerg-Absence-Resource-Planning/pull/129).
 
 ### Åbn, start og stop
 
-Åbn klientlinket øverst i README. Normalt skal der ikke køres en kommando: Fly-frontenden stopper automatisk ved inaktivitet og starter ved næste besøg. Render-API'et sover efter 15 minutters inaktivitet og kan tage cirka ét minut om at vågne. Frontendens proxy venter op til 120 sekunder. Databasen bevarer data, når frontend og API sover.
+Du kan åbne programmet med linket øverst. Både frontend og API kan gå i dvale, når de ikke bliver brugt. De starter igen ved et besøg, men API'et kan bruge omkring et minut på at vågne. Frontend venter derfor op til 120 sekunder på et svar. Data bliver stadig gemt, selv om serverne sover.
 
 Hvis frontend er stoppet manuelt med scriptet, startes den igen fra projektroden med en konto, der har adgang til Fly-appen:
 
@@ -173,7 +173,7 @@ Manuelt stop slår også automatisk opstart fra, så et besøg ikke tænder fron
 .\scripts\cloud.ps1 stop
 ```
 
-Scriptet styrer kun Fly-frontenden. API og database på Render bliver ikke stoppet af det. Fly-lager kan fortsat koste penge, når en maskine er stoppet. Render Free har forbrugsgrænser; se [Render Free](https://render.com/docs/free).
+Scriptet starter og stopper kun frontend på Fly. Det stopper ikke API eller database på Render. Der kan stadig være udgifter til Fly-lager, selv om en maskine er stoppet. Render Free har også nogle grænser; se [Render Free](https://render.com/docs/free).
 
 ### Opdatér den deployede kode
 
@@ -183,7 +183,7 @@ Frontend deployes fra projektroden. Docker Desktop skal køre, når der bygges l
 fly deploy ./Client --local-only --ha=false
 ```
 
-API'et bygges på Render fra det offentlige GitHub-repository. Efter merge til main vælges **Manual Deploy → Deploy latest commit** på API'ets Render-side. Render bygger server/Dockerfile og kører `dotnet Api.dll`. SQL-migrationerne udføres ved API-opstart. Et merge til GitHub er ikke i sig selv dokumentation for, at den nye version er deployet.
+API'et bygges på Render fra det offentlige GitHub-repository. Efter merge til main vælges **Manual Deploy → Deploy latest commit** på API'ets Render-side. Render bygger server/Dockerfile og kører `dotnet Api.dll`. SQL-migrationerne udføres ved API-opstart. Den nye kode er først online, når den også er deployet. Det er ikke nok at merge den på GitHub.
 
 Produktionsmiljøet bruger Production, ASPNETCORE_HTTP_PORTS=10000 og ASPNETCORE_FORWARDEDHEADERS_ENABLED=true. Databaseforbindelsen ligger i Render-miljøvariablen ConnectionStrings__Default og bruger SSL Mode=VerifyFull. Frontendens API_URL er den offentlige Render-API-adresse. Ingen forbindelsesstrenge, passwords eller databasebackups skal lægges i repositoryet.
 
@@ -193,11 +193,11 @@ Cloud-databasen er separat fra den lokale Docker-database. Cloud-kontiene er dem
 
 API'ets cookie-nøgler ligger på Render-instansens midlertidige filsystem. En genstart eller opvågning kan derfor kræve nyt login. Det sletter ikke konti, ansøgninger eller saldi.
 
-**Den nuværende Render-database udløber 13. januar 2027 kl. 11.04 dansk tid.** Datoen er aflæst på Render ved oprettelsen. Før udløb skal data eksporteres med PostgreSQL-værktøjer som pg_dump og flyttes til en ny database, eller hostingplanen skal ændres. Derefter opdateres API'ets secret, og login samt ferieflow kontrolleres igen. Render-databasens 30-dages periode fortsætter, selv om frontend og API ikke bruges. Gratisopsætningen er en midlertidig eksamensdemo.
+**Den nuværende Render-database udløber 13. januar 2027 kl. 11.04 dansk tid.** Datoen er aflæst på Render ved oprettelsen. Før udløb skal data eksporteres med PostgreSQL-værktøjer som pg_dump og flyttes til en ny database, eller hostingplanen skal ændres. Derefter opdateres API'ets secret, og login samt ferieflow kontrolleres igen. Render-databasens 30-dages periode fortsætter, selv om frontend og API ikke bruges. Vi bruger gratisopsætningen som en midlertidig demo til eksamen.
 
-## Sikkerhed og adgangspolitik
+## Login og hvem der har adgang til hvad
 
-Serveren håndhæver roller og ejerskab. Klientens route guards og menupunkter styrer brugerfladen og erstatter ikke autorisation i API'et. Manglende login afvises, og en medarbejder må ikke læse en anden medarbejders private saldo eller ansøgning.
+Vi tjekker adgang i API'et. Frontend viser kun de sider, som passer til brugerens rolle, men det er API'et, der afgør, om et kald er tilladt. En medarbejder må for eksempel kun se sin egen saldo og sine egne ansøgninger.
 
 | Område | Employee | Accounting | Admin / systemejer |
 | --- | --- | --- | --- |
@@ -218,9 +218,9 @@ Adgangskoder hashes med ASP.NET Cores `PasswordHasher<User>` og returneres ikke 
 
 Klienten sender API-kald gennem sin server på samme origin. Browseren behøver derfor ikke direkte adgang til Render eller en åben CORS-politik. Cloudadresserne bruger HTTPS, og produktionscookien er Secure og HttpOnly. Render terminerer HTTPS foran API'et; forwarded headers fortæller API'et om den oprindelige forbindelse. Databaseforbindelsen bruger TLS med certifikatkontrol. OpenAPI og Swagger UI er tilgængelige i både Development og Production; API'ets forretningsendpoints kræver fortsat deres egne rettigheder.
 
-## Beregninger og historik
+## Ferieberegning og historik
 
-Ferie føres på separate konti for uge 1–5 og uge 6 og vises i timer med to decimaler. Hver dags timeforbrug følger den gældende arbejdsplan og kalender. Ansættelser, arbejdsplaner og regler har daterede perioder, så nye regler ikke omskriver tidligere aktiviteter.
+Vi holder uge 1–5 og uge 6 adskilt og viser timer med to decimaler. Hvor mange timer en feriedag bruger, afhænger af medarbejderens plan på den dato. Vi gemmer perioder og gamle versioner af planer og regler, så en ny regel ikke ændrer gamle beregninger.
 
 Optjening køres af API'ets baggrundsarbejde ved opstart og derefter hvert minut. Saldoopslag kan også indhente manglende optjening. Prognoser beregner fremtidige værdier uden at oprette optjeningsposteringer. Første regelversion afgrænser systemets optjeningsgrundlag; ældre ferie registreres med dokumenteret startsaldo.
 
@@ -228,7 +228,7 @@ Ved ændret arbejdstid bevares feriedagværdien, mens timer omregnes. Godkendels
 
 ## Teststrategi og resultater
 
-Vi har primært arbejdet efter **test-last (TL)**: Vi implementerede funktioner og regler og samlede derefter testarbejdet som efterarbejde. Tests er fordelt på tre niveauer, så beregninger, samarbejdet med databasen og brugerens browserforløb kontrolleres hver for sig.
+Vi har primært brugt **test-last (TL)**. Vi lavede funktionerne først og skrev de automatiserede tests bagefter. Vi har unit tests til beregningerne, integrationstests til API og database og E2E-tests til brugerens vej gennem programmet.
 
 | Testtype | Leveret omfang | Hvad der kontrolleres |
 | --- | --- | --- |
@@ -236,7 +236,7 @@ Vi har primært arbejdet efter **test-last (TL)**: Vi implementerede funktioner 
 | Integrationstests, #11/#123 | 8 tests | Login/logout, 401/403, egne/andres saldi, ansøgning/godkendelse/annullering, reservation/frigivelse, gentagen bogføring, prognose uden posteringer og migration med bevarede brugerdata. |
 | E2E-tests, #14/#124 | 2 browserforløb | Admin-login/logout og medarbejderansøgning med regnskabets kommentar/godkendelse samt gemt status efter genindlæsning. |
 
-Antallene beskriver de leverede tests og tidligere grønne kørsler. Den aktuelle kørselsstatus findes i GitHub Actions. Testpakken er afgrænset til de aftalte kerneforløb; den dokumenterer ikke alle kombinationer, samtidighedssituationer eller hele den tidligere udvidede testliste. E2E-testen kontrollerer ikke alle saldotal eller annullering; reservation og frigivelse kontrolleres i integrationstesten.
+Testene har bestået, og de seneste resultater kan ses i GitHub Actions. Vi har valgt at teste de centrale beregninger og flows. Det betyder ikke, at alle tænkelige situationer er testet. E2E-testen tjekker for eksempel godkendelsen og den gemte kommentar, mens integrationstesten tjekker reservation og frigivelse af timer.
 
 ### Kør backendtests
 
@@ -271,7 +271,7 @@ Playwright starter API på 5160 og frontend på 3001 mod den separate database h
 
 ## Arbejdsproces og projektboard
 
-Arbejdet følges i GitHub Issues og Projects med opdeling mellem backend, frontend, database og fælles aflevering. Ændringer afleveres gennem branches og pull requests, hvor review og testresultater indgår før merge. Færdige funktionsopgaver står Done, mens tests og dokumentation følges særskilt under #97.
+Vi har brugt GitHub Issues og Projects til at holde styr på opgaverne. Vi har delt arbejdet mellem backend, frontend og database og brugt branches og pull requests til ændringer. Vi har brugt reviews og GitHub Actions, når kode skulle merges. Tests og dokumentation blev samlet som efterarbejde under #97.
 
 | Person | Primært ansvar |
 | --- | --- |
@@ -280,9 +280,9 @@ Arbejdet følges i GitHub Issues og Projects med opdeling mellem backend, fronte
 | Stupidphoenix | PostgreSQL, databasearbejde og ferievalidering. |
 | Alle tre | Review, sammenhæng mellem delene og aflevering. |
 
-Den aktuelle arbejdsfordeling og status kan ses uden login på det [offentlige projektboard](https://github.com/users/R0botninj4/projects/5). Vi har ikke gemt et boardbillede fra halvvejs. Det aktuelle offentlige board erstatter ikke den manglende historiske dokumentation.
+Du kan se vores opgaver og status uden login på det [offentlige projektboard](https://github.com/users/R0botninj4/projects/5). Vi har ikke gemt et boardbillede fra halvvejs. Boardet viser, hvor vi er nu, men ikke hvordan det så ud halvvejs.
 
-Nedenstående billeder viser boardet den 15. december 2026 før aflevering: 53 opgaver Done, dokumentationsopgaven In progress og Lighthouse i Backlog. De dokumenterer denne dato, ikke et tidligere tidspunkt.
+Her er billeder af boardet fra den 15. december 2026. På det tidspunkt stod 53 opgaver i Done, dokumentationen i In progress og Lighthouse i Backlog.
 
 ![Board før aflevering, 15. december 2026](docs/screenshots/board-2026-12-15.jpg)
 
@@ -290,42 +290,42 @@ Nedenstående billeder viser boardet den 15. december 2026 før aflevering: 53 o
 
 ## Bæredygtighed og Lighthouse
 
-Vi har valgt ikke at gennemføre den samlede Lighthouse-før/efterundersøgelse. De krævede før-/efter-screenshots er derfor ikke leveret. Forbedringerne nedenfor er gennemført, men erstatter ikke dokumentationskravet i eksamensteksten. Manglen er registreret i [#23](https://github.com/R0botninj4/Business-Esbjerg-Absence-Resource-Planning/issues/23).
+Vi har lavet nogle forbedringer af frontend, men vi har ikke lavet en samlet Lighthouse-måling før og efter. Vi mangler derfor de screenshots, som opgaven kræver. Det står også i [#23](https://github.com/R0botninj4/Business-Esbjerg-Absence-Resource-Planning/issues/23).
 
-PR #125/#126 tilføjer meta description, faste logodimensioner, tidligere indlæsning af fonte og pladsreservation under indlæsning. Indlæsningsbeskeder placeres uden at skubbe hele siden, og saldo-/periodevisning reserverer plads. Oprydningen i #112 fjernede også unødvendige opslag af medarbejdernes arbejdsplaner.
+Vi har blandt andet givet logoet en fast størrelse, ændret indlæsningen af fonte og sørget for, at siden hopper mindre, mens data bliver hentet (#125/#126). Vi har også fjernet unødvendige kald efter arbejdsplaner (#112).
 
-En eventuel senere måling skal sammenligne samme side og data med samme desktopindstillinger og produktionsmodus. Lighthouse viser performance og kvalitetsproblemer, men er ikke en direkte CO₂- eller energimåling. Automatisk dvale på Fly og Render begrænser samtidig den tid, hvor ubrugte webservere kører.
+Hvis vi arbejder videre med det, vil vi måle den samme side under de samme forhold før og efter ændringerne. Lighthouse kan vise problemer med performance, men måler ikke direkte strømforbrug eller CO₂. Vi bruger også automatisk dvale på Fly og Render, så serverne ikke kører hele tiden uden at blive brugt.
 
-## Kendte begrænsninger og videre arbejde
+## Det vi mangler og gerne ville arbejde videre med
 
-- Cloudmiljøet er en midlertidig demo: Render-databasen udløber 13. januar 2027, API-opvågning kan tage cirka ét minut, og en API-genstart kan kræve nyt login. En permanent løsning kræver en plan for hosting, backup og vedvarende cookie-nøgler.
+- Den online version er en midlertidig demo: Render-databasen udløber 13. januar 2027, API-opvågning kan tage cirka ét minut, og en API-genstart kan kræve nyt login. Hvis systemet skulle bruges fast, skulle vi have mere stabil hosting, backup og gemme cookie-nøglerne mellem genstarter.
 - Lighthouse-før/efterundersøgelsen er ikke gennemført, og boardbilledet fra halvvejs findes ikke. Daterede billeder af boardet før aflevering er vedlagt (#23/#28).
 - Periodeoversigten viser kun den nyeste udløbne periode med restsaldo. Backendens separate saldo for uge 1–4 og uge 5 vises endnu ikke i frontendtabellen (#96).
 - Medarbejderoversigtens felt for samlet hovedferiestatus viser stadig en pladsholdertekst. Ansøgningssiden viser hovedferiestatus for den enkelte ansøgning.
-- Hovedferieklassifikation og varslingsvalidering er implementeret. Generel håndtering af alle aftalte undtagelser er ikke dokumenteret som leveret i #110.
-- Mere test af samtidige afgørelser, øvrige browserflows og komplekse historiske datasæt er muligt viderearbejde. De aftalte testleverancer er afsluttet inden for deres beskrevne omfang.
-- Lazy loading pr. rolle, lokal fonthosting og layoutskift på øvrige sider er mulige optimeringer.
+- Hovedferieklassifikation og varslingsvalidering er implementeret. Vi har ikke dokumenteret en løsning til alle undtagelserne i casen (#110).
+- Vi ville gerne teste flere situationer, blandt andet flere godkendelser på samme tid, flere browserflows og mere kompliceret historik.
+- Vi kunne også indlæse sider efter behov, lægge fonte lokalt og arbejde videre med at få siderne til at hoppe mindre under indlæsning.
 - Tredjepartslogin er udskudt, fordi Business Esbjerg skal autorisere integrationen. Det er ifølge caseafklaringerne ikke et aktuelt eksamenskrav. Eksterne e-mailnotifikationer er heller ikke påkrævet.
 - Timelønnedes FerieKonto og beløbsberegninger ligger uden for løsningens aftalte omfang.
 
 ## Brug af AI
 
-Vi har brugt AI til at forstå regler og kode, få kodeforslag, gennemgå fejl og foretage direkte ændringer i repositoryet. Vi har fået hjælp til både eksisterende og nye filer.
+Vi har brugt Codex og Claude som hjælp undervejs. Vi har blandt andet spurgt om kode og regler, fået forslag og brugt dem til at finde fejl og mangler. Vi har også brugt Codex til at ændre kode direkte i projektet.
 
-Vi har blandt andet brugt Codex til at skrive og rette frontendleverancen i PR #109, herunder de nye filer Client/src/components/employerChangeHistory.tsx og Client/src/pages/accounting/EmployerChanges.tsx samt tilpasninger i App.tsx, API-mapping, typer og ansøgningskort. Filerne er siden flyttet og bearbejdet gennem andre PR'er; historikken viser den oprindelige placering og de efterfølgende ændringer. Codex har desuden ændret server/Api/Controllers/HolidayBalancesController.cs, server/Service/HolidayBalances/HolidayTimeBasisResult.cs og server/Service/HolidayBalances/HolidayTimeBasisService.cs i PR #104. Vi har dermed både brugt kodeforslag og direkte ændringer gennem Codex.
+Vi brugte blandt andet Codex til frontendopgaven i PR #109. Det gjaldt de nye filer Client/src/components/employerChangeHistory.tsx og Client/src/pages/accounting/EmployerChanges.tsx samt tilpasninger i App.tsx, API-mapping, typer og ansøgningskort. Nogle af filerne er flyttet og ændret siden. De gamle placeringer kan ses i PR'en. Codex har desuden ændret server/Api/Controllers/HolidayBalancesController.cs, server/Service/HolidayBalances/HolidayTimeBasisResult.cs og server/Service/HolidayBalances/HolidayTimeBasisService.cs i PR #104.
 
 | Anvendelse | Oplysning |
 | --- | --- |
-| Kode | AI-forslag og direkte ændringer, herunder eksemplerne ovenfor. Deploymentarbejdet i #128/#129 omfatter også Client/Dockerfile, Client/fly.toml, Client/src/index.ts, server/Dockerfile, server/Api/Program.cs og scripts/cloud.ps1. Vi har desuden fået hjælp til board, Fly og Render. Vi har ikke registreret hvert enkelt kodeforslag, så oversigten viser de bidrag, vi har dokumentation for. |
-| Feedback | Vi har brugt Codex og Claude til at gennemlæse README og kode for at finde mangler. Vi har også brugt Codex til at sammenholde kode, krav, PR-status og backlog og finde manglende frontendtilkobling og dokumentation. Vi har ikke en præcis log over al feedback og alle rettelsesforslag. |
+| Kode | AI-forslag og direkte ændringer, herunder eksemplerne ovenfor. Deploymentarbejdet i #128/#129 omfatter også Client/Dockerfile, Client/fly.toml, Client/src/index.ts, server/Dockerfile, server/Api/Program.cs og scripts/cloud.ps1. Vi har desuden fået hjælp til board, Fly og Render. Vi har ikke gemt en log over hvert eneste forslag, så listen er ikke nødvendigvis komplet. |
+| Feedback | Vi har fået Codex og Claude til at læse kode og README og pege på ting, der manglede. Codex har også hjulpet med at sammenligne vores kode med opgaverne på boardet. Vi har ikke en præcis liste over al den feedback, vi har fået. |
 | Brainstorming | Vi har ikke brugt AI til brainstorming. |
 | Tekst | Vi har brugt AI til at gennemlæse kode og dokumentation, påpege mangler og hjælpe med formuleringer. Vi har også fået hjælp til issue-/backlogtekster og PR-beskrivelser. |
 
-Vi har ansvaret for den afleverede kode og skal kunne forklare løsningen og dens begrænsninger ved eksamen.
+Det er stadig vores ansvar at forstå koden og kunne forklare den til eksamen.
 
 ## Aflevering og danske eksamensdatoer
 
-Vi følger datoerne nedenfor fra semesterplanen. Den individuelle placering inden for de angivne eksamensdage fremgår af skolens eksamensplan.
+Det her er datoerne fra semesterplanen for det danske hold. Vores præcise eksamenstid står i skolens eksamensplan.
 
 | Aktivitet | Dato |
 | --- | --- |
