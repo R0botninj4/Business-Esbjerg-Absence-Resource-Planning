@@ -18,7 +18,6 @@ export function EmployeeProvider({ children }: { children: ReactNode }) {
     const [error, setError] = useState("");
 
     async function reload() {
-        // Behold den aabne formular ved genindlaesning efter en gemning.
         const saved = await getEmployees();
         setEmployees(saved);
     }

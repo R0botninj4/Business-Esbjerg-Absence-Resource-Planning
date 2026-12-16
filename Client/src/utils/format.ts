@@ -26,13 +26,11 @@ export function formatDateTime(date: Date) {
     return formatDate(date) + " " + hours + ":" + minutes;
 }
 
-// Number() is used because the API sometimes sends numbers as text.
 export function formatHours(hours: number | string | undefined) {
     if (hours === undefined) return "-";
     return Number(hours).toFixed(2) + " h";
 }
 
-// The holiday account as the API sends it: 1 = week 1–5, 2 = week 6
 export function accountName(account: number | undefined) {
     return account === 1 ? "Week 1–5" : "Week 6";
 }

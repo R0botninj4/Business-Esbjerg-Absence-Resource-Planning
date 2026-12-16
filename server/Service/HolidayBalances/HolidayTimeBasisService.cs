@@ -29,9 +29,6 @@ public class HolidayTimeBasisService
         result.UserId = userId;
         result.Date = date;
 
-        // Periods indeholder også udløbet ferie, som ikke tælles med i aktuel saldo.
-        // Opslaget bruger kun bogførte data og ændrer ingen posteringer.
-        // Alle læsninger ser samme dataversion, selv hvis regnskab behandler ferie samtidig.
         using var transaction = db.BeginTransaction(IsolationLevel.RepeatableRead);
         var balance = balances.Get(userId, date);
         var credits = ledger.PostedCredits(userId, date);
@@ -88,7 +85,6 @@ public class HolidayTimeBasisService
                 SplitWeeks(item, credits, adjustments, usage, rules);
             }
 
-            // Behold også nul- og gældsposter i grundlaget, men markér kun ubrugt ferie.
             if (period.Hours > 0)
             {
                 if (item.IsExpired)
@@ -158,7 +154,6 @@ public class HolidayTimeBasisService
             firstFourDays += HolidayLedgerService.ToDays(adjustment.FirstFourWeeksHours.Value, adjustment.DayLength);
             if (adjustment.AccrualDayId == null)
             {
-                // Startsaldoen indeholder kun RESTEN. Grænsen skal også tælle allerede brugte dage.
                 firstFourEarned += adjustment.PriorFirstFourWeeksEarnedDays!.Value;
             }
         }
@@ -168,7 +163,6 @@ public class HolidayTimeBasisService
             return;
         }
 
-        // Optjeningen fylder først de beskyttede uger. Brug hver optjeningsposts gemte regel.
         foreach (var credit in credits.OrderBy(credit => credit.Date))
         {
             if (!period.Matches(credit))
@@ -182,8 +176,6 @@ public class HolidayTimeBasisService
             firstFourEarned += protectedDays;
         }
 
-        // Godkendt ferie bruger uge 1–4 først, også når den ligger efter opslagsdatoen.
-        // Annulleret ferie indgår ikke. Overført ferie til en ny periode er altid uge 5.
         foreach (var used in usage)
         {
             if (used.Account == period.Account && used.EarningStart == period.EarningStart &&

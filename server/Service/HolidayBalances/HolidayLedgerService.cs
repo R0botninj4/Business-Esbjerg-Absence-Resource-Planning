@@ -4,7 +4,6 @@ using LinqToDB.Data;
 
 namespace Service;
 
-// Timer gemmes uændret. Dagværdien gør, at restferien overlever et skift i arbejdstid.
 public class HolidayLedgerService
 {
     private readonly MyDatabaseConnection db;
@@ -17,13 +16,11 @@ public class HolidayLedgerService
 
     public static void LockRules(MyDatabaseConnection database)
     {
-        // PostgreSQL deler denne lås mellem regelændringer og godkendelser.
         database.Execute("SELECT pg_advisory_xact_lock(71462)");
     }
 
     public decimal DayLength(Guid scheduleId)
     {
-        // Samme plan bruges ofte. Genbrug dens daglængde inden for dette API-kald.
         if (dayLengths.TryGetValue(scheduleId, out var saved))
         {
             return saved;
@@ -38,7 +35,6 @@ public class HolidayLedgerService
             }
             hours += (decimal)(day.EndTime.Value - day.StartTime.Value).TotalHours;
         }
-        // Flere decimaler internt bevarer dagværdien. Svaret afrundes til to decimaler.
         decimal length = Math.Round(hours / 5, 12);
         dayLengths[scheduleId] = length;
         return length;
@@ -54,7 +50,6 @@ public class HolidayLedgerService
 
     public decimal DayLengthOn(Guid userId, DateOnly date)
     {
-        // Efter fratræden beholdes den sidst kendte daglængde til restsaldoen.
         var plan = Plans(userId).LastOrDefault(plan => plan.StartDate <= date);
         if (plan == null)
         {
@@ -226,7 +221,6 @@ public class HolidayLedgerService
 
     public static void ApplyTransferIn(List<HolidayBalancePeriod> periods, HolidayTransfer transfer)
     {
-        // Behold det oprindelige optjeningsår, men brug den nye afholdelsesperiode.
         var target = GetPeriod(periods, transfer.Account, transfer.EarningStart, transfer.EarningEnd,
             transfer.TargetUsageStart, transfer.TargetUsageEnd);
         target.Days += transfer.Days;

@@ -119,7 +119,6 @@ public class HolidayBalancesController : ControllerBase
         }
         catch (ArgumentException exception)
         {
-            // Vis fx manglende regler eller ugeplan i stedet for en misvisende nulsaldo.
             return BadRequest(new { message = exception.Message });
         }
     }
@@ -265,7 +264,6 @@ public class HolidayBalancesController : ControllerBase
             return true;
         }
 
-        // Andre brugere må kun læse deres egne oplysninger.
         var loggedInUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (loggedInUserId == userId.ToString())
         {

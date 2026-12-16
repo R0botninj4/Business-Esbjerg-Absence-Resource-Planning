@@ -6,7 +6,7 @@ import { userError } from "../../api/errors";
 import { WeekScheduleInput } from "./weekScheduleInput";
 
 type Props = {
-    startDays: WorkDay[]; // the current schedule, used as a starting point
+    startDays: WorkDay[];
     onSave: (period: SchedulePeriod) => void | Promise<void>;
     onClose: () => void;
 };

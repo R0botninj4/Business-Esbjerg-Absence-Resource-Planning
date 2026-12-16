@@ -35,15 +35,12 @@ public class HolidayBalanceService
         {
             throw new ArgumentException("Datoens år er for stort.");
         }
-        // Forecast læser kun. Den bogfører hverken optjening, forbrug eller omregninger.
         var credits = accrual.Forecast(userId, date).Days.ToArray();
         return ledger.Calculate(userId, date, credits, true);
     }
 
     public HolidayBalanceResult Reconcile(Guid userId)
     {
-        // Bogfør manglende måneder før saldoen vises. Hver måned gemmes kun én gang.
-        // Dette skal ske før transaktionen nedenfor, fordi bogføring har sin egen transaktion.
         accrual.PostMissingMonths(userId);
 
         using var transaction = db.BeginTransaction();

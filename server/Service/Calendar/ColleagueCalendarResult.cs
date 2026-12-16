@@ -26,7 +26,6 @@ public class ColleagueCalendarHoliday
 
 public class ColleagueCalendarDay
 {
-    // Planlagt tilstedeværelse ud fra ugeplaner og godkendt ferie, ikke faktisk fremmøde.
     public DateOnly Date { get; set; }
     public int ScheduledCount { get; set; }
     public int HolidayCount { get; set; }
@@ -39,7 +38,6 @@ public class ColleagueCalendarDay
 public class ColleagueCalendarCell
 {
     public Guid EmployeeId { get; set; }
-    // working, holiday, unavailable, dayOff, notEmployed eller missingSchedule.
     public string Status { get; set; } = "";
     public TimeOnly? StartTime { get; set; }
     public TimeOnly? EndTime { get; set; }

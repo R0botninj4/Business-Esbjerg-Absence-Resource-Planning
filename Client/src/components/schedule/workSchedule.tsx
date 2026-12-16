@@ -9,7 +9,7 @@ import { userError } from "../../api/errors";
 type Props = {
     requests: HolidayRequest[];
     selected?: HolidayRequest;
-    viewerId?: string; // set on the employee's page: the logged-in employee (gets highlighted)
+    viewerId?: string;
 };
 
 type Cell = {
@@ -31,7 +31,6 @@ export function WorkSchedule({ requests, selected, viewerId }: Props) {
     const [calendarError, setCalendarError] = useState("");
 
     useEffect(() => {
-        // Begge roller læser samme gemte kalender, inklusive godkendte feriehindringer.
         let cancelled = false;
         async function loadCalendar() {
             setCalendarLoading(true);

@@ -10,7 +10,6 @@ public class HolidayRuleSettings
     [Required, StringLength(100)]
     public string Name { get; set; } = "";
 
-    // Felterne skal med i JSON, så en glemt sats ikke bliver gemt som 0.
     [JsonRequired]
     public decimal HolidayDaysPerMonth { get; set; }
 
@@ -38,7 +37,6 @@ public class HolidayRuleSettings
     [JsonRequired]
     public decimal MaximumTransferDays { get; set; }
 
-    // Uge 1–5: optjeningsårets start og afholdelsesperioden.
     [JsonRequired]
     public int HolidayEarningStartMonth { get; set; }
 
@@ -51,7 +49,6 @@ public class HolidayRuleSettings
     [JsonRequired]
     public int HolidayUsageStartDay { get; set; }
 
-    // 0 er optjeningsårets startår. 1 er året efter.
     [JsonRequired]
     public int HolidayUsageStartYearOffset { get; set; }
 
@@ -64,7 +61,6 @@ public class HolidayRuleSettings
     [JsonRequired]
     public int HolidayUsageEndYearOffset { get; set; }
 
-    // 6. ferieuge har sit eget optjeningsår og sin egen afholdelsesperiode.
     [JsonRequired]
     public int SixthWeekEarningStartMonth { get; set; }
 
@@ -89,7 +85,6 @@ public class HolidayRuleSettings
     [JsonRequired]
     public int SixthWeekUsageEndYearOffset { get; set; }
 
-    // Hovedferie og varsler.
     [JsonRequired]
     public int MainHolidayDays { get; set; }
 
@@ -111,7 +106,6 @@ public class HolidayRuleSettings
     [JsonRequired]
     public int OtherHolidayNoticeMonths { get; set; }
 
-    // Datoerne gentages årligt. Overførselsfristen følger afholdelsesperioden.
     [JsonRequired]
     public int DebtDeadlineMonth { get; set; }
 

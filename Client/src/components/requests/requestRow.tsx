@@ -5,7 +5,7 @@ type Props = {
     title: string;
     requests: HolidayRequest[];
     allRequests?: HolidayRequest[];
-    onCancel?: (id: string) => Promise<void>; // optional: without it, the cards have no buttons
+    onCancel?: (id: string) => Promise<void>;
 };
 
 export function RequestRow({ title, requests, onCancel, allRequests }: Props) {

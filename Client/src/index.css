@@ -1,26 +1,20 @@
-/* The fonts are loaded in index.html, so the browser can start downloading them sooner */
 @import "tailwindcss";
 
 @theme {
-  /* Brand colours */
   --color-navy: #023459;
   --color-orange: #bc5334;
   --color-slate: #5a6f71;
   --color-gold: #87643a;
 
-  /* Background colours */
   --color-cream: #fffaf0;
   --color-white: #ffffff;
 
-  /* Border colour */
   --color-line: #f0eadf;
 
-  /* Status and button colours */
   --color-green: #3e7d5b;
   --color-yellow: #8a6508;
   --color-red: #9b2c2c;
 
-  /* Fonts */
   --font-sans: "Barlow", system-ui, sans-serif;
   --font-heading: "Barlow Semi Condensed", "Barlow", sans-serif;
 }

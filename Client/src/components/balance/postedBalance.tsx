@@ -37,7 +37,6 @@ export function PostedBalance({ userId }: { userId: string }) {
     return <div>
         <h2 className="text-xl mb-2">Posted holiday balance</h2>
         {error && <p role="alert" className="text-red">{error}</p>}
-        {/* The two lines are shown while loading too ("–"), so the page doesn't move when the numbers arrive */}
         {!error && <div role="status">
             <p>Week 1–5: <strong>{balance ? formatHours(balance.weeksOneToFiveHours) : "–"}</strong></p>
             <p>Week 6: <strong>{balance ? formatHours(balance.sixthWeekHours) : "–"}</strong></p>

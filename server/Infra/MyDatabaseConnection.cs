@@ -32,7 +32,6 @@ public class MyDatabaseConnection : DataConnection
     public ITable<HolidayBalanceAdjustment> HolidayBalanceAdjustments => this.GetTable<HolidayBalanceAdjustment>();
     public ITable<HolidayRulePeriodSettings> HolidayRulePeriods => this.GetTable<HolidayRulePeriodSettings>();
 
-    // Bruges inde i en transaktion, så to ændringer ikke bogføres samtidig for samme bruger.
     public void LockUser(Guid userId)
     {
         this.Query<Guid>("SELECT id FROM users WHERE id=@id FOR UPDATE",

@@ -1,10 +1,8 @@
--- Local demo accounts only. Each hash is for the password 1234567891011.
 INSERT INTO users (id, email, password_hash, role, is_active) VALUES
     (gen_random_uuid(), 'admin@businessesbjerg.com', 'AQAAAAIAAYagAAAAEBda5qCWmRgO1IJkqLHIcJZFn5gAR9OSvL6SdrZBLz9jscUSoPqL6svs0WtQ5bEdQA==', 'Admin', true),
     (gen_random_uuid(), 'accounting@businessesbjerg.com', 'AQAAAAIAAYagAAAAEBGubNRzWnVtswwX+wJznGD2TAAWi27xtq61hWK66cF7jLp11Fu9eE3kFDk2dOt11Q==', 'Accounting', true),
     (gen_random_uuid(), 'employee@businessesbjerg.com', 'AQAAAAIAAYagAAAAEOrTc2IDb09S10no8jBLaMMqStz/SbRDMyZlLOnySyFohka1piV04N4kJHMyQYDeEg==', 'Employee', true);
 
--- The demo employee starts today and has a 37-hour working week.
 INSERT INTO employments (id, user_id, type, start_date)
 SELECT gen_random_uuid(), id, 1, CURRENT_DATE FROM users WHERE role = 'Employee';
 

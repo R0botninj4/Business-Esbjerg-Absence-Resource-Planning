@@ -49,9 +49,7 @@ public class HolidayDebtService
         }
         var horizon = GetHorizon(lastDate, history);
 
-        // Gå frem til gældsfristen med både eksisterende og ny godkendt ferie.
         var credits = accrual.Forecast(userId, horizon).Days;
-        // Gruppér datoerne én gang. Så henter løkken kun posterne for den aktuelle dag.
         var creditDates = credits.ToLookup(day => day.Date);
         var usageDates = existingUsage.ToLookup(item => item.Date);
         var adjustmentDates = adjustments.ToLookup(item => item.Date);
@@ -116,7 +114,6 @@ public class HolidayDebtService
         {
             horizon = horizon.AddYears(1);
         }
-        // En allerede planlagt regelændring kan flytte tilbagebetalingsfristen.
         bool extended = true;
         while (extended)
         {
@@ -174,7 +171,6 @@ public class HolidayDebtService
         }
         decimal length = ledger.DayLength(day.WorkScheduleId.Value);
         decimal remaining = day.Hours;
-        // Brug først den gyldige periode, der udløber tidligst.
         foreach (var period in UsageOrder(periods))
         {
             if (period.Account != account || day.Date < period.UsageStart || day.Date > period.UsageEnd || period.Days <= 0)
@@ -194,7 +190,6 @@ public class HolidayDebtService
             }
         }
 
-        // Resten er gæld i en gyldig periode. CheckDebt kontrollerer loft og tilbagebetaling.
         var debtPeriod = FindDebtPeriod(periods, account, day.Date, RuleOn(history, day.Date));
         AddUsage(userId, day, debtPeriod, remaining, length, result);
     }

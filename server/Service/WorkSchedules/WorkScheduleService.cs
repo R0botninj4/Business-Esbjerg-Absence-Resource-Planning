@@ -50,7 +50,6 @@ public class WorkScheduleService
 
     public WorkSchedule? GetForDate(Guid employmentId, DateOnly date)
     {
-        // Begge grænsedatoer tæller med. En tom slutdato betyder, at planen fortsætter.
         return db.WorkSchedules.SingleOrDefault(schedule =>
             schedule.EmploymentId == employmentId &&
             schedule.StartDate <= date &&
@@ -129,7 +128,6 @@ public class WorkScheduleService
         ValidatePeriod(employment, startDate, endDate);
         ValidateDays(days);
 
-        // Gem planen og alle fem dage samlet.
         using var transaction = db.BeginTransaction();
 
         db.LockUser(employment.UserId);
@@ -181,7 +179,6 @@ public class WorkScheduleService
         ValidateDays(days);
         db.LockUser(employment.UserId);
 
-        // Den gamle version slutter dagen før den nye starter.
         var oldEndDate = startDate.AddDays(-1);
         db.WorkSchedules.Where(schedule => schedule.Id == workScheduleId)
             .Set(schedule => schedule.EndDate, (DateOnly?)oldEndDate)
@@ -202,7 +199,6 @@ public class WorkScheduleService
 
     internal void CreateInitial(Employment employment, WorkScheduleDayRequest[] days)
     {
-        // EmploymentService har allerede startet en transaktion.
         ValidateDays(days);
         Save(employment.Id, employment.StartDate, employment.EndDate, days);
         debt.ValidateExisting(employment.UserId);
@@ -284,7 +280,6 @@ public class WorkScheduleService
             }
         }
 
-        // DayOfWeek bruger 1 for mandag og 5 for fredag.
         for (int dayNumber = 1; dayNumber <= 5; dayNumber++)
         {
             var weekday = (DayOfWeek)dayNumber;

@@ -52,7 +52,6 @@ export function AdminCalendar() {
         }
     }
 
-    // Past dates and today can only be viewed, not changed
     const isPast = date <= dateText(new Date());
 
     return <div>

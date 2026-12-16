@@ -99,11 +99,8 @@ public class HolidayRuleService
         }
 
         using var transaction = db.BeginTransaction();
-        // Samme lås som godkendelse. Regler kan ikke ændres midt i en afgørelse.
         HolidayLedgerService.LockRules(db);
 
-        // Første opsætning kan beskrive eksisterende ansættelser.
-        // Senere ændringer må ikke ændre fortidens regler.
         if (effectiveFrom <= today && db.HolidayRules.Any())
         {
             throw new ArgumentException("Ændringer skal starte på en fremtidig dato.");
@@ -171,11 +168,9 @@ public class HolidayRuleService
         periods.SixthWeekTransferDeadlineMonth = settings.SixthWeekTransferDeadlineMonth;
         periods.SixthWeekTransferDeadlineDay = settings.SixthWeekTransferDeadlineDay;
 
-        // Kontrollér periodernes datoer, inden noget bliver gemt.
         HolidayRulePeriodsCalculator.Calculate(periods, effectiveFrom.Year);
         rule.Periods = periods;
 
-        // Gem en ny version i stedet for at overskrive den gamle.
         db.Insert(rule);
         db.Insert(periods);
         var userIds = db.HolidayUsage.Select(item => item.UserId).Distinct().OrderBy(id => id).ToArray();

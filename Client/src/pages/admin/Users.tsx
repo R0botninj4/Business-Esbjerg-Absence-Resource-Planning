@@ -45,7 +45,6 @@ export function Users() {
     useEffect(() => { void loadUsers(); }, []);
 
     async function addEmployee(employee: NewEmployee) {
-        // Formularen lukkes først, når API'et har gemt medarbejder og ugeplan.
         await createEmployee(employee);
         setSuccess("Employee created.");
         await loadUsers();

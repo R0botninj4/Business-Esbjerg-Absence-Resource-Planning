@@ -55,7 +55,6 @@ function stop() {
             continue;
         }
         if (process.platform === "win32") {
-            // Stop også API-processen, som dotnet run har startet.
             Bun.spawnSync(["taskkill", "/PID", String(child.pid), "/T", "/F"], { stdout: "ignore", stderr: "ignore" });
         } else {
             child.kill();
