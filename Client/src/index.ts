@@ -1,7 +1,6 @@
 import { serve } from "bun";
 import index from "./index.html";
 
-// Adressen på .NET API'et (se launchSettings.json)
 const apiUrl = process.env.API_URL || "http://localhost:5159";
 
 const server = serve({

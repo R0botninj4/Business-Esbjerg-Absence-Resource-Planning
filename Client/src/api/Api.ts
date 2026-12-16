@@ -298,6 +298,26 @@ export interface HolidayBalanceAdjustment {
    * @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$
    */
   dayLength?: number | string;
+  /**
+   * @format double
+   * @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$
+   */
+  firstFourWeeksHours?: null | number | string;
+  /**
+   * @format double
+   * @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$
+   */
+  fifthWeekHours?: null | number | string;
+  /**
+   * @format double
+   * @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$
+   */
+  priorFirstFourWeeksEarnedDays?: null | number | string;
+  weekSplitReference?: null | string;
+  /** @format date-time */
+  weekSplitRecordedAt?: null | string;
+  /** @format uuid */
+  weekSplitRecordedBy?: null | string;
   reason?: string;
   /** @format date-time */
   createdAt?: string;
@@ -449,6 +469,18 @@ export interface HolidayBalanceResult {
 export interface HolidayDecisionInput {
   approve?: boolean;
   comment?: string;
+}
+
+export interface HolidayEmployerChangeInput {
+  /** @format uuid */
+  operationId?: string;
+  action?: string;
+  exceptionalCircumstancesConfirmed?: boolean;
+  reason?: string;
+  /** @format date */
+  newStartDate?: null | string;
+  /** @format date */
+  newEndDate?: null | string;
 }
 
 export interface HolidayHoursDay {
@@ -606,6 +638,15 @@ export interface HolidayRequestPreview {
    */
   hours?: number | string;
   days?: HolidayRequestDay[];
+  isMainHoliday?: boolean;
+  /**
+   * @format int32
+   * @pattern ^-?(?:0|[1-9]\d*)$
+   */
+  noticeMonths?: number | string;
+  /** @format date */
+  earliestStartDate?: string;
+  warnings?: string[];
 }
 
 export interface HolidayRequestResponse {
@@ -642,6 +683,17 @@ export interface HolidayRequestResponse {
   /** @format uuid */
   cancellationDecidedBy?: null | string;
   cancellationComment?: string;
+  /** @format uuid */
+  employerChangeOperationId?: null | string;
+  employerChangeAction?: string;
+  employerChangeReason?: string;
+  /** @format date-time */
+  employerChangedAt?: null | string;
+  /** @format uuid */
+  employerChangedBy?: null | string;
+  exceptionalCircumstancesConfirmed?: boolean;
+  /** @format uuid */
+  replacementRequestId?: null | string;
 }
 
 export interface HolidayRule {
@@ -1071,6 +1123,61 @@ export interface HolidayRuleSettings {
   sixthWeekTransferDeadlineDay: number | string;
 }
 
+export interface HolidayTimeBasisPeriod {
+  balance?: HolidayBalancePeriod;
+  /** @format date */
+  expiryDate?: string;
+  /**
+   * @format double
+   * @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$
+   */
+  remainingDays?: number | string;
+  isExpired?: boolean;
+  requiresAttention?: boolean;
+  attentionReasons?: string[];
+  employmentEndDates?: string[];
+  obstacleIds?: string[];
+  ruleIds?: string[];
+  transfers?: HolidayTransfer[];
+  hasSeparateWeekBalances?: boolean;
+  weekSplitUnavailableReason?: null | string;
+  missingWeekSplitAdjustmentIds?: string[];
+  weekSplitMethod?: null | string;
+  /**
+   * @format double
+   * @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$
+   */
+  firstFourWeeksDays?: null | number | string;
+  /**
+   * @format double
+   * @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$
+   */
+  fifthWeekDays?: null | number | string;
+  /**
+   * @format double
+   * @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$
+   */
+  sixthWeekDays?: null | number | string;
+  /**
+   * @format double
+   * @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$
+   */
+  firstFourWeeksHours?: null | number | string;
+  /**
+   * @format double
+   * @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$
+   */
+  fifthWeekHours?: null | number | string;
+}
+
+export interface HolidayTimeBasisResult {
+  /** @format uuid */
+  userId?: string;
+  /** @format date */
+  date?: string;
+  periods?: HolidayTimeBasisPeriod[];
+}
+
 export interface HolidayTransfer {
   /** @format uuid */
   id?: string;
@@ -1145,9 +1252,89 @@ export interface HolidayTransferInput {
   hours?: number | string;
 }
 
+export interface HolidayTransferOptions {
+  allowTransfer?: boolean;
+  /**
+   * @format double
+   * @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$
+   */
+  maximumTransferDays?: number | string;
+  sources?: HolidayTransferSource[];
+}
+
+export interface HolidayTransferSource {
+  /** @format uuid */
+  accrualDayId?: string;
+  account?: HolidayAccount;
+  /** @format date */
+  earningStart?: string;
+  /** @format date */
+  earningEnd?: string;
+  /** @format date */
+  usageEnd?: string;
+  /**
+   * @format double
+   * @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$
+   */
+  remainingHours?: number | string;
+}
+
+export interface HolidayWeekSplitRequest {
+  /**
+   * @format double
+   * @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$
+   */
+  firstFourWeeksHours?: number | string;
+  /**
+   * @format double
+   * @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$
+   */
+  fifthWeekHours?: number | string;
+  /**
+   * @format double
+   * @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$
+   */
+  priorFirstFourWeeksEarnedDays?: null | number | string;
+  reference?: string;
+}
+
 export interface LoginRequest {
   email: string;
   password: string;
+}
+
+export interface MainHolidayBooking {
+  /** @format uuid */
+  requestId?: string;
+  /** @format date */
+  startDate?: string;
+  /** @format date */
+  endDate?: string;
+  /** @format date */
+  windowStart?: string;
+  /** @format date */
+  windowEnd?: string;
+  /**
+   * @format int32
+   * @pattern ^-?(?:0|[1-9]\d*)$
+   */
+  requiredDays?: number | string;
+  cancellationPending?: boolean;
+}
+
+export interface MainHolidayOverview {
+  /**
+   * @format int32
+   * @pattern ^-?(?:0|[1-9]\d*)$
+   */
+  year?: number | string;
+  /**
+   * @format int32
+   * @pattern ^-?(?:0|[1-9]\d*)$
+   */
+  missingHistoryCount?: number | string;
+  approved?: MainHolidayBooking[];
+  pending?: MainHolidayBooking[];
 }
 
 export interface ProblemDetails {
@@ -1268,7 +1455,7 @@ export enum ContentType {
 }
 
 export class HttpClient<SecurityDataType = unknown> {
-  public baseUrl: string = "http://localhost:5159/";
+  public baseUrl: string = "http://localhost:5160/";
   private securityData: SecurityDataType | null = null;
   private securityWorker?: ApiConfig<SecurityDataType>["securityWorker"];
   private abortControllers = new Map<CancelToken, AbortController>();
@@ -1473,11 +1660,26 @@ export class HttpClient<SecurityDataType = unknown> {
 /**
  * @title Api | v1
  * @version 1.0.0
- * @baseUrl http://localhost:5159/
+ * @baseUrl http://localhost:5160/
  */
 export class Api<
   SecurityDataType extends unknown,
 > extends HttpClient<SecurityDataType> {
+  health = {
+    /**
+     * No description
+     *
+     * @tags Api
+     * @name HealthList
+     * @request GET:/health
+     */
+    healthList: (params: RequestParams = {}) =>
+      this.request<void, any>({
+        path: `/health`,
+        method: "GET",
+        ...params,
+      }),
+  };
   api = {
     /**
      * No description
@@ -1765,6 +1967,29 @@ export class Api<
      * No description
      *
      * @tags HolidayBalances
+     * @name UsersHolidayBalancesTimeBasisList
+     * @request GET:/api/users/{userId}/holiday-balances/time-basis
+     */
+    usersHolidayBalancesTimeBasisList: (
+      userId: string,
+      query?: {
+        /** @format date */
+        date?: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<HolidayTimeBasisResult, any>({
+        path: `/api/users/${userId}/holiday-balances/time-basis`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags HolidayBalances
      * @name UsersHolidayBalancesList
      * @request GET:/api/users/{userId}/holiday-balances
      */
@@ -1875,6 +2100,28 @@ export class Api<
     ) =>
       this.request<HolidayBalanceAdjustment, any>({
         path: `/api/users/${userId}/holiday-balances/adjustments`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags HolidayBalances
+     * @name UsersHolidayBalancesAdjustmentsWeekSplitCreate
+     * @request POST:/api/users/{userId}/holiday-balances/adjustments/{adjustmentId}/week-split
+     */
+    usersHolidayBalancesAdjustmentsWeekSplitCreate: (
+      userId: string,
+      adjustmentId: string,
+      data: HolidayWeekSplitRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<HolidayBalanceAdjustment, any>({
+        path: `/api/users/${userId}/holiday-balances/adjustments/${adjustmentId}/week-split`,
         method: "POST",
         body: data,
         type: ContentType.Json,
@@ -2053,6 +2300,31 @@ export class Api<
      * No description
      *
      * @tags HolidayRequests
+     * @name HolidayRequestsMainHolidayList
+     * @request GET:/api/holiday-requests/main-holiday
+     */
+    holidayRequestsMainHolidayList: (
+      query?: {
+        /**
+         * @format int32
+         * @pattern ^-?(?:0|[1-9]\d*)$
+         */
+        year?: number | string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<MainHolidayOverview, any>({
+        path: `/api/holiday-requests/main-holiday`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags HolidayRequests
      * @name HolidayRequestsReviewList
      * @request GET:/api/holiday-requests/review
      */
@@ -2122,6 +2394,27 @@ export class Api<
     ) =>
       this.request<HolidayRequestResponse, any>({
         path: `/api/holiday-requests/${id}/decision`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags HolidayRequests
+     * @name HolidayRequestsEmployerChangeCreate
+     * @request POST:/api/holiday-requests/{id}/employer-change
+     */
+    holidayRequestsEmployerChangeCreate: (
+      id: string,
+      data: HolidayEmployerChangeInput,
+      params: RequestParams = {},
+    ) =>
+      this.request<HolidayRequestResponse, any>({
+        path: `/api/holiday-requests/${id}/employer-change`,
         method: "POST",
         body: data,
         type: ContentType.Json,
@@ -2346,6 +2639,21 @@ export class Api<
     holidayTransfersDetail: (id: string, params: RequestParams = {}) =>
       this.request<HolidayTransfer, any>({
         path: `/api/holiday-transfers/${id}`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags HolidayTransfers
+     * @name HolidayTransfersOptionsList
+     * @request GET:/api/holiday-transfers/options
+     */
+    holidayTransfersOptionsList: (params: RequestParams = {}) =>
+      this.request<HolidayTransferOptions, any>({
+        path: `/api/holiday-transfers/options`,
         method: "GET",
         format: "json",
         ...params,

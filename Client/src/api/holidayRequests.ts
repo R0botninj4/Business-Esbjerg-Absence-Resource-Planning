@@ -4,6 +4,27 @@ import type { HolidayRequest, RequestStatus } from "../types/holidayRequest";
 import { parseDate } from "../utils/dates";
 
 export type NewHolidayRequest = { account: number; startDate: string; endDate: string };
+export type MainHolidayBooking = {
+    requestId: string;
+    startDate: string;
+    endDate: string;
+    windowStart: string;
+    windowEnd: string;
+    requiredDays: number;
+    cancellationPending: boolean;
+};
+export type MainHolidayOverview = {
+    year: number;
+    missingHistoryCount: number;
+    approved: MainHolidayBooking[];
+    pending: MainHolidayBooking[];
+};
+
+export function getMainHoliday(year: number) {
+    return api.request<MainHolidayOverview>({
+        path: "/api/holiday-requests/main-holiday", method: "GET", query: { year }, format: "json",
+    });
+}
 type SavedRequest = {
     id: string; userId: string; email: string; account: number;
     startDate: string; endDate: string; hours: number; status: RequestStatus; createdAt: string; comment?: string;
@@ -62,7 +83,6 @@ export async function createHolidayRequest(input: NewHolidayRequest) {
     return toRequest(saved);
 }
 
-// What the server calculates for a new request before it is sent
 export type HolidayPreview = {
     hours: number;
     isMainHoliday: boolean;

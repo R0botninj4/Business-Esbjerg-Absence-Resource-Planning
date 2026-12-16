@@ -105,7 +105,6 @@ export function WorkSchedule({ requests, selected, viewerId }: Props) {
         return { text: from + "–" + to, color: "bg-white", working: true };
     }
 
-    // The logged-in employee is shown first, so they don't have to look for themselves
     const visibleEmployees: ScheduleEmployee[] = [];
     for (const colleague of calendar?.employees ?? []) {
         if (colleague.id && colleague.name) visibleEmployees.push({ id: colleague.id, name: colleague.name });
@@ -122,7 +121,6 @@ export function WorkSchedule({ requests, selected, viewerId }: Props) {
 
     return (
         <div className="bg-white border border-line rounded p-6">
-            {/* Header: title (left), previous/next week (middle), week picker (right) */}
             <div className="grid grid-cols-3 items-center mb-4">
                 <h2 className="text-2xl">Work schedule</h2>
 

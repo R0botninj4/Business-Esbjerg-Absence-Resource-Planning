@@ -1,6 +1,5 @@
 ﻿import { api } from "./client";
 
-// One holiday period from GET /api/users/{userId}/holiday-balances/time-basis (#95)
 export type TimeBasisPeriod = {
     balance: {
         account: number; // 1 = week 1–5, 2 = week 6

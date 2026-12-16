@@ -43,6 +43,20 @@ public class HolidayRequestsController : ControllerBase
         return requests.GetPending().Select(ToResponse);
     }
 
+    [HttpGet("main-holiday")]
+    [Authorize(Roles = "Employee")]
+    public ActionResult<MainHolidayOverview> GetMainHoliday(int year)
+    {
+        try
+        {
+            return Ok(requests.GetMainHoliday(CurrentUserId(), year));
+        }
+        catch (ArgumentException exception)
+        {
+            return BadRequest(new { message = exception.Message });
+        }
+    }
+
     [HttpGet("review")]
     [Authorize(Roles = "Accounting")]
     public IEnumerable<HolidayRequestResponse> GetForAccounting()

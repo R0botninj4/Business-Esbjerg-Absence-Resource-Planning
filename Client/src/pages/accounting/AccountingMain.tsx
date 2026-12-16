@@ -96,7 +96,6 @@ export function AccountingMain({ requests, onDecide, sicknessReports, onDecideSi
             <p className="text-slate mb-6">{pending.length + pendingSickness.length} requests waiting - oldest first</p>
 
             <div className="grid grid-cols-4 gap-6 items-start">
-                {/* Left: the list of requests */}
                 <div className="space-y-3">
                     {pending.map(request => (
                         <button
@@ -117,7 +116,6 @@ export function AccountingMain({ requests, onDecide, sicknessReports, onDecideSi
                         </button>
                     ))}
 
-                    {/* Sickness reports get a "Sickness" badge instead of the week */}
                     {pendingSickness.map(report => (
                         <button
                             key={report.id}
@@ -138,7 +136,6 @@ export function AccountingMain({ requests, onDecide, sicknessReports, onDecideSi
                     ))}
                 </div>
 
-                {/* Right: the selected sickness report */}
                 {selectedSickness && (
                     <div className="col-span-3">
                         <SicknessReview
@@ -149,7 +146,6 @@ export function AccountingMain({ requests, onDecide, sicknessReports, onDecideSi
                     </div>
                 )}
 
-                {/* Right: the selected request and the work schedule */}
                 {selected && (
                     <div className="col-span-3 space-y-6">
                         <div className="bg-white border border-line rounded p-6 border-b-4 border-b-orange">

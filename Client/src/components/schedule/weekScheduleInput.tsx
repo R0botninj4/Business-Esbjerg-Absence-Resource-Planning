@@ -7,10 +7,7 @@ type Props = {
     onChange: (days: WorkDay[]) => void;
 };
 
-// Monday to Friday, each with a "Working" checkbox and from/to times.
-// Used when creating an employee (admin) and when changing a schedule (accounting).
 export function WeekScheduleInput({ days, onChange }: Props) {
-    // Change one day in the list (React needs a new list, so we copy it first)
     function updateDay(index: number, day: WorkDay) {
         const copy = [...days];
         copy[index] = day;

@@ -12,7 +12,6 @@ export function getCalendar() {
     return api.request<CalendarVersion[]>({ path: "/api/calendar-days", method: "GET", format: "json" });
 }
 
-// Who is working and who is on holiday between two dates ("2026-12-02")
 export function getColleagueCalendar(startDate: string, endDate: string) {
     return api.request<ColleagueCalendarResult>({
         path: "/api/colleague-calendar", method: "GET", format: "json", query: { startDate, endDate },
