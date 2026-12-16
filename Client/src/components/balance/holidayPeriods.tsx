@@ -17,7 +17,6 @@ function daysUntil(text: string) {
     return Math.round((parseDate(text).getTime() - parseDate(dateText(new Date())).getTime()) / oneDay);
 }
 
-// The warning texts for one period. Returns an empty list when nothing needs attention.
 function warningsFor(period: TimeBasisPeriod, forAccounting: boolean) {
     const warnings: string[] = [];
     const hours = formatHours(period.balance.hours);
@@ -93,7 +92,6 @@ export function HolidayPeriods({ userId, forAccounting = false }: Props) {
 
     return (
         <div>
-            {/* The warning banner – only shown when something needs attention */}
             {warnings.length > 0 && (
                 <div className="mb-4 bg-orange/10 border-l-4 border-orange rounded p-4">
                     <p className="font-semibold text-orange mb-1">⚠ Needs attention</p>

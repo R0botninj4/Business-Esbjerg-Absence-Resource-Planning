@@ -22,7 +22,6 @@ type Props = {
     onReportSickness: (input: NewObstacle) => Promise<void>;
 };
 
-// A date input needs "2026-12-02", or "" when no date is chosen
 function toInputValue(date: Date | null) {
     return date ? dateText(date) : "";
 }
@@ -31,7 +30,6 @@ function fromInputValue(value: string) {
     return value ? parseDate(value) : null;
 }
 
-// e.g. "3 months - earliest start 03.03.2027", or "None" when no notice is needed
 function noticeText(preview: HolidayPreview) {
     if (preview.noticeMonths === 0) return "None";
     let months = preview.noticeMonths + " months";
@@ -44,9 +42,7 @@ export function RequestPage({ requests, onAdd, onCancel, events, sicknessReports
     const [start, setStart] = useState<Date | null>(null);
     const [end, setEnd] = useState<Date | null>(null);
     const [holidayType, setHolidayType] = useState<HolidayType>("weeks1to5");
-    // true when "Sickness" is chosen. The link "Report sickness" on the overview opens the page with ?mode=sickness
     const [sickness, setSickness] = useState(searchParams.get("mode") === "sickness");
-    // What the server calculated for the chosen dates. null while calculating, or if it failed
     const [preview, setPreview] = useState<HolidayPreview | null>(null);
     const [calculating, setCalculating] = useState(false);
     const [saving, setSaving] = useState(false);
@@ -80,7 +76,6 @@ export function RequestPage({ requests, onAdd, onCancel, events, sicknessReports
         }
     }
 
-    // Change between holiday and sickness, and start over with the dates
     function chooseHolidayType(type: HolidayType) {
         setHolidayType(type);
         setSickness(false);
@@ -128,7 +123,6 @@ export function RequestPage({ requests, onAdd, onCancel, events, sicknessReports
             {success && <p role="status" className="mb-4">{success}</p>}
 
             <div className="grid grid-cols-3 items-start">
-                {/* Left: choose holiday type and dates */}
                 <div className="col-span-2">
                     <div className="flex gap-2 mb-6">
                         <button
@@ -186,7 +180,6 @@ export function RequestPage({ requests, onAdd, onCancel, events, sicknessReports
                     </div>
                 </div>
 
-                {/* Right side when "Sickness" is chosen */}
                 {sickness && (
                     <div className="ml-12 pl-12 border-l-2 border-line space-y-4">
                         <SicknessForm
@@ -202,7 +195,6 @@ export function RequestPage({ requests, onAdd, onCancel, events, sicknessReports
                     </div>
                 )}
 
-                {/* Request Card */}
                 {!sickness && (
                     <div className="ml-12 pl-12 border-l-2 border-line space-y-4">
                         {pendingRequests.map(request => (

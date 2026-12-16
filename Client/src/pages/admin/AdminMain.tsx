@@ -92,7 +92,6 @@ export function AdminMain() {
         }
     }
 
-    // The preset dropdown uses the preset's position in the list as its value
     function choosePreset(index: string) {
         const preset = presets[Number(index)];
         if (preset) setSettings({ ...preset });
@@ -117,7 +116,6 @@ export function AdminMain() {
             )}
             {success && <p role="status" className="mb-4">{success}</p>}
 
-            {/* Saved versions: click one to see its values */}
             <div className="bg-white border border-line rounded p-6 mb-6">
                 <h2 className="text-2xl mb-3">Saved history and upcoming changes</h2>
                 {history.length === 0 && <p>No saved rule versions.</p>}
@@ -159,7 +157,6 @@ export function AdminMain() {
                 )}
             </div>
 
-            {/* Form for a new version */}
             <form onSubmit={save} className="bg-white border border-line rounded p-6">
                 <fieldset disabled={saving}>
                     <h2 className="text-2xl mb-3">Create a new rule version</h2>

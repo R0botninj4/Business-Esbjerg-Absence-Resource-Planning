@@ -57,7 +57,6 @@ export function UserMain({ requests, onCancel, events, sicknessReports }: Props)
                 {user && <FutureBalance key={user.id} userId={user.id} />}
             </div>
             
-            {/* Info boxes */}
             <div className="grid grid-cols-3 gap-6 mb-8">
                 <InfoBox title="Main holiday (hovedferie)">
                     <MainHoliday requests={requests} />
@@ -83,7 +82,6 @@ export function UserMain({ requests, onCancel, events, sicknessReports }: Props)
                 </InfoBox>
             </div>
 
-            {/* Requests latest */}
             <div className="flex justify-between items-center mb-4">
                 <h2 className="text-2xl">My requests</h2>
                 <Link to="/user/requests" className="font-semibold hover:text-orange">

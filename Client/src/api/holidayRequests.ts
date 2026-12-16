@@ -83,7 +83,6 @@ export async function createHolidayRequest(input: NewHolidayRequest) {
     return toRequest(saved);
 }
 
-// What the server calculates for a new request before it is sent
 export type HolidayPreview = {
     hours: number;
     isMainHoliday: boolean;
