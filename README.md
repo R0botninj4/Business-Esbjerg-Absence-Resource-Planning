@@ -318,7 +318,7 @@ Der har også været direkte AI-redigering i Codex i dette repository. I den dok
 | --- | --- |
 | Kode | AI-forslag og direkte ændringer, herunder eksemplerne ovenfor. Deploymentarbejdet i #128/#129 omfatter også Client/Dockerfile, Client/fly.toml, Client/src/index.ts, server/Dockerfile, server/Api/Program.cs og scripts/cloud.ps1. Gruppen har ikke oplyst yderligere filer eller områder ud over disse og hjælpen til board, Fly og Render. Der findes ikke en fuldstændig registrering pr. kodeforslag; eksemplerne er dokumenterede bidrag, ikke en garanti for en udtømmende historik. |
 | Feedback | Codex og Claude har læst README og kode for at finde mangler. Codex er også brugt til at sammenholde kode, krav, PR-status og backlog samt påpege manglende frontendtilkobling og dokumentation. Gruppen har ikke en præcis log over al feedback, fejlfortolkning eller rettelsesforslag. |
-| Brainstorming | Gruppen har ikke brugt AI til brainstorming. AI har hjulpet med at formulere issues; dette er beskrevet under tekst. |
+| Brainstorming | Gruppen har ikke brugt AI til brainstorming. |
 | Tekst | AI er brugt til at gennemlæse kode og dokumentation, påpege mangler og hjælpe med formuleringer. Det omfatter også hjælp til issue-/backlogtekster og PR-beskrivelser. |
 
 Redegørelsen bygger på gruppens oplysninger og dokumenterede ændringer. Gruppen har ansvaret for den afleverede kode og skal kunne forklare løsningen og dens begrænsninger ved eksamen.
@@ -335,6 +335,3 @@ Datoerne nedenfor er oplyst af gruppen fra semesterplanen. Den individuelle plac
 
 Den oplyste databaseudløbsdato 13. januar 2027 ligger efter disse eksamensdage. Gruppen skal fortsat sikre, at demoen er tilgængelig på den individuelle eksamensdag og bevare en databaseeksport.
 
-## Manuel kontrol før aflevering
-
-Den 15. december 2026 blev centrale flows gennemgået i browser med lokale testdata adskilt fra den offentlige demo. Resultater og afgrænsning findes i [kontrolrapporten](docs/kontrol-2026-12-15.md). Gruppen havde ikke selv oplyst yderligere kendte fejl. Kontrollen fandt pladsholderen for samlet hovedferiestatus, som er anført ovenfor. En bred kontrol er ikke en garanti for, at alle mulige forløb er fejlfri.
