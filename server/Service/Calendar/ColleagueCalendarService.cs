@@ -12,7 +12,7 @@ public class ColleagueCalendarService
         db = database;
     }
 
-    public ColleagueCalendarResult Get(DateOnly startDate, DateOnly endDate, Guid? employeeId = null)
+    public ColleagueCalendarResult Get(DateOnly startDate, DateOnly endDate)
     {
         if (startDate == default || endDate == default || endDate < startDate)
         {
@@ -25,10 +25,6 @@ public class ColleagueCalendarService
 
         var employments = db.Employments.Where(item => item.StartDate <= endDate &&
             (item.EndDate == null || item.EndDate >= startDate) && item.Type != EmploymentType.Hourly).ToArray();
-        if (employeeId != null)
-        {
-            employments = employments.Where(item => item.UserId == employeeId.Value).ToArray();
-        }
         var employeeIds = employments.Select(item => item.UserId).ToArray();
         var employees = db.Users.Where(user => user.Role == "Employee" && employeeIds.Contains(user.Id))
             .OrderBy(user => user.Email).ToArray();

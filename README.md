@@ -2,7 +2,7 @@
 
 Vi har lavet et ferieplanlægningssystem til Business Esbjerg som eksamensprojekt på 3. semester. Vi har fulgt casen og afklaringerne fra den 16. november.
 
-Medarbejdere kan søge ferie og se deres egen saldo, ferie og arbejdsplan. Regnskabet behandler ansøgninger, og systemejeren opretter medarbejdere og styrer reglerne. Ferie regnes i timer med to decimaler. Løn og penge håndteres af det eksterne lønsystem.
+Medarbejdere kan søge ferie, se deres saldo og se kollegers ferie. Regnskabet behandler ansøgninger, og systemejeren opretter medarbejdere og styrer reglerne. Ferie regnes i timer med to decimaler. Løn og penge håndteres af det eksterne lønsystem.
 
 ## Links
 
@@ -49,7 +49,7 @@ Adgang bliver kontrolleret i API'et, både ud fra brugerens rolle og hvem data t
 
 | Rolle | Adgang |
 | --- | --- |
-| Employee | Ser egne ansøgninger, saldo og arbejdsplan. Kan søge ferie, anmode om annullering og overførsel samt anmelde sygdom/feriehindring. Kan kun se egne ferie- og arbejdsplansdata. Regnskab og systemejer har fortsat adgang til den samlede kalender. |
+| Employee | Ser egne ansøgninger, saldo og arbejdsplan. Kan søge ferie, anmode om annullering og overførsel samt anmelde sygdom/feriehindring. Kan se kollegers planlagte ferie, men ikke deres private saldi, kommentarer eller dokumentation. |
 | Accounting | Ser medarbejderdata og ændrer arbejdsplaner. Godkender eller afviser ferie, annulleringer, overførsler og feriehindringer. Kan ændre fremtidig uge 6 under casens særlige betingelser. |
 | Admin / systemejer | Opretter og administrerer medarbejdere og ansættelser, ændrer planer, regler og kalenderdatoer samt håndterer startsaldi og saldorettelser. Kan læse medarbejdersaldi, men har ikke regnskabets godkendelsesrolle. |
 

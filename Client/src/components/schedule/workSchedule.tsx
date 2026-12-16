@@ -154,7 +154,7 @@ export function WorkSchedule({ requests, selected, viewerId }: Props) {
                 </form>
             </div>
 
-            {calendarLoading && <p role="status">Loading work schedule and approved holiday...</p>}
+            {calendarLoading && <p role="status">Loading colleagues and approved holiday...</p>}
             {calendarError && <p role="alert" className="text-red">{calendarError}</p>}
             {!calendarLoading && !calendarError && rows.length === 0 && <p>No employees scheduled in this period.</p>}
             <table className="w-full table-fixed text-sm">

@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Service;
@@ -22,16 +21,7 @@ public class ColleagueCalendarController : ControllerBase
     {
         try
         {
-            Guid? employeeId = null;
-            if (User.IsInRole("Employee"))
-            {
-                if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
-                {
-                    return Unauthorized();
-                }
-                employeeId = userId;
-            }
-            return Ok(calendar.Get(startDate, endDate, employeeId));
+            return Ok(calendar.Get(startDate, endDate));
         }
         catch (ArgumentException exception)
         {
