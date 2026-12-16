@@ -28,7 +28,10 @@ public class HolidayRequestService
 
     public MainHolidayOverview GetMainHoliday(Guid userId, int year)
     {
-        if (year < 1900 || year > 9998) throw new ArgumentException("Vælg et gyldigt år.");
+        if (year < 1900 || year > 9998)
+        {
+            throw new ArgumentException("Vælg et gyldigt år.");
+        }
         using var transaction = db.BeginTransaction(System.Data.IsolationLevel.RepeatableRead);
         var result = new MainHolidayOverview { Year = year };
         var firstDate = new DateOnly(year, 1, 1);
@@ -40,10 +43,16 @@ public class HolidayRequestService
 
         foreach (var booking in bookings)
         {
-            var basis = booking.Status == "approved" ? "approval" : "submission";
+            bool isApproved = booking.Status == "approved";
+            string basis = isApproved ? "approval" : "submission";
             var days = db.HolidayRequestDays.Where(day => day.RequestId == booking.Id && day.Basis == basis)
                 .OrderBy(day => day.Date).ToArray();
-            var settings = days.Length == 0 ? null : rules.Find(days[0].HolidayRuleId)?.Periods;
+            if (days.Length == 0)
+            {
+                result.MissingHistoryCount++;
+                continue;
+            }
+            var settings = rules.Find(days[0].HolidayRuleId)?.Periods;
             if (settings == null)
             {
                 result.MissingHistoryCount++;
@@ -52,26 +61,46 @@ public class HolidayRequestService
 
             var start = new DateOnly(year, settings.MainHolidayStartMonth, settings.MainHolidayStartDay);
             var end = new DateOnly(year, settings.MainHolidayEndMonth, settings.MainHolidayEndDay);
-            if (end < start) end = end.AddYears(1);
+            if (end < start)
+            {
+                end = end.AddYears(1);
+            }
             var inWindow = days.Where(day => day.Date >= start && day.Date <= end).ToList();
-            if (booking.Status == "approved")
+            if (isApproved)
             {
                 var ids = days.Select(day => day.Id).ToArray();
                 var activeDays = db.HolidayUsage.Where(usage => ids.Contains(usage.RequestDayId) && usage.CancelledAt == null)
                     .Select(usage => usage.RequestDayId).ToArray().ToHashSet();
                 inWindow = inWindow.Where(day => day.Hours == 0 || activeDays.Contains(day.Id)).ToList();
             }
-            if (inWindow.Count == 0 || !HolidayNoticeValidator.Evaluate(booking.Account, inWindow, settings, firstDate).IsMainHoliday)
+            if (inWindow.Count == 0)
+            {
                 continue;
+            }
+            var classification = HolidayNoticeValidator.Evaluate(booking.Account, inWindow, settings, firstDate);
+            if (!classification.IsMainHoliday)
+            {
+                continue;
+            }
 
             var item = new MainHolidayBooking
             {
-                RequestId = booking.Id, StartDate = booking.StartDate, EndDate = booking.EndDate,
-                WindowStart = start, WindowEnd = end, RequiredDays = settings.MainHolidayDays,
+                RequestId = booking.Id,
+                StartDate = booking.StartDate,
+                EndDate = booking.EndDate,
+                WindowStart = start,
+                WindowEnd = end,
+                RequiredDays = settings.MainHolidayDays,
                 CancellationPending = booking.CancellationStatus == "pending"
             };
-            if (booking.Status == "approved") result.Approved.Add(item);
-            else result.Pending.Add(item);
+            if (isApproved)
+            {
+                result.Approved.Add(item);
+            }
+            else
+            {
+                result.Pending.Add(item);
+            }
         }
         transaction.Commit();
         return result;

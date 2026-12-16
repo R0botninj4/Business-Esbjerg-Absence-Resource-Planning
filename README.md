@@ -64,10 +64,10 @@ Vi har brugt **test-last (TL)**. Vi lavede funktionerne først og skrev de autom
 | Type | Antal | Eksempler |
 | --- | --- | --- |
 | Unit tests | 31 | Timer, ferieperioder, optjening, saldo, gæld, omregning, overførsel og sygdom. |
-| Integrationstests | 9 | Login/logout, 401/403, egne/andres saldi, godkendelse/annullering, reservation/frigivelse, hovedferiestatus og migrationer. |
+| Integrationstests | 8 | Login/logout, 401/403, egne/andres saldi, godkendelse/annullering, reservation/frigivelse og migrationer. |
 | E2E-tests | 2 | Admin-login/logout samt ferieansøgning, regnskabets godkendelse og gemt status efter genindlæsning. |
 
-Vi har 42 tests i alt. De tester centrale flows, men dækker ikke alle mulige situationer. GitHub Actions kører backend- og E2E-tests ved push til main og PR mod main.
+Vi har 41 tests i alt. De tester centrale flows, men dækker ikke alle mulige situationer. GitHub Actions kører backend- og E2E-tests ved push til main og PR mod main.
 
 Backendtests kræver lokal PostgreSQL på port 5432 med bruger/adgangskode postgres/postgres. Integrationstestene opretter og fjerner deres egne testdatabaser:
 

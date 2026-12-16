@@ -47,8 +47,14 @@ public class HolidayRequestsController : ControllerBase
     [Authorize(Roles = "Employee")]
     public ActionResult<MainHolidayOverview> GetMainHoliday(int year)
     {
-        try { return Ok(requests.GetMainHoliday(CurrentUserId(), year)); }
-        catch (ArgumentException exception) { return BadRequest(new { message = exception.Message }); }
+        try
+        {
+            return Ok(requests.GetMainHoliday(CurrentUserId(), year));
+        }
+        catch (ArgumentException exception)
+        {
+            return BadRequest(new { message = exception.Message });
+        }
     }
 
     [HttpGet("review")]
