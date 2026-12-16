@@ -64,10 +64,10 @@ Vi har brugt **test-last (TL)**. Vi lavede funktionerne først og skrev de autom
 | Type | Antal | Eksempler |
 | --- | --- | --- |
 | Unit tests | 31 | Timer, ferieperioder, optjening, saldo, gæld, omregning, overførsel og sygdom. |
-| Integrationstests | 8 | Login/logout, 401/403, egne/andres saldi, godkendelse/annullering, reservation/frigivelse og migrationer. |
+| Integrationstests | 9 | Login/logout, 401/403, egne/andres saldi, godkendelse/annullering, reservation/frigivelse, hovedferiestatus og migrationer. |
 | E2E-tests | 2 | Admin-login/logout samt ferieansøgning, regnskabets godkendelse og gemt status efter genindlæsning. |
 
-Alle 41 tests bestod ved den lokale kontrol den 15. december. De tester centrale flows, men dækker ikke alle mulige situationer. GitHub Actions kører backend- og E2E-tests ved push til main og PR mod main.
+Vi har 42 tests i alt. De tester centrale flows, men dækker ikke alle mulige situationer. GitHub Actions kører backend- og E2E-tests ved push til main og PR mod main.
 
 Backendtests kræver lokal PostgreSQL på port 5432 med bruger/adgangskode postgres/postgres. Integrationstestene opretter og fjerner deres egne testdatabaser:
 
@@ -105,7 +105,7 @@ Vi har ikke gennemført en samlet Lighthouse-måling før og efter. De screensho
 
 ## Kendte mangler og videre arbejde
 
-- Samlet hovedferiestatus på medarbejderoversigten viser stadig en pladsholder (#132). Preview på ansøgningssiden virker for den enkelte ansøgning.
+- Hovedferieoversigten vurderer bookinger hver for sig og viser afventende ferie separat. Flere korte ansøgninger bliver ikke lagt sammen til én hovedferie.
 - Periodeoversigten viser kun den nyeste udløbne periode med restsaldo og viser ikke backendens separate saldo for uge 1–4 og uge 5.
 - Vi har ikke dokumenteret en løsning til alle casens undtagelser om hovedferie og varsling.
 - Lighthouse-sammenligningen og boardbilledet fra halvvejs mangler.

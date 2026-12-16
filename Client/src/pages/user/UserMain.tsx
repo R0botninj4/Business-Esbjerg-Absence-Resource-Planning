@@ -9,6 +9,7 @@ import type { CalendarEvent } from "../../types/calendarEvent";
 import type { SicknessReport } from "../../types/sicknessReport";
 import { SicknessList } from "../../components/sickness/sicknessList";
 import { HolidayPeriods } from "../../components/balance/holidayPeriods";
+import { MainHoliday } from "../../components/requests/mainHoliday";
 
 type Props = {
     requests: HolidayRequest[];
@@ -24,6 +25,7 @@ export function UserMain({ requests, onCancel, events, sicknessReports }: Props)
         .slice(0, 5);
     
     const today = new Date();
+    today.setHours(0, 0, 0, 0);
     const comingDaysOff = events
         .filter(event => event.type !== "info" && event.date >= today)
         .sort((a, b) => a.date.getTime() - b.date.getTime())
@@ -58,7 +60,7 @@ export function UserMain({ requests, onCancel, events, sicknessReports }: Props)
             {/* Info boxes */}
             <div className="grid grid-cols-3 gap-6 mb-8">
                 <InfoBox title="Main holiday (hovedferie)">
-                    <p className="text-slate">Main holiday status will be shown when approved holiday and the applicable rules are connected.</p>
+                    <MainHoliday requests={requests} />
                 </InfoBox>
 
                 <InfoBox title="Coming days off – never deducted">
