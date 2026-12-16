@@ -228,7 +228,7 @@ Ved ændret arbejdstid bevares feriedagværdien, mens timer omregnes. Godkendels
 
 ## Teststrategi og resultater
 
-Arbejdet har primært fulgt **test-last (TL)**: Funktioner og regler blev implementeret, og gruppen samlede derefter testarbejdet som efterarbejde. Der er ikke grundlag for at beskrive hele projektet som TDD. Tests er fordelt på tre niveauer, så beregninger, samarbejdet med databasen og brugerens browserforløb kontrolleres hver for sig.
+Vi har primært arbejdet efter **test-last (TL)**: Vi implementerede funktioner og regler og samlede derefter testarbejdet som efterarbejde. Tests er fordelt på tre niveauer, så beregninger, samarbejdet med databasen og brugerens browserforløb kontrolleres hver for sig.
 
 | Testtype | Leveret omfang | Hvad der kontrolleres |
 | --- | --- | --- |
@@ -278,9 +278,9 @@ Arbejdet følges i GitHub Issues og Projects med opdeling mellem backend, fronte
 | R0botninj4 | Backend, API, beregninger og testarbejde. |
 | Lundemand | Frontend, brugerflow og Lighthouse. |
 | Stupidphoenix | PostgreSQL, databasearbejde og ferievalidering. |
-| Gruppen | Review, sammenhæng mellem delene og aflevering. |
+| Alle tre | Review, sammenhæng mellem delene og aflevering. |
 
-Den aktuelle arbejdsfordeling og status kan ses uden login på det [offentlige projektboard](https://github.com/users/R0botninj4/projects/5). Gruppen har ikke gemt et boardbillede fra halvvejs. Det aktuelle offentlige board erstatter ikke den manglende historiske dokumentation.
+Den aktuelle arbejdsfordeling og status kan ses uden login på det [offentlige projektboard](https://github.com/users/R0botninj4/projects/5). Vi har ikke gemt et boardbillede fra halvvejs. Det aktuelle offentlige board erstatter ikke den manglende historiske dokumentation.
 
 Nedenstående billeder viser boardet den 15. december 2026 før aflevering: 53 opgaver Done, dokumentationsopgaven In progress og Lighthouse i Backlog. De dokumenterer denne dato, ikke et tidligere tidspunkt.
 
@@ -290,7 +290,7 @@ Nedenstående billeder viser boardet den 15. december 2026 før aflevering: 53 o
 
 ## Bæredygtighed og Lighthouse
 
-Gruppen har valgt ikke at gennemføre den samlede Lighthouse-før/efterundersøgelse. De krævede før-/efter-screenshots er derfor ikke leveret. Forbedringerne nedenfor er gennemført, men erstatter ikke dokumentationskravet i eksamensteksten. Manglen er registreret i [#23](https://github.com/R0botninj4/Business-Esbjerg-Absence-Resource-Planning/issues/23).
+Vi har valgt ikke at gennemføre den samlede Lighthouse-før/efterundersøgelse. De krævede før-/efter-screenshots er derfor ikke leveret. Forbedringerne nedenfor er gennemført, men erstatter ikke dokumentationskravet i eksamensteksten. Manglen er registreret i [#23](https://github.com/R0botninj4/Business-Esbjerg-Absence-Resource-Planning/issues/23).
 
 PR #125/#126 tilføjer meta description, faste logodimensioner, tidligere indlæsning af fonte og pladsreservation under indlæsning. Indlæsningsbeskeder placeres uden at skubbe hele siden, og saldo-/periodevisning reserverer plads. Oprydningen i #112 fjernede også unødvendige opslag af medarbejdernes arbejdsplaner.
 
@@ -310,22 +310,22 @@ En eventuel senere måling skal sammenligne samme side og data med samme desktop
 
 ## Brug af AI
 
-AI er brugt til at forstå regler og kode, få kodeforslag, gennemgå fejl og foretage direkte ændringer i repositoryet. AI-hjælp har omfattet både eksisterende filer og nye filer. Koden beskrives derfor ikke som udelukkende skrevet uden AI-hjælp.
+Vi har brugt AI til at forstå regler og kode, få kodeforslag, gennemgå fejl og foretage direkte ændringer i repositoryet. Vi har fået hjælp til både eksisterende og nye filer.
 
-Der har også været direkte AI-redigering i Codex i dette repository. I den dokumenterede chat er frontendleverancen i PR #109 skrevet og rettet gennem Codex, herunder de nye filer Client/src/components/employerChangeHistory.tsx og Client/src/pages/accounting/EmployerChanges.tsx samt tilpasninger i App.tsx, API-mapping, typer og ansøgningskort. Filerne er siden flyttet og bearbejdet gennem andre PR'er; historikken viser den oprindelige placering og de efterfølgende ændringer. Codex har desuden ændret server/Api/Controllers/HolidayBalancesController.cs, server/Service/HolidayBalances/HolidayTimeBasisResult.cs og server/Service/HolidayBalances/HolidayTimeBasisService.cs i PR #104. Redegørelsen skelner derfor mellem gruppens brug af kodeforslag og dokumenterede direkte ændringer.
+Vi har blandt andet brugt Codex til at skrive og rette frontendleverancen i PR #109, herunder de nye filer Client/src/components/employerChangeHistory.tsx og Client/src/pages/accounting/EmployerChanges.tsx samt tilpasninger i App.tsx, API-mapping, typer og ansøgningskort. Filerne er siden flyttet og bearbejdet gennem andre PR'er; historikken viser den oprindelige placering og de efterfølgende ændringer. Codex har desuden ændret server/Api/Controllers/HolidayBalancesController.cs, server/Service/HolidayBalances/HolidayTimeBasisResult.cs og server/Service/HolidayBalances/HolidayTimeBasisService.cs i PR #104. Vi har dermed både brugt kodeforslag og direkte ændringer gennem Codex.
 
 | Anvendelse | Oplysning |
 | --- | --- |
-| Kode | AI-forslag og direkte ændringer, herunder eksemplerne ovenfor. Deploymentarbejdet i #128/#129 omfatter også Client/Dockerfile, Client/fly.toml, Client/src/index.ts, server/Dockerfile, server/Api/Program.cs og scripts/cloud.ps1. Gruppen har ikke oplyst yderligere filer eller områder ud over disse og hjælpen til board, Fly og Render. Der findes ikke en fuldstændig registrering pr. kodeforslag; eksemplerne er dokumenterede bidrag, ikke en garanti for en udtømmende historik. |
-| Feedback | Codex og Claude har læst README og kode for at finde mangler. Codex er også brugt til at sammenholde kode, krav, PR-status og backlog samt påpege manglende frontendtilkobling og dokumentation. Gruppen har ikke en præcis log over al feedback, fejlfortolkning eller rettelsesforslag. |
-| Brainstorming | Gruppen har ikke brugt AI til brainstorming. |
-| Tekst | AI er brugt til at gennemlæse kode og dokumentation, påpege mangler og hjælpe med formuleringer. Det omfatter også hjælp til issue-/backlogtekster og PR-beskrivelser. |
+| Kode | AI-forslag og direkte ændringer, herunder eksemplerne ovenfor. Deploymentarbejdet i #128/#129 omfatter også Client/Dockerfile, Client/fly.toml, Client/src/index.ts, server/Dockerfile, server/Api/Program.cs og scripts/cloud.ps1. Vi har desuden fået hjælp til board, Fly og Render. Vi har ikke registreret hvert enkelt kodeforslag, så oversigten viser de bidrag, vi har dokumentation for. |
+| Feedback | Vi har brugt Codex og Claude til at gennemlæse README og kode for at finde mangler. Vi har også brugt Codex til at sammenholde kode, krav, PR-status og backlog og finde manglende frontendtilkobling og dokumentation. Vi har ikke en præcis log over al feedback og alle rettelsesforslag. |
+| Brainstorming | Vi har ikke brugt AI til brainstorming. |
+| Tekst | Vi har brugt AI til at gennemlæse kode og dokumentation, påpege mangler og hjælpe med formuleringer. Vi har også fået hjælp til issue-/backlogtekster og PR-beskrivelser. |
 
-Redegørelsen bygger på gruppens oplysninger og dokumenterede ændringer. Gruppen har ansvaret for den afleverede kode og skal kunne forklare løsningen og dens begrænsninger ved eksamen.
+Vi har ansvaret for den afleverede kode og skal kunne forklare løsningen og dens begrænsninger ved eksamen.
 
 ## Aflevering og danske eksamensdatoer
 
-Datoerne nedenfor er oplyst af gruppen fra semesterplanen. Den individuelle placering inden for de angivne eksamensdage fremgår af skolens eksamensplan.
+Vi følger datoerne nedenfor fra semesterplanen. Den individuelle placering inden for de angivne eksamensdage fremgår af skolens eksamensplan.
 
 | Aktivitet | Dato |
 | --- | --- |
@@ -333,5 +333,4 @@ Datoerne nedenfor er oplyst af gruppen fra semesterplanen. Den individuelle plac
 | Dansk Systems Development II | 6.–7. januar 2027 |
 | Dansk Programming II + CDS | 11.–12. januar 2027 |
 
-Den oplyste databaseudløbsdato 13. januar 2027 ligger efter disse eksamensdage. Gruppen skal fortsat sikre, at demoen er tilgængelig på den individuelle eksamensdag og bevare en databaseeksport.
-
+Den oplyste databaseudløbsdato 13. januar 2027 ligger efter disse eksamensdage. Vi skal fortsat sikre, at demoen er tilgængelig på den individuelle eksamensdag og bevare en databaseeksport.
