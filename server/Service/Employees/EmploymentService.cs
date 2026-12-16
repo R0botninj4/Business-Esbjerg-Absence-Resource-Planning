@@ -53,7 +53,6 @@ public class EmploymentService
             return false;
         }
 
-        // Ugeplanerne må ikke fortsætte efter ansættelsens slutdato.
         db.WorkSchedules
             .Where(schedule => schedule.EmploymentId == employmentId &&
                                (schedule.EndDate == null || schedule.EndDate > endDate))
@@ -140,7 +139,6 @@ public class EmploymentService
         }
         else if (type == EmploymentType.FullTime)
         {
-            // Fuldtid bruger standardtiderne, når der ikke er sendt en plan med.
             workSchedules.CreateFullTime(employment);
         }
 

@@ -21,7 +21,6 @@ export function CreateEmployeeForm({ onCreate, onClose }: Props) {
     const [days, setDays] = useState<WorkDay[]>(defaultFullTime);
     const [error, setError] = useState("");
 
-    // Full time / part time gives a starting schedule that the admin can adjust
     function chooseEmployment(isFullTime: boolean) {
         setFullTime(isFullTime);
         setDays(isFullTime ? defaultFullTime : defaultPartTime);

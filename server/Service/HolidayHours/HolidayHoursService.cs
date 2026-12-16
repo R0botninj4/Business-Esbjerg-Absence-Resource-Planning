@@ -46,7 +46,6 @@ public class HolidayHoursService
 
         while (true)
         {
-            // Find planen igen for hver dato, fordi planen kan skifte under ferien.
             var calculatedDay = CalculateDate(employmentId, date);
             result.Days.Add(calculatedDay);
             result.Hours = result.Hours + calculatedDay.Hours;

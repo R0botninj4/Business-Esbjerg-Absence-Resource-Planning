@@ -1,4 +1,3 @@
--- Gem dagværdien sammen med forbruget, så senere planskift ikke omskriver historien.
 ALTER TABLE holiday_usage ALTER COLUMN accrual_day_id DROP NOT NULL;
 ALTER TABLE holiday_usage ADD COLUMN account integer;
 ALTER TABLE holiday_usage ADD COLUMN earning_start date;

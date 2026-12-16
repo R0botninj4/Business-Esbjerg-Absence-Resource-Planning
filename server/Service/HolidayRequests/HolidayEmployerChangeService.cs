@@ -29,7 +29,6 @@ public class HolidayEmployerChangeService
         var original = db.HolidayRequests.SingleOrDefault(item => item.Id == requestId);
         if (original == null) return null;
 
-        // Samme låserækkefølge som almindelig godkendelse og bogføring.
         db.LockUser(original.UserId);
         db.Query<Guid>("SELECT id FROM holiday_requests WHERE id=@id FOR UPDATE",
             new DataParameter("id", requestId)).ToArray();
@@ -60,7 +59,6 @@ public class HolidayEmployerChangeService
             var replacement = CreateReplacement(original, changedBy, input, reason, now);
             original.ReplacementRequestId = replacement.Id;
         }
-        // Den gamle booking og dens oprindelige timer/dage beholdes som historik.
         original.Status = "cancelled";
         original.EmployerChangeOperationId = input.OperationId;
         original.EmployerChangeAction = input.Action;
@@ -115,7 +113,6 @@ public class HolidayEmployerChangeService
             day.Basis = "approval";
             db.Insert(day);
         }
-        // Genbrug kontrollen af konto, perioder, saldo og gæld. En fejl ruller også frigivelsen tilbage.
         var usage = debt.Allocate(original.UserId, HolidayAccount.SixthWeek, preview.Days);
         foreach (var item in usage) db.Insert(item);
         return replacement;

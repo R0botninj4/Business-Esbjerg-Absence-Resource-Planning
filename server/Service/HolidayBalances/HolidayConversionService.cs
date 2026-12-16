@@ -14,7 +14,6 @@ public class HolidayConversionService
         ledger = ledgerService;
     }
 
-    // Bruges inde i den skrivende handlings transaktion og medarbejderlås.
     public void Record(Guid userId)
     {
         var today = DateOnly.FromDateTime(DateTime.Today);
@@ -37,7 +36,6 @@ public class HolidayConversionService
             var balance = ledger.Calculate(userId, date, credits, false, knownUsage);
             var adjustmentIds = db.HolidayBalanceAdjustments.Where(item => item.UserId == userId && item.Date <= date)
                 .Select(item => item.Id).ToArray();
-            // Poster er uforanderlige. Nye poster giver et nyt grundlag.
             int transferCount = db.HolidayTransfers.Count(item => item.UserId == userId && item.Status == "approved" && item.DebitDate <= date);
             string basisKey = credits.Length + "/" + knownUsage.Length + "/" + adjustmentIds.Length;
             if (transferCount > 0) basisKey += "/" + transferCount;
@@ -76,7 +74,6 @@ public class HolidayConversionService
                 record.RemainingDays = days;
                 record.BeforeHours = before;
                 record.AfterHours = after;
-                // Senere bogføring supplerer omregningen uden at overskrive gamle poster.
                 record.Hours = change;
                 record.BasisKey = basisKey;
                 record.CreatedAt = DateTime.UtcNow;
@@ -90,7 +87,6 @@ public class HolidayConversionService
         var result = new List<HolidayUsage>();
         foreach (var item in usage)
         {
-            // En senere annullering må ikke ændre grundlaget for en gammel omregning.
             if (item.CancelledAt.HasValue && DateOnly.FromDateTime(item.CancelledAt.Value.ToLocalTime()) < date)
             {
                 continue;

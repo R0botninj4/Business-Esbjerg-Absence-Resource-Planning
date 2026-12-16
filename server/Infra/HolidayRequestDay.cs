@@ -14,6 +14,5 @@ public class HolidayRequestDay
     [Column("work_schedule_id"), Nullable] public Guid? WorkScheduleId { get; set; }
     [Column("calendar_day_id"), Nullable] public Guid? CalendarDayId { get; set; }
     [Column("description")] public string Description { get; set; } = "";
-    // En fremtidig godkendelse kan gemme sit eget grundlag uden at overskrive indsendelsen.
     [Column("basis")] public string Basis { get; set; } = "submission";
 }

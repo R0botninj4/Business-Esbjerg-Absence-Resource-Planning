@@ -31,7 +31,6 @@ public class HolidayBalanceAdjustment
 
     [Column("day_length")] public decimal DayLength { get; set; }
 
-    // Supplerer en gammel postering uden at ændre dens timer eller perioder.
     [Column("first_four_weeks_hours"), Nullable] public decimal? FirstFourWeeksHours { get; set; }
     [Column("fifth_week_hours"), Nullable] public decimal? FifthWeekHours { get; set; }
     [Column("prior_first_four_weeks_earned_days"), Nullable] public decimal? PriorFirstFourWeeksEarnedDays { get; set; }

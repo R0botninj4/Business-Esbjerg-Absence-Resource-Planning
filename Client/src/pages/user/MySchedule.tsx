@@ -9,7 +9,7 @@ import { formatDate } from "../../utils/format";
 import { employmentText, weekdayNames } from "../../utils/schedule";
 
 type Props = {
-    requests: HolidayRequest[]; // the logged-in employee's own requests
+    requests: HolidayRequest[];
 };
 
 export function MySchedule({ requests }: Props) {
@@ -18,7 +18,6 @@ export function MySchedule({ requests }: Props) {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
-    // Hent kun den private historik her. WorkSchedule henter den fælles uge fra kalender-API'et.
     useEffect(() => {
         const currentUser = user;
         if (!currentUser) return;
@@ -46,7 +45,7 @@ export function MySchedule({ requests }: Props) {
     if (!user) return null;
 
     const today = new Date();
-    const history = [...(employee?.schedules ?? [])].reverse(); // newest first
+    const history = [...(employee?.schedules ?? [])].reverse();
 
     return (
         <div>

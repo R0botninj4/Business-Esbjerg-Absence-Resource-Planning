@@ -23,7 +23,6 @@ public class ColleagueCalendarService
             throw new ArgumentException("Hent højst 366 kalenderdage ad gangen.");
         }
 
-        // Hent data én gang. Løkkerne nedenfor arbejder med almindelige arrays.
         var employments = db.Employments.Where(item => item.StartDate <= endDate &&
             (item.EndDate == null || item.EndDate >= startDate) && item.Type != EmploymentType.Hourly).ToArray();
         var employeeIds = employments.Select(item => item.UserId).ToArray();
@@ -42,7 +41,6 @@ public class ColleagueCalendarService
         var requestDayIds = requestDays.Select(day => day.Id).ToArray();
         var activeUsage = db.HolidayUsage.Where(item => requestDayIds.Contains(item.RequestDayId) &&
             item.CancelledAt == null && item.Date >= startDate && item.Date <= endDate).ToArray();
-        // Del kun fravær med kolleger, aldrig sygdomstype eller dokumentation.
         var obstacles = db.HolidayObstacles.Where(item => employeeIds.Contains(item.UserId) && item.Status == "approved" &&
             item.StartDate <= endDate && item.EndDate >= startDate).ToArray();
 

@@ -4,8 +4,6 @@ export function dateText(date: Date) {
     return date.getFullYear() + "-" + month + "-" + day;
 }
 
-// Reads a date from the API, e.g. "2026-12-02", as midnight in local time.
-// Without "T00:00" JavaScript reads it as UTC, which can move it to the day before.
 export function parseDate(text: string) {
     return new Date(text + "T00:00");
 }

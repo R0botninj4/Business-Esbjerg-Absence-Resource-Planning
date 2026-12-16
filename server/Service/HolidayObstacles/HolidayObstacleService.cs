@@ -166,7 +166,6 @@ public class HolidayObstacleService
                 db.Update(day);
                 continue;
             }
-            // Frigiv hele arbejdsdage på deres oprindelige konto. Behold originalposterne.
             usage.CancelledAt = DateTime.UtcNow;
             db.Update(usage);
             day.RefundedHours = day.Hours;

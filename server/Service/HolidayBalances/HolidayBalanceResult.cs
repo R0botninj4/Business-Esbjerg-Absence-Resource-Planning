@@ -8,7 +8,6 @@ public class HolidayBalanceResult
 
     public bool IncludesExpectedAccrual { get; set; }
 
-    // Bogført optjening og rettelser inden for en gyldig afholdelsesperiode.
     public decimal WeeksOneToFiveHours { get; set; }
 
     public decimal SixthWeekHours { get; set; }
@@ -16,7 +15,6 @@ public class HolidayBalanceResult
     public decimal WeeksOneToFiveDebtHours { get; set; }
     public decimal SixthWeekDebtHours { get; set; }
 
-    // Godkendt ferie er trukket fra, også når den først afholdes senere.
     public bool IncludesHolidayUsage { get; set; }
 
     public bool IncludesScheduleConversions { get; set; }
@@ -54,12 +52,10 @@ public class HolidayBalancePeriod
     public decimal DebtHours { get; set; }
     public decimal DayLength { get; set; }
 
-    // Dage bruges internt ved omregning. API'et viser saldoen i timer.
     internal decimal Days { get; set; }
     internal decimal ReservedDays { get; set; }
     internal bool IsTransferred { get; set; }
 
-    // To poster må kun lægges sammen, hvis konto og begge perioder er ens.
     public bool Matches(HolidayAccrualDay day)
     {
         if (Account != day.Account)

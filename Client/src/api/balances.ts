@@ -51,7 +51,6 @@ export type NewOpeningBalance = {
     reason: string;
 };
 
-// The server brings the posted balance up to date before returning it, so this is a POST
 export function getPostedBalance(userId: string) {
     return api.request<Balance>({
         path: `/api/users/${userId}/holiday-balances/reconcile`, method: "POST", format: "json",
@@ -70,7 +69,6 @@ export function getForecast(userId: string, date: string) {
     });
 }
 
-// Opening balances are the adjustments that are not linked to an earned day
 export async function getOpeningBalances(userId: string) {
     const items = await api.request<HolidayBalanceAdjustment[]>({
         path: `/api/users/${userId}/holiday-balances/adjustments`, method: "GET", format: "json",

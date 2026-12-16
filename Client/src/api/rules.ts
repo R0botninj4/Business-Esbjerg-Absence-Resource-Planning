@@ -81,7 +81,6 @@ export function createRule(effectiveFrom: string, settings: RuleSettings) {
     });
 }
 
-// Ingen standardtal indsaettes i en gammel, ufuldstaendig version.
 export function settingsFromVersion(version: RuleVersion): RuleSettings | null {
     if (!version.periods || version.holidayDaysPerYear === null || version.sixthWeekHoursPerCalendarDay === null) return null;
     return {

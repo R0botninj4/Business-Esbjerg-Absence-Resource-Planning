@@ -86,9 +86,9 @@ export async function createHolidayRequest(input: NewHolidayRequest) {
 export type HolidayPreview = {
     hours: number;
     isMainHoliday: boolean;
-    noticeMonths: number; // 0 when no notice is needed (week 6)
-    earliestStartDate: string; // e.g. "2027-03-03"
-    warnings: string[]; // e.g. that other holiday should be at least 5 days
+    noticeMonths: number;
+    earliestStartDate: string;
+    warnings: string[];
 };
 
 export function previewHolidayRequest(input: NewHolidayRequest) {

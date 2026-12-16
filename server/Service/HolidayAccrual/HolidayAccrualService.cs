@@ -74,7 +74,6 @@ public class HolidayAccrualService
         var postedMonth = FindMonth(userId, month);
         if (postedMonth != null)
         {
-            // Genbrug gemte tal, så historikken ikke bliver beregnet om.
             var savedDays = GetPostedDays(postedMonth.Id, throughDate);
             foreach (var day in savedDays)
             {
@@ -140,7 +139,6 @@ public class HolidayAccrualService
 
             if (FindMonth(userId, month) == null)
             {
-                // Tomt GUID betyder, at systemet har bogført automatisk.
                 Post(userId, month.Year, month.Month, Guid.Empty);
             }
 
@@ -173,7 +171,6 @@ public class HolidayAccrualService
 
     private void SaveMonth(Guid userId, DateOnly month, Guid postedBy, HolidayAccrualResult result)
     {
-        // Post har startet en transaktion, så hele måneden bliver gemt samlet.
         var posting = new HolidayAccrualMonth();
         posting.Id = Guid.NewGuid();
         posting.UserId = userId;
@@ -234,24 +231,20 @@ public class HolidayAccrualService
         CalculateDate(employments, date, rule, schedule, weeklyHours, result);
     }
 
-    // Selve beregningen bruger kun de indlæste oplysninger, ikke databasen.
     internal static void CalculateDate(Employment[] employments, DateOnly date, HolidayRule rule,
         WorkSchedule schedule, decimal weeklyHours, HolidayAccrualResult result)
     {
         var employment = FindEmployment(employments, date);
         if (employment == null) return;
 
-        // Kontoen til uge 1–5 optjener dage, som omregnes til timer.
         var holidayPeriod = GetHolidayPeriod(rule.Periods!, date);
         var holidayDay = CreateDay(date, employment, rule, schedule, holidayPeriod);
         holidayDay.Account = HolidayAccount.WeeksOneToFive;
         holidayDay.RawDays = GetHolidayDays(employments, date, rule, holidayPeriod, result);
         decimal hours = holidayDay.RawDays * weeklyHours;
-        // Ugeplanen har fem hverdage, så omregningen fordeles over fem dage.
         holidayDay.RawHours = hours / 5;
         AddCalculatedDay(result, holidayDay);
 
-        // Kontoen til 6. ferieuge optjener timer direkte.
         var sixthPeriod = GetSixthWeekPeriod(rule.Periods!, date);
         var sixthDay = CreateDay(date, employment, rule, schedule, sixthPeriod);
         sixthDay.Account = HolidayAccount.SixthWeek;
@@ -321,12 +314,10 @@ public class HolidayAccrualService
             return dailyHours * workTimeRatio;
         }
 
-        // Ved en delvis måned bruges satsen pr. ansat kalenderdag.
         int employedDays = CountEmployedDays(employments, first, date);
         decimal hoursBeforeToday = (employedDays - 1) * dailyRate;
         decimal hoursIncludingToday = employedDays * dailyRate;
 
-        // Begræns beløbene til det, en hel måned ville give.
         if (hoursBeforeToday > monthlyRate)
         {
             hoursBeforeToday = monthlyRate;
@@ -362,7 +353,6 @@ public class HolidayAccrualService
         int daysInMonth = DateTime.DaysInMonth(date.Year, date.Month);
         decimal days = rule.HolidayDaysPerMonth / daysInMonth;
         bool fullYear = CoversPeriod(employments, period.EarningStart, period.EarningEnd);
-        // Et delvist første ferieår må ikke fyldes op med ferie fra før systemets start.
         if (!result.Days.Any(day => day.Account == HolidayAccount.WeeksOneToFive &&
             day.Date == period.EarningStart))
         {
@@ -374,7 +364,6 @@ public class HolidayAccrualService
             return days;
         }
 
-        // Sidste dag suppleres til årstotalen. Allerede optjente dage trækkes ikke tilbage.
         decimal previousDays = GetPreviousHolidayDays(result, period.EarningStart);
         decimal annualDays = rule.HolidayDaysPerYear.GetValueOrDefault();
         decimal remainingDays = annualDays - previousDays;
@@ -431,8 +420,6 @@ public class HolidayAccrualService
         decimal previousHours = GetPreviousRawHours(result, day.Account, day.EarningStart);
         decimal totalHours = previousHours + day.RawHours;
 
-        // Afrund summen indtil i dag og træk den tidligere afrundede sum fra.
-        // Så bliver små decimalrester ført videre i stedet for at gå tabt.
         decimal previousRoundedHours = Math.Round(previousHours, 2);
         decimal totalRoundedHours = Math.Round(totalHours, 2);
         day.Hours = totalRoundedHours - previousRoundedHours;

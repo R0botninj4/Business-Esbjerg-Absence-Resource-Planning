@@ -60,7 +60,6 @@ public class CalendarService
         day.CreatedAt = DateTime.UtcNow;
         day.CreatedBy = createdBy;
 
-        // En ændring er en ny række. Den gamle version bliver liggende.
         db.Insert(day);
         transaction.Commit();
 

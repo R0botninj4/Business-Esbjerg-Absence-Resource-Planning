@@ -10,8 +10,8 @@ import { displayName, formatDate, formatHours } from "../../utils/format";
 type Props = {
     requests: HolidayRequest[];
     reports: SicknessReport[];
-    loading: boolean; // true while requests and obstacles are loading
-    failed: boolean; // true if requests or obstacles could not be loaded
+    loading: boolean;
+    failed: boolean;
     onChanged: (saved: HolidayRequest) => Promise<void>;
 };
 
@@ -27,12 +27,10 @@ export function EmployerChanges({ requests, reports, loading, failed, onChanged 
         return <p role="alert">Holiday changes are unavailable until requests and obstacles have loaded. Reload the page to try again.</p>;
     }
 
-    // Only approved week 6 holiday that hasn't started yet can be changed
     const today = dateText(new Date());
     const eligible = requests.filter(r => r.holidayType === "week6" && r.status === "approved" && dateText(r.start) > today);
     const selected = eligible.find(r => r.id === selectedId);
 
-    // The change is blocked while the employee has asked to cancel, or has reported an obstacle
     const blocked = selected !== undefined && (
         selected.cancellationStatus === "pending" ||
         reports.some(r => r.requestId === selected.id && r.status !== "declined")
@@ -111,8 +109,6 @@ function ChangeForm({ request, blocked, onBusy, onChanged }: ChangeFormProps) {
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
     const [saved, setSaved] = useState<HolidayRequest | null>(null);
-    // A retry without changes sends the same ID, so the server doesn't save the change twice.
-    // A new ID is made when a field changes.
     const [operationId, setOperationId] = useState(crypto.randomUUID());
 
     function changed() {
@@ -126,7 +122,6 @@ function ChangeForm({ request, blocked, onBusy, onChanged }: ChangeFormProps) {
         onBusy(true);
         setError("");
         try {
-            // Saved already, but the overview didn't reload: only try the reload again
             if (saved) {
                 await onChanged(saved);
                 return;

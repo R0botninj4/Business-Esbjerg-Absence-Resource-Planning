@@ -3,7 +3,7 @@ import { weekdayNames } from "../../utils/schedule";
 import { TimeSelect } from "./timeSelect";
 
 type Props = {
-    days: WorkDay[]; // Monday to Friday
+    days: WorkDay[];
     onChange: (days: WorkDay[]) => void;
 };
 

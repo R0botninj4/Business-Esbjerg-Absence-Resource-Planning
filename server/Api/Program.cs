@@ -86,7 +86,6 @@ app.UseSwaggerUI(options =>
     options.SwaggerEndpoint("/openapi/v1.json", "Business Esbjerg API");
 });
 
-// Cloududbyderen sørger for HTTPS i produktion.
 if (app.Environment.IsDevelopment())
 {
     app.UseHttpsRedirection();
@@ -101,7 +100,6 @@ using (var scope = app.Services.CreateScope())
     DatabaseMigrator.Migrate(scope.ServiceProvider.GetRequiredService<MyDatabaseConnection>());
     var users = scope.ServiceProvider.GetRequiredService<UserService>();
 
-    // Konti oprettes kun, når e-mail og kode er angivet som miljøvariabler.
     if (app.Environment.IsDevelopment())
     {
         SeedUser("Employee");

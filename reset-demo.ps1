@@ -1,11 +1,8 @@
-# Run from the repository: .\reset-demo.ps1
-# Deletes ALL data in this project's local Docker database and creates demo users.
 $ErrorActionPreference = 'Stop'
 $composeFile = Join-Path $PSScriptRoot 'docker-compose.yml'
 $migrationFolder = Join-Path $PSScriptRoot 'server/Infra/Migrations'
 $seedFile = Join-Path $PSScriptRoot 'scripts/demo-users.sql'
 
-# Never run this against a remote Docker context or a configured cloud database.
 if ($env:DOCKER_HOST -and $env:DOCKER_HOST -notmatch '^(npipe|unix)://') {
     throw 'Reset is not allowed with a remote DOCKER_HOST.'
 }
@@ -20,7 +17,6 @@ if ($endpoint -notmatch '^(npipe|unix)://') {
 docker info --format '{{.ServerVersion}}' | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'Start Docker Desktop first.' }
 
-# Build the complete SQL before touching the database.
 $sql = "BEGIN;`nSET LOCAL lock_timeout = '10s';`n"
 $sql += "SET LOCAL client_min_messages = warning;`n"
 $sql += "DROP SCHEMA public CASCADE;`nCREATE SCHEMA public;`n"
@@ -46,7 +42,6 @@ for ($attempt = 0; $attempt -lt 30; $attempt++) {
 if (!$ready) { throw 'PostgreSQL did not become ready.' }
 
 Write-Host 'Resetting ALL data in the local business_esbjerg Docker database...'
-# ON_ERROR_STOP + one transaction rolls back the reset if any SQL fails.
 $sql | docker compose -f $composeFile exec -T db psql -U postgres -d business_esbjerg -v ON_ERROR_STOP=1 --quiet
 if ($LASTEXITCODE -ne 0) { throw 'Reset failed. The database transaction was rolled back.' }
 

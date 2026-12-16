@@ -31,8 +31,6 @@ export function AccountingMain({ requests, onDecide, sicknessReports, onDecideSi
         .filter(r => r.status === "pending")
         .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
 
-    // Only one thing is selected at a time: a holiday request or a sickness report.
-    // If nothing is chosen, we show the oldest holiday request (or the oldest sickness report).
     let selectedSickness = pendingSickness.find(r => r.id === selectedSicknessId);
     let selected = selectedSickness ? undefined : pending.find(r => r.id === selectedId) ?? pending[0];
     if (!selected && !selectedSickness) {

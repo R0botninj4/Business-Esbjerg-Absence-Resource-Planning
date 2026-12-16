@@ -1,5 +1,5 @@
-﻿type Props = {
-    value: string; // "HH:MM", e.g. "08:30"
+type Props = {
+    value: string;
     onChange: (value: string) => void;
 };
 
@@ -10,7 +10,6 @@ for (let h = 0; h < 24; h++) {
 
 const minutes = ["00", "15", "30", "45"];
 
-// A 24-hour time picker made of two dropdowns, so it never shows AM/PM
 export function TimeSelect({ value, onChange }: Props) {
     const [hour, minute] = value.split(":");
 

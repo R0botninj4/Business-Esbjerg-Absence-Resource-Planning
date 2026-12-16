@@ -6,10 +6,9 @@ import { accountName, formatDateText, formatHours } from "../../utils/format";
 
 type Props = {
     userId: string;
-    forAccounting?: boolean; // accounting sees a slightly different text and the week 1–5 note
+    forAccounting?: boolean;
 };
 
-// A period "expires soon" when there are less than 3 months left
 const soonDays = 90;
 
 function daysUntil(text: string) {
@@ -73,7 +72,6 @@ export function HolidayPeriods({ userId, forAccounting = false }: Props) {
     if (error) return <p role="alert" className="text-red">{error}</p>;
     if (!periods) return <p role="status">Loading holiday periods...</p>;
 
-    // Only the newest expired period (with hours left) is shown, so old years don't fill the page
     let lastExpired: TimeBasisPeriod | undefined = undefined;
     for (const period of periods) {
         if (period.isExpired && Number(period.balance.hours) > 0) {

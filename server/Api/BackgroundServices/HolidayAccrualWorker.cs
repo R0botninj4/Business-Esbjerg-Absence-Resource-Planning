@@ -27,8 +27,6 @@ public class HolidayAccrualWorker : BackgroundService
                 logger.LogError(exception, "Automatisk ferieoptjening kunne ikke køre.");
             }
 
-            // Nye regler og ugeplaner bliver opdaget uden en genstart.
-            // Gemte måneder genbruges, så timerne ikke bliver tilføjet igen.
             await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken);
         }
     }
@@ -52,14 +50,12 @@ public class HolidayAccrualWorker : BackgroundService
 
             try
             {
-                // Hver medarbejder får sin egen databaseforbindelse.
                 using var employeeScope = scopes.CreateScope();
                 var accrual = employeeScope.ServiceProvider.GetRequiredService<HolidayAccrualService>();
                 accrual.PostMissingMonths(userId);
             }
             catch (Exception exception)
             {
-                // Manglende regler eller arbejdsplan må ikke stoppe de andre.
                 logger.LogError(exception, "Kunne ikke bogføre ferie for {UserId}.", userId);
             }
         }

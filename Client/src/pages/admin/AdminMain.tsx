@@ -4,7 +4,6 @@ import { userError } from "../../api/errors";
 import { dateText } from "../../utils/dates";
 import { formatDateText, formatDateTime } from "../../utils/format";
 
-// Labels and groups only. The values always come from the API.
 const groups: { title: string; fields: [keyof RuleSettings, string][] }[] = [
     { title: "Accrual and accounts", fields: [
         ["sicknessWaitingDays", "Sick days without replacement during week 1–5"],
@@ -56,7 +55,6 @@ export function AdminMain() {
             setPresets(templates);
             setSelectedId(saved[0]?.id || "");
             const latest = saved[0];
-            // An incomplete historical version must not silently receive preset values.
             if (latest) setSettings(settingsFromVersion(latest));
             else setSettings(templates[0] ? { ...templates[0] } : null);
         } catch (error) {

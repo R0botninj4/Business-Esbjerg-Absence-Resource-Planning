@@ -18,7 +18,6 @@ ALTER TABLE holiday_balance_adjustments
     ALTER COLUMN usage_start SET NOT NULL,
     ALTER COLUMN usage_end SET NOT NULL;
 
--- En startsaldo pr. medarbejder, konto og optjeningsperiode.
 CREATE UNIQUE INDEX ux_holiday_opening_balance
     ON holiday_balance_adjustments (user_id, account, earning_start, earning_end)
     WHERE accrual_day_id IS NULL;

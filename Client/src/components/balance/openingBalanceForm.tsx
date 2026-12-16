@@ -17,7 +17,6 @@ export function OpeningBalanceForm({ userId }: { userId: string }) {
     const [error, setError] = useState("");
     const [saved, setSaved] = useState(false);
     const [history, setHistory] = useState<HolidayBalanceAdjustment[]>([]);
-    // Samme indhold får samme ID ved et nyt forsøg efter en forbindelsesfejl.
     const [operationId, setOperationId] = useState(crypto.randomUUID());
 
     useEffect(() => {

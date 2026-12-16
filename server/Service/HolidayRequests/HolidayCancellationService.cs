@@ -48,7 +48,6 @@ public class HolidayCancellationService
         if (input.Approve)
         {
             CheckFutureHoliday(request);
-            // Behold timer, perioder og dagværdier. Markér kun, at reservationen er frigivet.
             var dayIds = db.HolidayRequestDays.Where(day => day.RequestId == requestId).Select(day => day.Id).ToArray();
             db.HolidayUsage.Where(item => dayIds.Contains(item.RequestDayId) && item.CancelledAt == null)
                 .Set(item => item.CancelledAt, DateTime.UtcNow).Update();

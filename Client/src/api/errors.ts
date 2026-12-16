@@ -1,5 +1,4 @@
 export function userError(error: unknown): string {
-    // Den fælles API-klient lægger serverens JSON-fejl i feltet error.
     const response = error as { status?: number; error?: { message?: string; errors?: Record<string, string[]> } };
     if (response?.status === 401) return "Your session has expired. Please log in again.";
     if (response?.status === 403) return "You do not have permission to perform this action.";

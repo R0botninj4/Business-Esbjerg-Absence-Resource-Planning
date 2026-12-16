@@ -67,7 +67,6 @@ public static class HolidayRulePeriodsCalculator
             throw new ArgumentException("Måneden skal være mellem 1 og 12.");
         }
 
-        // Datoen skal kunne bruges hvert år, også når det ikke er skudår.
         if (day < 1 || day > DateTime.DaysInMonth(2001, month))
         {
             throw new ArgumentException("Dagen findes ikke i den valgte måned hvert år.");

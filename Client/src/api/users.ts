@@ -43,7 +43,6 @@ export function getEmployments(userId: string) {
 }
 
 export function toApiDays(days: WorkDay[]) {
-    // Frontendens liste starter med mandag på plads 0. API'et bruger mandag = 1.
     return days.map((day, index) => ({
         day: index + 1,
         isDayOff: day === null,

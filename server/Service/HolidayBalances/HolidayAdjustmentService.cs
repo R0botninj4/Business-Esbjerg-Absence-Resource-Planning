@@ -88,11 +88,9 @@ public class HolidayAdjustmentService
         adjustment.FifthWeekHours = request.FifthWeekHours;
         adjustment.PriorFirstFourWeeksEarnedDays = request.PriorFirstFourWeeksEarnedDays;
         adjustment.WeekSplitReference = reference;
-        // PostgreSQL gemmer mikrosekunder. Samme tidsstempel returneres også ved et gentaget kald.
         var now = DateTime.UtcNow;
         adjustment.WeekSplitRecordedAt = now.AddTicks(-(now.Ticks % 10));
         adjustment.WeekSplitRecordedBy = recordedBy;
-        // Opdatér kun de nye oplysninger. Den oprindelige bogføring beholdes.
         db.HolidayBalanceAdjustments.Where(item => item.Id == adjustmentId)
             .Set(item => item.FirstFourWeeksHours, adjustment.FirstFourWeeksHours)
             .Set(item => item.FifthWeekHours, adjustment.FifthWeekHours)
@@ -109,7 +107,6 @@ public class HolidayAdjustmentService
     {
         CheckInput(request);
         using var transaction = db.BeginTransaction();
-        // Samme lås som feriegodkendelse, så saldoen ikke ændres midt i en afgørelse.
         db.LockUser(userId);
 
         var existing = FindExistingAdjustment(userId, request);
@@ -253,7 +250,6 @@ public class HolidayAdjustmentService
     private static bool HasSameOpeningBalance(HolidayBalanceAdjustment existing,
         Guid userId, HolidayOpeningBalanceRequest request)
     {
-        // Et gentaget kald skal have præcis det samme indhold.
         if (existing.UserId != userId) return false;
         if (existing.AccrualDayId != null) return false;
         if (existing.Account != request.Account) return false;

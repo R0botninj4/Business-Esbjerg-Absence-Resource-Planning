@@ -53,7 +53,6 @@ public class HolidayTransferService
             if (today > GetDeadline(periodDates, rule)) continue;
             var credit = credits.FirstOrDefault(day => period.Matches(day));
             if (credit == null) continue;
-            // Vælg en periode i formularen frem for at skulle kende et internt post-ID.
             var source = new HolidayTransferSource();
             source.AccrualDayId = credit.Id;
             source.Account = period.Account;
@@ -87,7 +86,6 @@ public class HolidayTransferService
 
         var today = DateOnly.FromDateTime(DateTime.Today);
         var rule = RuleForToday();
-        // Find kun den valgte post her. Hele saldoen hentes ved valideringen nedenfor.
         var source = db.HolidayAccrualDays.SingleOrDefault(day => day.Id == input.AccrualDayId && day.Date <= today &&
             db.HolidayAccrualMonths.Any(month => month.Id == day.AccrualMonthId && month.UserId == userId));
         if (source == null) throw new ArgumentException("Vælg din egen bogførte optjening.");
@@ -144,7 +142,6 @@ public class HolidayTransferService
             var rule = RuleForToday();
             if (ledger.DayLengthOn(transfer.UserId, today) != transfer.DayLength)
                 throw new HolidayRequestConflictException("Arbejdstiden har ændret sig. Indsend en ny anmodning med det aktuelle timetal.");
-            // En ny regel må gerne stramme fristen, men ikke forlænge en allerede gemt frist.
             var currentDeadline = GetDeadline(transfer, rule);
             if (today > currentDeadline) throw new HolidayRequestConflictException("Fristen for den skriftlige aftale er overskredet.");
             if (GetTargetEnd(transfer) != transfer.TargetUsageEnd)
@@ -226,7 +223,6 @@ public class HolidayTransferService
             throw new HolidayRequestConflictException("Kildeperiodens afholdelse er endnu ikke startet.");
         if (today > transfer.Deadline || today > transfer.TargetUsageEnd)
             throw new HolidayRequestConflictException("Overførselsfristen er overskredet.");
-        // Loftet deles mellem begge konti.
         decimal movedDays = approved.Where(item => item.TargetUsageStart.Year == transfer.TargetUsageStart.Year).Sum(item => item.Days);
         if (movedDays + transfer.Days > rule.MaximumTransferDays + 0.00000001m)
             throw new HolidayRequestConflictException("Det samlede loft for overførte feriedage er overskredet.");

@@ -1,13 +1,13 @@
-﻿import { api } from "./client";
+import { api } from "./client";
 
 export type TimeBasisPeriod = {
     balance: {
-        account: number; // 1 = week 1–5, 2 = week 6
+        account: number;
         earningStart: string;
         earningEnd: string;
         usageStart: string;
         usageEnd: string;
-        hours: number; // remaining hours
+        hours: number;
         transferInHours: number;
         transferOutHours: number;
     };
