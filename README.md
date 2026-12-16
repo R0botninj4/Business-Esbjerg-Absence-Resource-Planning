@@ -16,7 +16,7 @@ Medarbejdere kan søge ferie, se deres saldo og se kollegers ferie. Regnskabet b
 
 Vi har lavet ferieansøgning, godkendelse, afslag og annullering, separate saldi for uge 1–5 og uge 6 samt fremtidig saldo og fælles ferieoversigt. Der er også sygdom/feriehindringer, ferieoverførsel med skriftlig aftalereference og regnskabets særlige ændring af fremtidig uge 6.
 
-Arbejdsplaner og regler gemmes med historik. Ved ændret arbejdstid bliver timerne regnet om, så medarbejderen beholder samme antal feriedage. Overførsel er slået fra i standardpolitikken, men funktionen er implementeret.
+Arbejdsplaner og regler gemmes med historik. Ved ændret arbejdstid bliver timerne regnet om, så medarbejderen beholder samme antal feriedage. Overførsel er slået fra i standardpolitikken. I demoens gemte regler er den aktiveret, så funktionen kan afprøves med regnskabets godkendelse og en skriftlig aftalereference.
 
 ## Teknologi og opstart
 
