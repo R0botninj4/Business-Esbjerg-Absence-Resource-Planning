@@ -18,6 +18,10 @@ const server = serve({
       return fetch(request);
     },
 
+    "/robots.txt": new Response("User-agent: *\nAllow: /\n", {
+      headers: { "Content-Type": "text/plain" },
+    }),
+
     // Serve index.html for all routes
     "/*": index,
   },
