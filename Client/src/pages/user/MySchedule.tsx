@@ -49,7 +49,7 @@ export function MySchedule({ requests }: Props) {
 
     return (
         <div>
-            <p className="mb-4 text-slate">Who is at work and who is on holiday. Your own row is highlighted.</p>
+            <p className="mb-4 text-slate">Your working hours and your holiday. Only your own schedule is shown.</p>
 
             <WorkSchedule requests={requests} viewerId={user.id} />
 
