@@ -101,14 +101,51 @@ Vi har ikke gemt et boardbillede fra halvvejs. Det offentlige board viser den ak
 
 Vi har fjernet unødvendige API-kald, ændret fontindlæsning og gjort siden mere stabil under indlæsning. Serverne på Fly og Render går i dvale, når de ikke bliver brugt.
 
-Vi har ikke gennemført en samlet Lighthouse-måling før og efter. De screenshots, som eksamensopgaven kræver, mangler derfor. Vi påstår ikke, at forbedringerne er dokumenteret med en færdig måling.
+### Lighthouse (#23)
+
+**Sådan målte vi:** Vi brugte Lighthouse i Chrome DevTools til at forbedre vores hjemmeside. Vi målte i desktop mode i et Incognito window (uden udvidelser). Først målte vi lokalt: frontenden blev startet med `bun run start` (production build), API og database kørte lokalt, og vi loggede ind med demodata. Screenshots ligger i [docs/screenshots/lighthouse](docs/screenshots/lighthouse).
+
+| Side (lokalt) | Performance | Accessibility | Best Practices | SEO |
+|---|---|---|---|---|
+| /user | 79 -> 99 | 95 -> 96 | 100 -> 100 | 83 -> 92 |
+| /user/requests | 83 -> 98 | 95 -> 95 | 100 -> 100 | 83 -> 92 |
+| /accounting | 86 -> 99 | 95 -> 96 | 100 -> 100 | 83 -> 92 |
+| /admin | 98 -> 99 | 95 -> 95 | 100 -> 100 | 83 -> 92 |
+
+**Det vi ændrede:**
+- Tilføjede en sidebeskrivelse (`meta description`) for SEO.
+- Indlæser skrifttyperne fra `index.html` i stedet for `@import` i CSS'en, så browseren begynder at hente dem med det samme (færre render-blocking requests).
+- Mindre layout shift: logoet fik en fast størrelse, den bogførte saldo viser "–" under indlæsning, og boksen med ferieperioder reserverer sin plads, mens tabellen indlæses.
+
+**Efter deployment:** Vi målte igen på den deployede side (frontend på Fly.io, API på Render) med de samme indstillinger og sider. Scorerne lå tæt på de lokale, men Lighthouse fandt to nye ting:
+- **SEO – robots.txt ikke gyldig:** vores server sender `index.html` for alle ukendte adresser, så `/robots.txt` returnerede HTML. Vi tilføjede en `/robots.txt`-route, der returnerer en rigtig robots-fil.
+- **Accessibility - lav kontrast:** vores grå `slate`-tekstfarve havde kun en kontrast på 3,6:1 mod baggrunden (kravet er 4,5:1). Vi gjorde den mørkere (`#5a6f71`, 5,1:1). Fordi alle farver er defineret i `index.css`, blev det rettet alle steder på én gang.
+
+| Side (deployed) | Performance | Accessibility | Best Practices | SEO |
+|---|---|---|---|---|
+| /user | 99 | 96 | 100 | 100 |
+| /user/requests | 98 | 95 | 100 | 100 |
+| /accounting | 99 | 96 | 100 | 100 |
+| /admin | 100 | 100 | 100 | 100 |
+
+**Stadig åbent:**
+- Den resterende ubrugte JavaScript (ca. 330 KiB) kunne reduceres med lazy loading.
+- Google Fonts-stylesheetet er stadig render-blocking (ca. 120 ms). Det ville forsvinde, hvis vi selv hostede skrifttyperne.
+
+### Website Carbon
+
+**Sådan målte vi:** Vi testede den deployede side med [Website Carbon](https://www.websitecarbon.com/). Værktøjet estimerer, hvor meget CO2 én sidevisning udleder, og giver en karakter fra A+ til F.
+
+**Resultat:** `business-esbjerg.fly.dev/login` fik **A+** og er dermed renere end 97 % af alle websider globalt (A+ betyder højst 0,040 g CO2e pr. sidevisning). Screenshot: [Carbon.png](docs/screenshots/carbon/Carbon.png).
+
+**Hvorfor den er lav:** Siden er lille. Den består af en minificeret JavaScript- og CSS-fil, har ingen billeder ud over logoet og ingen video eller tracking-scripts. Kun login-siden kunne testes, fordi de andre sider kræver login.
 
 ## Kendte mangler og videre arbejde
 
 - Hovedferieoversigten vurderer bookinger hver for sig og viser afventende ferie separat. Flere korte ansøgninger bliver ikke lagt sammen til én hovedferie.
 - Periodeoversigten viser kun den nyeste udløbne periode med restsaldo og viser ikke backendens separate saldo for uge 1–4 og uge 5.
 - Vi har ikke dokumenteret en løsning til alle casens undtagelser om hovedferie og varsling.
-- Lighthouse-sammenligningen og boardbilledet fra halvvejs mangler.
+- Boardbilledet fra halvvejs mangler.
 - Vi ville gerne teste flere samtidige handlinger og browserflows og forbedre hosting, backup og login efter servergenstart.
 
 Tredjepartslogin er udskudt efter caseafklaringen, da det kræver Business Esbjergs autorisation. Timelønnede og beløbsberegninger ligger uden for det aftalte omfang, og eksterne e-mailnotifikationer er ikke påkrævet.
