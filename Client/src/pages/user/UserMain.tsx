@@ -38,7 +38,7 @@ export function UserMain({ requests, onCancel, events, sicknessReports }: Props)
                 <h1 className="text-3xl">Overview</h1>
                 <Link
                     to="/user/request"
-                    className="bg-orange-light text-white font-semibold px-6 py-3 rounded hover:bg-orange"
+                    className="bg-orange text-white font-semibold px-6 py-3 rounded hover:bg-orange"
                 >
                     + Request holiday
                 </Link>
